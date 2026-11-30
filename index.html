@@ -3397,7 +3397,7 @@
               <h3 class="text-base sm:text-lg font-extrabold text-slate-100">Schedule Open Movie Night</h3>
               <span id="smartModalDateBadge" class="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Open Night</span>
             </div>
-            <p class="text-xs text-slate-400 mt-0.5">Pick from Pending Movie Requests or search TMDb — auto-pulls poster, runtime, plot & trailer and syncs to Google Calendar!</p>
+            <p class="text-xs text-slate-400 mt-0.5">Pick from Pending Movie Requests or search TMDb — auto-pulls poster, runtime, plot & trailer and saves directly to your schedule!</p>
           </div>
         </div>
         <button type="button" onclick="closeSmartScheduleMovieModal()" class="text-slate-400 hover:text-white text-2xl p-1 leading-none rounded-lg hover:bg-slate-800/60 transition cursor-pointer" aria-label="Close">&times;</button>
@@ -3407,7 +3407,7 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-xl bg-slate-950 border border-slate-800">
         <div>
           <label class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Movie Night Date</label>
-          <input type="date" id="smartModalDateInput" class="w-full mt-1 px-3 py-2 text-xs sm:text-sm rounded-lg bg-slate-900 border border-slate-700 text-slate-100 font-mono focus:border-emerald-400 outline-none">
+          <input type="date" id="smartModalDateInput" onchange="updateSmartModalSaveLabels(this.value)" class="w-full mt-1 px-3 py-2 text-xs sm:text-sm rounded-lg bg-slate-900 border border-slate-700 text-slate-100 font-mono focus:border-emerald-400 outline-none">
         </div>
         <div>
           <label class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Showtime (Pacific Time)</label>
@@ -3455,7 +3455,7 @@
       <!-- Auto-Pulled TMDb Movie Preview Card -->
       <div id="smartModalPreviewCard" class="hidden flex flex-col gap-2.5 p-3.5 rounded-xl bg-emerald-950/25 border border-emerald-500/40">
         <div class="flex items-center justify-between text-xs font-bold text-emerald-300">
-          <span class="flex items-center gap-1.5"><span>✨</span> <span>Auto-Pulled Movie Details (Ready for Calendar Sync):</span></span>
+          <span class="flex items-center gap-1.5"><span>✨</span> <span>Auto-Pulled Movie Details (Ready to Save):</span></span>
           <span id="smartModalPreviewYear" class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">2026</span>
         </div>
         <div class="flex gap-3.5 items-start">
@@ -3470,7 +3470,7 @@
             <p id="smartModalPreviewOverview" class="text-[11px] text-slate-300 line-clamp-3 leading-relaxed mt-0.5">Plot summary...</p>
             <div class="flex items-center gap-2 mt-1 flex-wrap">
               <span id="smartModalPreviewTrailerBadge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">🎬 Trailer Linked</span>
-              <span class="text-[10px] font-mono text-sky-300">📅 Auto-Syncs to "Movies" Google Calendar</span>
+              <span id="smartModalSyncStatusBadge" class="text-[10px] font-mono text-sky-300">💾 Saves to Schedule</span>
             </div>
           </div>
         </div>
@@ -3482,7 +3482,7 @@
           Cancel
         </button>
         <button type="button" id="btnConfirmSmartSchedule" onclick="confirmSmartScheduleMovie()" disabled class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-400 to-amber-400 hover:brightness-110 text-slate-950 font-black text-xs sm:text-sm transition shadow-lg flex items-center gap-2 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
-          <span>📅</span> <span id="btnConfirmSmartScheduleLabel">Schedule Movie & Sync to Google Calendar</span>
+          <span id="btnConfirmSmartScheduleIcon">💾</span> <span id="btnConfirmSmartScheduleLabel">Save Movie to Schedule</span>
         </button>
       </div>
 
@@ -4905,7 +4905,7 @@
   <!-- 459+ Past Movies Catalog Data is dynamically hydrated asynchronously via ensurePastMoviesCatalogLoaded() without blocking initial render -->
 
   <script>
-    const APP_VERSION = "4.11.31";
+    const APP_VERSION = "4.11.32";
     window.APP_VERSION = APP_VERSION;
     var vaultMovies = [];
     var communityRequests = [];
@@ -6358,6 +6358,9 @@
 
     // App Store Style Release Notes for Brian's Theater
     const APP_STORE_RELEASES = {
+      "4.11.32": [
+        "Changed Smart Scheduler button to Save for draft schedules."
+      ],
       "4.11.31": [
         "Added Admin View banner on unpublished draft schedules."
       ],
@@ -13334,6 +13337,32 @@
       }
     }
 
+    function updateSmartModalSaveLabels(dateKey) {
+      const monthKey = (dateKey || '').slice(0, 7);
+      const isDraft = Boolean(monthKey && typeof isMonthPublished === 'function' && !isMonthPublished(monthKey));
+      const iconEl = document.getElementById('btnConfirmSmartScheduleIcon');
+      const labelEl = document.getElementById('btnConfirmSmartScheduleLabel');
+      const statusBadge = document.getElementById('smartModalSyncStatusBadge');
+      const dateBadge = document.getElementById('smartModalDateBadge');
+
+      if (iconEl) iconEl.textContent = isDraft ? '🔒' : '💾';
+      if (labelEl) labelEl.textContent = isDraft ? 'Save to Draft Schedule' : 'Save Movie to Schedule';
+      if (statusBadge) {
+        statusBadge.textContent = isDraft ? '🔒 Saves to Draft Slate (Hidden Until Published)' : '💾 Saves to Live Schedule';
+        statusBadge.className = isDraft ? 'text-[10px] font-mono text-amber-300' : 'text-[10px] font-mono text-sky-300';
+      }
+      if (dateBadge && dateKey) {
+        try {
+          const dObj = new Date(dateKey + 'T12:00:00');
+          if (!isNaN(dObj.getTime())) {
+            const formatted = dObj.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+            dateBadge.textContent = `📅 ${formatted}`;
+          }
+        } catch (e) {}
+      }
+    }
+    window.updateSmartModalSaveLabels = updateSmartModalSaveLabels;
+
     function openSmartScheduleMovieModal(dateKey, existingTitle = '') {
       if (calendarActiveMoveSelection) {
         const sourceKey = calendarActiveMoveSelection.sourceDateKey;
@@ -13384,6 +13413,7 @@
       if (confirmBtn) confirmBtn.disabled = true;
 
       renderSmartModalPendingRequests();
+      updateSmartModalSaveLabels(smartModalSelectedDateKey);
 
       if (modal) modal.classList.remove('hidden');
 
@@ -13815,10 +13845,13 @@
       const meta = smartModalSelectedMetadata;
       const endTimeStr = calculateEndTimeFromStartAndRuntime(startTimeStr, meta.runtimeMinutes);
 
+      const targetMonthKey = (rawDateKey || '').slice(0, 7);
+      const isTargetPublished = (typeof isMonthPublished === 'function') ? isMonthPublished(targetMonthKey) : true;
+
       const btn = document.getElementById('btnConfirmSmartSchedule');
       const label = document.getElementById('btnConfirmSmartScheduleLabel');
       if (btn) btn.disabled = true;
-      if (label) label.textContent = "Scheduling & Syncing to Google Calendar...";
+      if (label) label.textContent = isTargetPublished ? "Saving to Schedule..." : "Saving to Draft Schedule...";
 
       try {
         // Compute timestamps and display date explicitly from dateKey parts to prevent ANY timezone shift
@@ -13986,11 +14019,11 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ [meta.cleanTitle]: meta.posterUrl })
           }) : Promise.resolve(),
-          fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/smartSchedulerQueue.json?auth=${FIREBASE_SECRET_KEY}`, {
+          isTargetPublished ? fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/smartSchedulerQueue.json?auth=${FIREBASE_SECRET_KEY}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(queueItem)
-          })
+          }) : Promise.resolve()
         ]);
 
         // 4. Queued in smartSchedulerQueue above for @HEAD execution without legacy @200 overwrite
@@ -14001,13 +14034,15 @@
         renderAdminRescheduleList();
         closeSmartScheduleMovieModal();
 
-        showTheaterToast(`🍿 Scheduled "${meta.cleanTitle}" for ${formattedDate} (${startTimeStr} – ${endTimeStr}) & synced to Google Calendar!`);
+        showTheaterToast(isTargetPublished
+          ? `🍿 Saved "${meta.cleanTitle}" for ${formattedDate} (${startTimeStr} – ${endTimeStr})!`
+          : `🔒 Saved "${meta.cleanTitle}" to Draft Schedule for ${formattedDate} (${startTimeStr} – ${endTimeStr})!`);
       } catch (err) {
         console.error("confirmSmartScheduleMovie error:", err);
         showTheaterToast(`⚠️ Error scheduling movie: ${err.message}`);
       } finally {
         if (btn) btn.disabled = false;
-        if (label) label.textContent = "Schedule Movie & Sync to Google Calendar";
+        updateSmartModalSaveLabels(rawDateKey);
       }
     }
 

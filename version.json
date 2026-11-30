@@ -1,9 +1,9 @@
 {
-  "version": "4.11.31",
+  "version": "4.11.32",
   "releaseDate": "2026-11-29",
-  "title": "Brian's Theater v4.11.31",
+  "title": "Brian's Theater v4.11.32",
   "forceReload": true,
   "notes": [
-    "Added Admin View banner on unpublished draft schedules."
+    "Changed Smart Scheduler button to Save for draft schedules."
   ]
 }

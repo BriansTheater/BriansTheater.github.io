@@ -1,5 +1,8 @@
 # Changelog
 
+## [4.11.32] - 2026-11-29
+- Changed Smart Scheduler button to Save for draft schedules.
+
 ## [4.11.31] - 2026-11-29
 - Added Admin View banner on unpublished draft schedules.
 
