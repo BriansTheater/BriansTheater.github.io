@@ -1,10 +1,9 @@
 {
-  "version": "4.11.35",
+  "version": "4.11.36",
   "releaseDate": "2026-11-30",
-  "title": "Brian's Theater v4.11.35",
+  "title": "Brian's Theater v4.11.36",
   "forceReload": true,
   "notes": [
-    "Connected Buffer auto-posting to Firebase schedule with draft guard.",
-    "Added Checklist shortcut button inside Season Planner header."
+    "Added Hide Ready toggle inside Quick Availability Checklist modal."
   ]
 }

@@ -4666,6 +4666,12 @@
         </div>
         <button type="button" onclick="closeMovieAvailabilityChecklistModal()" class="text-slate-400 hover:text-white text-2xl p-1 leading-none rounded-lg hover:bg-slate-800/60 transition cursor-pointer" aria-label="Close">&times;</button>
       </div>
+      <div class="flex items-center justify-between gap-2 px-1">
+        <span id="availModalFilterSummary" class="text-[11px] font-mono text-slate-400">Showing movies that still need checking</span>
+        <button type="button" id="btnAvailModalHideReady" onclick="toggleAvailModalHideReady()" class="px-3 py-1 rounded-xl text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/50 hover:bg-emerald-500/30 transition cursor-pointer flex items-center gap-1.5">
+          <span>🙈</span> <span>Hide Ready: ON</span>
+        </button>
+      </div>
       <div id="availModalList" class="flex flex-col gap-2 overflow-y-auto custom-scrollbar pr-1 max-h-[56vh]"></div>
       <div class="pt-3 border-t border-slate-800 flex items-center justify-between gap-3 flex-wrap text-xs">
         <button type="button" onclick="markAllActiveMonthMoviesReady()" class="px-4 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-300 border border-emerald-500/50 font-black transition active:scale-95 cursor-pointer">
@@ -4957,7 +4963,7 @@
   <!-- 459+ Past Movies Catalog Data is dynamically hydrated asynchronously via ensurePastMoviesCatalogLoaded() without blocking initial render -->
 
   <script>
-    const APP_VERSION = "4.11.35";
+    const APP_VERSION = "4.11.36";
     window.APP_VERSION = APP_VERSION;
     var vaultMovies = [];
     var communityRequests = [];
@@ -6410,6 +6416,9 @@
 
     // App Store Style Release Notes for Brian's Theater
     const APP_STORE_RELEASES = {
+      "4.11.36": [
+        "Added Hide Ready toggle inside Quick Availability Checklist modal."
+      ],
       "4.11.35": [
         "Connected Buffer auto-posting to Firebase schedule with draft guard.",
         "Added Checklist shortcut button inside Season Planner header."
@@ -22131,20 +22140,57 @@
     }
     window.closeMovieAvailabilityChecklistModal = closeMovieAvailabilityChecklistModal;
 
+    window.availModalHideReady = true;
+
+    function toggleAvailModalHideReady() {
+      window.availModalHideReady = !window.availModalHideReady;
+      renderMovieAvailabilityChecklistModal();
+    }
+    window.toggleAvailModalHideReady = toggleAvailModalHideReady;
+
     function renderMovieAvailabilityChecklistModal() {
       const listEl = document.getElementById('availModalList');
       const subEl = document.getElementById('availModalSubtitle');
+      const btnHide = document.getElementById('btnAvailModalHideReady');
+      const sumEl = document.getElementById('availModalFilterSummary');
       const items = Array.isArray(window._activeScheduleMonthItems) ? window._activeScheduleMonthItems : [];
+      const readyCount = items.filter(s => getMovieAvailabilityStatus(s).state === 'ready').length;
+      const unreadyCount = items.length - readyCount;
       if (subEl) {
-        const readyCount = items.filter(s => getMovieAvailabilityStatus(s).state === 'ready').length;
         subEl.textContent = `${readyCount} of ${items.length} movies ready for screening`;
+      }
+      if (btnHide) {
+        if (window.availModalHideReady) {
+          btnHide.innerHTML = `<span>🙈</span> <span>Hide Ready: ON (${readyCount} hidden)</span>`;
+          btnHide.className = 'px-3 py-1 rounded-xl text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/50 hover:bg-emerald-500/30 transition cursor-pointer flex items-center gap-1.5';
+        } else {
+          btnHide.innerHTML = `<span>👁️</span> <span>Hide Ready: OFF (Showing All ${items.length})</span>`;
+          btnHide.className = 'px-3 py-1 rounded-xl text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition cursor-pointer flex items-center gap-1.5';
+        }
+      }
+      if (sumEl) {
+        sumEl.textContent = window.availModalHideReady
+          ? `Showing ${unreadyCount} remaining to check`
+          : `Showing all ${items.length} scheduled movies`;
       }
       if (!listEl) return;
       if (items.length === 0) {
         listEl.innerHTML = `<div class="p-4 text-center text-xs text-slate-400">No upcoming movies in the selected month.</div>`;
         return;
       }
-      listEl.innerHTML = items.map(s => {
+      const displayItems = window.availModalHideReady
+        ? items.filter(s => getMovieAvailabilityStatus(s).state !== 'ready')
+        : items;
+      if (displayItems.length === 0) {
+        listEl.innerHTML = `
+          <div class="p-6 rounded-2xl bg-emerald-500/10 border border-emerald-500/40 text-center flex flex-col items-center gap-2.5">
+            <div class="text-2xl">🎉</div>
+            <div class="text-sm font-black text-emerald-300">All ${items.length} movies are ready for screening!</div>
+            <button type="button" onclick="toggleAvailModalHideReady()" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 text-xs font-bold cursor-pointer">Show All Movies</button>
+          </div>`;
+        return;
+      }
+      listEl.innerHTML = displayItems.map(s => {
         const av = getMovieAvailabilityStatus(s);
         const cleanTitle = (s.title || '').replace(/^🎬\s*/, '').trim();
         const badgeHtml = av.state === 'ready'

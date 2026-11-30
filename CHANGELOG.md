@@ -1,5 +1,8 @@
 # Changelog
 
+## [4.11.36] - 2026-11-30
+- Added Hide Ready toggle inside Quick Availability Checklist modal.
+
 ## [4.11.35] - 2026-11-30
 - Connected Buffer auto-posting to Firebase schedule with draft guard.
 - Added Checklist shortcut button inside Season Planner header.
