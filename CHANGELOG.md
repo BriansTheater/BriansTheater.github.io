@@ -1,5 +1,8 @@
 # Changelog
 
+## [4.11.39] - 2026-11-30
+- Fixed dark-mode calendar icon and picker on Release Date modal.
+
 ## [4.11.38] - 2026-11-30
 - Upgraded Season Planner calendar with availability badges, stepper, and filters.
 
