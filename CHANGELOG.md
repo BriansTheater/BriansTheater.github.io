@@ -1,5 +1,8 @@
 # Changelog
 
+## [4.11.38] - 2026-11-30
+- Upgraded Season Planner calendar with availability badges, stepper, and filters.
+
 ## [4.11.37] - 2026-11-30
 - Added Awaiting Release status with TMDb auto-fill and notes.
 

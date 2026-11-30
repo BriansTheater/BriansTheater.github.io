@@ -1,9 +1,9 @@
 {
-  "version": "4.11.37",
+  "version": "4.11.38",
   "releaseDate": "2026-11-30",
-  "title": "Brian's Theater v4.11.37",
+  "title": "Brian's Theater v4.11.38",
   "forceReload": true,
   "notes": [
-    "Added Awaiting Release status with TMDb auto-fill and notes."
+    "Upgraded Season Planner calendar with availability badges, stepper, and filters."
   ]
 }
