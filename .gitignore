@@ -101,3 +101,6 @@ desktop.ini
 *.njsproj
 *.sln
 *.sw?
+
+# Local Plex Sync Config
+scripts/plex_sync_config.json

@@ -1,5 +1,9 @@
 # Changelog
 
+## [4.11.34] - 2026-11-29
+- Added Admin Movie Availability Checklist with Plex auto-matching.
+- Added Quick Checklist modal and pre-publish readiness warning.
+
 ## [4.11.33] - 2026-11-29
 - Fixed 2026 Christmas Festival saving and Vault dropdown.
 - Added Schedule Coming Soon intermission screen to Twitch overlay.

@@ -1,10 +1,10 @@
 {
-  "version": "4.11.33",
+  "version": "4.11.34",
   "releaseDate": "2026-11-29",
-  "title": "Brian's Theater v4.11.33",
+  "title": "Brian's Theater v4.11.34",
   "forceReload": true,
   "notes": [
-    "Fixed 2026 Christmas Festival saving and Vault dropdown.",
-    "Added Schedule Coming Soon intermission screen to Twitch overlay."
+    "Added Admin Movie Availability Checklist with Plex auto-matching.",
+    "Added Quick Checklist modal and pre-publish readiness warning."
   ]
 }
