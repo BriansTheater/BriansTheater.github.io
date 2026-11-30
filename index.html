@@ -915,13 +915,25 @@
       <div class="rounded-2xl bg-slate-900 border border-slate-800 p-6 shadow-2xl flex flex-col gap-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-3">
           <div>
-            <h3 id="scheduleTabHeading" class="text-base font-bold text-slate-100 flex items-center gap-2">
+            <h3 id="scheduleTabHeading" class="text-base font-bold text-slate-100 flex items-center gap-2 flex-wrap">
               <span>📅</span> <span id="scheduleTabTitleText">Upcoming Movie Lineup</span>
+              <span id="scheduleAdminDraftBadge" class="hidden text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/50">🔒 ADMIN VIEW • HIDDEN FROM PUBLIC</span>
             </h3>
             <p id="scheduleTabSubtitle" class="text-[11px] text-slate-400 mt-0.5">Current month screenings • Additional dates being scheduled</p>
           </div>
           <!-- Month View Selector (Filters by active month by default so future drafts are not shown prematurely) -->
           <div id="scheduleMonthSelectorPills" class="flex items-center gap-1.5 self-start sm:self-auto flex-wrap"></div>
+        </div>
+
+        <div id="scheduleAdminDraftBanner" class="hidden rounded-xl bg-amber-500/10 border border-amber-500/40 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-start sm:items-center gap-2.5">
+            <span class="text-lg leading-none">🔒</span>
+            <div>
+              <div class="text-xs font-black uppercase tracking-wider text-amber-300">Admin View Only — Hidden From Public</div>
+              <p id="scheduleAdminDraftBannerText" class="text-[11px] text-amber-100/80 mt-0.5">Public viewers currently see the Season Intermission screen until you publish this month.</p>
+            </div>
+          </div>
+          <span class="text-[10px] font-mono font-bold px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-200 border border-amber-400/40 self-start sm:self-auto whitespace-nowrap">DRAFT PREVIEW</span>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="scheduleCardsGrid"></div>
@@ -4893,7 +4905,7 @@
   <!-- 459+ Past Movies Catalog Data is dynamically hydrated asynchronously via ensurePastMoviesCatalogLoaded() without blocking initial render -->
 
   <script>
-    const APP_VERSION = "4.11.30";
+    const APP_VERSION = "4.11.31";
     window.APP_VERSION = APP_VERSION;
     var vaultMovies = [];
     var communityRequests = [];
@@ -6346,6 +6358,9 @@
 
     // App Store Style Release Notes for Brian's Theater
     const APP_STORE_RELEASES = {
+      "4.11.31": [
+        "Added Admin View banner on unpublished draft schedules."
+      ],
       "4.11.30": [
         "Backfilled all 40 unlocked Cinemark badges and 13 active quests."
       ],
@@ -22045,6 +22060,15 @@
       // Update Header Text & Subtitle
       const headingText = document.getElementById('scheduleTabTitleText');
       const subtitleText = document.getElementById('scheduleTabSubtitle');
+      const adminDraftBadge = document.getElementById('scheduleAdminDraftBadge');
+      const adminDraftBanner = document.getElementById('scheduleAdminDraftBanner');
+      const adminDraftBannerText = document.getElementById('scheduleAdminDraftBannerText');
+      const isAdminDraftPreview = Boolean(activeGroup && !activeGroup.isPublished);
+      if (adminDraftBadge) adminDraftBadge.classList.toggle('hidden', !isAdminDraftPreview);
+      if (adminDraftBanner) adminDraftBanner.classList.toggle('hidden', !isAdminDraftPreview);
+      if (adminDraftBannerText && isAdminDraftPreview) {
+        adminDraftBannerText.textContent = `Public viewers do NOT see ${activeGroup.name} ${activeGroup.year} yet — they see the Season Intermission screen until you publish it.`;
+      }
       if (headingText) {
         if (activeGroup) {
           headingText.textContent = `${activeGroup.name} ${activeGroup.year} Movie Lineup`;

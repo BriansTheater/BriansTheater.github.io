@@ -1,5 +1,8 @@
 # Changelog
 
+## [4.11.31] - 2026-11-29
+- Added Admin View banner on unpublished draft schedules.
+
 ## [4.11.30] - 2026-11-26
 - Backfilled all 40 unlocked Cinemark badges and 13 active quests.
 
