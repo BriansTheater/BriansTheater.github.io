@@ -5366,7 +5366,7 @@
         };
       } else if (merged.cinema && merged.cinema.nextTitle && merged.cinema.nextTitle !== 'No Movie Scheduled') {
         const nextStart = Number(merged.cinema.nextStartMs) || 0;
-        if (nextStart > now) {
+        if (nextStart > now && isPublishedMonthEntry({ startMs: nextStart })) {
           foundNext = {
             title: merged.cinema.nextTitle,
             startMs: nextStart,
@@ -5431,6 +5431,34 @@
 
         if (hasTitleChanged || hasTimeChanged || hasPosterChanged || hasTrailerChanged) {
           console.log(`[TwitchAutoProgression] Transitioned active movie to: ${activeMovie.title} (${activeMovie.showtimeText})`);
+          renderMovieState();
+        }
+      } else {
+        // Season Intermission: all current-month screenings concluded and upcoming month is not yet published
+        const nowD = new Date(now);
+        const dayNum = parseInt(nowD.toLocaleDateString('en-US', { day: 'numeric', timeZone: 'America/Los_Angeles' }), 10);
+        const targetDate = (dayNum >= 15) ? new Date(now + 20 * 24 * 60 * 60 * 1000) : nowD;
+        const upcomingMonth = targetDate.toLocaleDateString('en-US', { month: 'long', timeZone: 'America/Los_Angeles' });
+        const upcomingMonthShort = targetDate.toLocaleDateString('en-US', { month: 'short', timeZone: 'America/Los_Angeles' }).toUpperCase();
+        const upcomingYear = targetDate.toLocaleDateString('en-US', { year: 'numeric', timeZone: 'America/Los_Angeles' });
+        const intermissionTitle = `${upcomingMonth} Schedule Coming Soon!`;
+        const intermissionShowtime = `Season Intermission • Dropping Soon at Brian's Theater`;
+        const curtainSvg = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900"><defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="50%" stop-color="#1e1b4b"/><stop offset="100%" stop-color="#020617"/></linearGradient></defs><rect width="600" height="900" fill="url(#bg)"/><rect x="30" y="30" width="540" height="840" rx="28" fill="none" stroke="#f59e0b" stroke-opacity="0.45" stroke-width="4"/><text x="300" y="340" text-anchor="middle" font-size="96">🍿</text><text x="300" y="450" text-anchor="middle" fill="#fbbf24" font-family="sans-serif" font-weight="900" font-size="46">${upcomingMonthShort} ${upcomingYear}</text><text x="300" y="515" text-anchor="middle" fill="#f8fafc" font-family="sans-serif" font-weight="800" font-size="32">SCHEDULE COMING SOON</text><text x="300" y="575" text-anchor="middle" fill="#94a3b8" font-family="sans-serif" font-weight="600" font-size="22">Season Intermission</text></svg>`
+        );
+
+        const changed = (activeMovie.title !== intermissionTitle) || (activeMovie.showtimeText !== intermissionShowtime) || (activeMovie.posterUrl !== curtainSvg);
+        activeMovie.title = intermissionTitle;
+        activeMovie.showtimeText = intermissionShowtime;
+        activeMovie.startMs = 0;
+        activeMovie.endMs = 0;
+        activeMovie.isNowPlaying = false;
+        activeMovie.isIntermission = true;
+        activeMovie.trailerId = '';
+        activeMovie.posterUrl = curtainSvg;
+        activeMovie.isPosterError = false;
+        if (changed) {
+          console.log(`[TwitchAutoProgression] Entered Season Intermission: ${intermissionTitle}`);
           renderMovieState();
         }
       }
@@ -7281,7 +7309,7 @@
     // ==========================================
     // 5. AUTOMATIC VERSION UPDATE DETECTOR
     // ==========================================
-    const TWITCH_OVERLAY_VERSION = "4.11.32";
+    const TWITCH_OVERLAY_VERSION = "4.11.33";
     window.TWITCH_OVERLAY_VERSION = TWITCH_OVERLAY_VERSION;
     let isCheckingForOverlayUpdate = false;
 
@@ -7315,7 +7343,9 @@
               sessionStorage.setItem('twitch_reloaded_version', vData.version);
             } catch(se) {}
             console.log(`[TwitchAutoUpdate] New version detected: v${vData.version} (current: v${TWITCH_OVERLAY_VERSION}). Reloading stream overlay...`);
-            window.location.reload(true);
+            const nextUrl = new URL(window.location.href);
+            nextUrl.searchParams.set('_v', vData.version);
+            window.location.replace(nextUrl.toString());
             return;
           }
         }

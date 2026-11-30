@@ -1,5 +1,9 @@
 # Changelog
 
+## [4.11.33] - 2026-11-29
+- Fixed 2026 Christmas Festival saving and Vault dropdown.
+- Added Schedule Coming Soon intermission screen to Twitch overlay.
+
 ## [4.11.32] - 2026-11-29
 - Changed Smart Scheduler button to Save for draft schedules.
 

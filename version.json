@@ -1,9 +1,10 @@
 {
-  "version": "4.11.32",
+  "version": "4.11.33",
   "releaseDate": "2026-11-29",
-  "title": "Brian's Theater v4.11.32",
+  "title": "Brian's Theater v4.11.33",
   "forceReload": true,
   "notes": [
-    "Changed Smart Scheduler button to Save for draft schedules."
+    "Fixed 2026 Christmas Festival saving and Vault dropdown.",
+    "Added Schedule Coming Soon intermission screen to Twitch overlay."
   ]
 }

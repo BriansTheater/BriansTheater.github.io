@@ -4905,7 +4905,7 @@
   <!-- 459+ Past Movies Catalog Data is dynamically hydrated asynchronously via ensurePastMoviesCatalogLoaded() without blocking initial render -->
 
   <script>
-    const APP_VERSION = "4.11.32";
+    const APP_VERSION = "4.11.33";
     window.APP_VERSION = APP_VERSION;
     var vaultMovies = [];
     var communityRequests = [];
@@ -6358,6 +6358,10 @@
 
     // App Store Style Release Notes for Brian's Theater
     const APP_STORE_RELEASES = {
+      "4.11.33": [
+        "Fixed 2026 Christmas Festival saving and Vault dropdown.",
+        "Added Schedule Coming Soon intermission screen to Twitch overlay."
+      ],
       "4.11.32": [
         "Changed Smart Scheduler button to Save for draft schedules."
       ],
@@ -17244,6 +17248,13 @@
         try { localStorage.setItem('brian_published_months', JSON.stringify(window.theaterPublishedMonths)); } catch(e) {}
       }
 
+      // Synchronize Annual Holiday Festivals (Halloween / Christmas) from Firebase RTDB
+      if (data.annualFestivals && typeof data.annualFestivals === 'object') {
+        window.theaterAnnualFestivals = Object.assign({}, window.theaterAnnualFestivals || {}, data.annualFestivals);
+        try { localStorage.setItem('brian_annual_festivals', JSON.stringify(window.theaterAnnualFestivals)); } catch(e) {}
+        if (typeof syncAnnualFestivalsIntoHubs === 'function') syncAnnualFestivalsIntoHubs(window.theaterAnnualFestivals);
+      }
+
       // Enrich schedule items with custom artwork and local posters so bulk images NEVER revert
       if (window.theaterScheduleCache && Array.isArray(window.theaterScheduleCache)) {
         window.theaterScheduleCache.forEach(s => {
@@ -18143,12 +18154,20 @@
 
     function setChristmasYearFilter(val) {
       activeVaultHolidayFilter = 'christmas';
-      if (val === '2025') {
-        activeVaultYearFilter = '2025';
-        activeVaultCollectionFilter = '2025 Christmas Movie Festival';
-      } else if (val === '2024') {
-        activeVaultYearFilter = '2024';
-        activeVaultCollectionFilter = '2024 Christmas Movie Festival';
+      if (val && val !== 'all') {
+        activeVaultYearFilter = val;
+        const savedHub = (typeof MASTER_MARATHON_HUBS !== 'undefined')
+          ? MASTER_MARATHON_HUBS.find(h => h && h.id === `christmas-${val}`)
+          : null;
+        if (savedHub && savedHub.collectionName) {
+          activeVaultCollectionFilter = savedHub.collectionName;
+        } else if (val === '2025') {
+          activeVaultCollectionFilter = '2025 Christmas Movie Festival';
+        } else if (val === '2024') {
+          activeVaultCollectionFilter = '2024 Christmas Movie Festival';
+        } else {
+          activeVaultCollectionFilter = `${val} Christmas & Holiday Festival`;
+        }
       } else {
         activeVaultYearFilter = 'all';
         activeVaultCollectionFilter = null;
@@ -19504,7 +19523,18 @@
       }
 
       renderAnnualSetupFranchisePills(type);
-      loadDefaultAnnualFestivalTitles();
+      const hubId = `${type}-${year}`;
+      const savedHub = (window.theaterAnnualFestivals && window.theaterAnnualFestivals[hubId])
+        || MASTER_MARATHON_HUBS.find(h => h && h.id === hubId);
+      if (savedHub && Array.isArray(savedHub.films) && savedHub.films.length > 0) {
+        if (nameInput && savedHub.collectionName) nameInput.value = savedHub.collectionName;
+        if (datesInput && savedHub.dates) datesInput.value = savedHub.dates;
+        annualSetupLineupFilms = savedHub.films.map(t => ({ title: t, year: '', poster: '' }));
+        renderAnnualSetupChips();
+        syncAnnualSetupTextareaFromChips();
+      } else {
+        loadDefaultAnnualFestivalTitles();
+      }
       updateAnnualSetupDetectedCount();
       const drawer = document.getElementById('annualSetupPickerDrawer');
       if (drawer && !drawer.classList.contains('hidden')) {
@@ -19525,7 +19555,30 @@
       if (badge) badge.textContent = `${annualSetupLineupFilms.length} Films`;
     }
 
-    function executeAnnualMarathonSetup() {
+    window.theaterAnnualFestivals = (function() {
+      try {
+        const raw = localStorage.getItem('brian_annual_festivals');
+        if (raw) return JSON.parse(raw) || {};
+      } catch (e) {}
+      return {};
+    })();
+
+    function syncAnnualFestivalsIntoHubs(festivalsMap) {
+      if (!festivalsMap || typeof festivalsMap !== 'object') return;
+      Object.values(festivalsMap).forEach(hub => {
+        if (!hub || !hub.id || !Array.isArray(hub.films) || hub.films.length === 0) return;
+        const idx = MASTER_MARATHON_HUBS.findIndex(h => h && (h.id === hub.id || (hub.collectionName && h.collectionName && h.collectionName.toLowerCase() === hub.collectionName.toLowerCase())));
+        if (idx >= 0) {
+          Object.assign(MASTER_MARATHON_HUBS[idx], hub, { defaultCount: hub.films.length });
+        } else {
+          MASTER_MARATHON_HUBS.unshift(Object.assign({}, hub, { defaultCount: hub.films.length }));
+        }
+      });
+    }
+    window.syncAnnualFestivalsIntoHubs = syncAnnualFestivalsIntoHubs;
+    syncAnnualFestivalsIntoHubs(window.theaterAnnualFestivals);
+
+    async function executeAnnualMarathonSetup() {
       if (!isAdmin) {
         openAdminAuthModal();
         showTheaterToast("🔒 Admin authentication required.");
@@ -19546,38 +19599,53 @@
       }
 
       const hubId = `${type}-${year}`;
-      let existingHub = MASTER_MARATHON_HUBS.find(h => h.id === hubId || h.collectionName.toLowerCase() === collectionName.toLowerCase());
-      if (existingHub) {
-        existingHub.films = films;
-        existingHub.defaultCount = films.length;
-        existingHub.dates = dates;
-      } else {
-        MASTER_MARATHON_HUBS.unshift({
-          id: hubId,
-          key: hubId,
-          collectionName: collectionName,
-          title: collectionName,
-          tag: type === 'halloween' ? '🎃 HALLOWEEN MARATHON' : '🎄 HOLIDAY FESTIVAL',
-          badgeClass: type === 'halloween' ? 'bg-orange-500/20 text-orange-300 border border-orange-400/40' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40',
-          cardBorder: type === 'halloween' ? 'border-orange-500/40 hover:border-orange-400' : 'border-emerald-500/40 hover:border-emerald-400',
-          glowColor: type === 'halloween' ? 'rgba(249, 115, 22, 0.25)' : 'rgba(16, 185, 129, 0.25)',
-          btnGradient: type === 'halloween' ? 'bg-gradient-to-r from-orange-500 via-amber-400 to-orange-500 hover:brightness-110 text-slate-950 font-black' : 'bg-gradient-to-r from-emerald-400 via-green-300 to-teal-400 hover:brightness-110 text-slate-950 font-black',
-          icon: type === 'halloween' ? '🎃' : '🎄',
-          dates: dates,
-          defaultCount: films.length,
-          format: 'Annual Holiday Festival',
-          runtimeTotal: `${films.length * 2}h Approx Run`,
-          era: `${year} Season`,
-          posterUrl: type === 'halloween' ? 'https://image.tmdb.org/t/p/w780/xWBiXclrRmTggQHMRsIn84YHavs.jpg' : 'https://image.tmdb.org/t/p/w780/of6Ds591FJTKoBHYjDFzH6jlTyK.jpg',
-          trailerId: type === 'halloween' ? 'dCVh4lBfW-c' : 'Z2X3j_e4r5T',
-          summary: `Annual ${year} ${type === 'halloween' ? 'Halloween Horror' : 'Christmas & Holiday'} screening festival featuring ${films.length} curated seasonal classics.`,
-          films: films
+      const hubObj = {
+        id: hubId,
+        key: hubId,
+        type: type,
+        year: year,
+        collectionName: collectionName,
+        title: collectionName,
+        tag: type === 'halloween' ? '🎃 HALLOWEEN MARATHON' : '🎄 HOLIDAY FESTIVAL',
+        badgeClass: type === 'halloween' ? 'bg-orange-500/20 text-orange-300 border border-orange-400/40' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40',
+        cardBorder: type === 'halloween' ? 'border-orange-500/40 hover:border-orange-400' : 'border-emerald-500/40 hover:border-emerald-400',
+        glowColor: type === 'halloween' ? 'rgba(249, 115, 22, 0.25)' : 'rgba(16, 185, 129, 0.25)',
+        btnGradient: type === 'halloween' ? 'bg-gradient-to-r from-orange-500 via-amber-400 to-orange-500 hover:brightness-110 text-slate-950 font-black' : 'bg-gradient-to-r from-emerald-400 via-green-300 to-teal-400 hover:brightness-110 text-slate-950 font-black',
+        icon: type === 'halloween' ? '🎃' : '🎄',
+        dates: dates,
+        defaultCount: films.length,
+        format: 'Annual Holiday Festival',
+        runtimeTotal: `${films.length * 2}h Approx Run`,
+        era: `${year} Season`,
+        posterUrl: type === 'halloween' ? 'https://image.tmdb.org/t/p/w780/xWBiXclrRmTggQHMRsIn84YHavs.jpg' : 'https://image.tmdb.org/t/p/w780/of6Ds591FJTKoBHYjDFzH6jlTyK.jpg',
+        trailerId: type === 'halloween' ? 'dCVh4lBfW-c' : 'Z2X3j_e4r5T',
+        summary: `Annual ${year} ${type === 'halloween' ? 'Halloween Horror' : 'Christmas & Holiday'} screening festival featuring ${films.length} curated seasonal classics.`,
+        films: films,
+        updatedAt: Date.now()
+      };
+
+      if (!window.theaterAnnualFestivals) window.theaterAnnualFestivals = {};
+      window.theaterAnnualFestivals[hubId] = hubObj;
+      try { localStorage.setItem('brian_annual_festivals', JSON.stringify(window.theaterAnnualFestivals)); } catch (e) {}
+      syncAnnualFestivalsIntoHubs(window.theaterAnnualFestivals);
+
+      const btn = document.getElementById('btnExecuteAnnualSetup');
+      if (btn) btn.disabled = true;
+      try {
+        await fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/annualFestivals/${encodeURIComponent(hubId)}.json?auth=${FIREBASE_SECRET_KEY}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(hubObj)
         });
+      } catch (err) {
+        console.warn("Firebase annualFestivals save warning:", err);
+      } finally {
+        if (btn) btn.disabled = false;
       }
 
       closeAnnualMarathonSetupModal();
       renderVault();
-      showTheaterToast(`🎉 Successfully configured "${collectionName}" with ${films.length} films!`);
+      showTheaterToast(`🎉 Saved "${collectionName}" (${films.length} films) to cloud & Vault dropdown!`);
     }
 
     function renderMarathonPlaceholderCard(hub, idx, q) {
@@ -19933,8 +20001,25 @@
         if (SCARY_MARATHON_REGEX.test(mTitle)) return true;
       }
 
-      // Christmas / Holiday festivals (specifically distinguish 2025 vs 2024 when specified)
+      // Check saved Annual / Marathon Hub film lists first
+      if (typeof MASTER_MARATHON_HUBS !== 'undefined') {
+        const matchedHub = MASTER_MARATHON_HUBS.find(h => h && ((h.collectionName && h.collectionName.toLowerCase().replace(/mystery\s*/i, '').trim() === normTarget) || (h.title && h.title.toLowerCase().replace(/mystery\s*/i, '').trim() === normTarget)));
+        if (matchedHub && Array.isArray(matchedHub.films) && matchedHub.films.length > 0) {
+          const cleanNormTitle = mTitle.replace(/[^a-z0-9]/g, '');
+          if (cleanNormTitle && matchedHub.films.some(f => String(f || '').replace(/^🎬\s*/, '').toLowerCase().replace(/[^a-z0-9]/g, '') === cleanNormTitle)) {
+            return true;
+          }
+        }
+      }
+
+      // Christmas / Holiday festivals (specifically distinguish 2026 vs 2025 vs 2024 when specified)
       if (/christmas|holiday/i.test(normTarget)) {
+        if (normTarget.includes('2026')) {
+          const dStr = String(m.watchDate || m.date || m.dateKey || '');
+          const is2026Dec = String(m.dateKey || '').startsWith('2026-12') || (dStr.includes('2026') && /dec/i.test(dStr));
+          const is2026Col = Boolean(mCol && mCol.includes('2026') && /christmas|holiday/i.test(mCol));
+          return is2026Col || is2026Dec;
+        }
         if (normTarget.includes('2025')) {
           const is2025 = (m.watchDate || m.date || '').includes('2025') || (mCol && mCol.includes('2025'));
           return is2025 && (/christmas|holiday/i.test(mCol) || /christmas|holiday|santa|grinch|polar express|elf|home alone/i.test(mTitle));
@@ -20899,6 +20984,13 @@
                 <label for="vaultChristmasSelect" class="text-[11px] font-bold text-emerald-400 uppercase tracking-wider shrink-0">Festival Year:</label>
                 <select id="vaultChristmasSelect" onchange="setChristmasYearFilter(this.value)" class="px-3 py-1.5 rounded-xl bg-slate-950 text-emerald-300 hover:text-white border border-emerald-500/60 hover:border-emerald-400 text-xs font-bold transition cursor-pointer outline-none shadow-md">
                   <option value="all" ${(!activeVaultCollectionFilter && activeVaultYearFilter === 'all') ? 'selected' : ''}>🎄 All Christmas Classics</option>
+                  ${(() => {
+                    const xmas2026Hub = (typeof MASTER_MARATHON_HUBS !== 'undefined') ? MASTER_MARATHON_HUBS.find(h => h && h.id === 'christmas-2026') : null;
+                    const xmas2026Count = (xmas2026Hub && Array.isArray(xmas2026Hub.films)) ? xmas2026Hub.films.length : 0;
+                    const xmas2026Label = xmas2026Hub ? xmas2026Hub.collectionName : '2026 Christmas & Holiday Festival';
+                    const is2026Sel = activeVaultYearFilter === '2026' || (activeVaultCollectionFilter && activeVaultCollectionFilter.includes('2026'));
+                    return `<option value="2026" ${is2026Sel ? 'selected' : ''}>🎄 ${escapeHtml(xmas2026Label)}${xmas2026Count > 0 ? ` (${xmas2026Count} Films)` : ''}</option>`;
+                  })()}
                   <option value="2025" ${(activeVaultCollectionFilter === '2025 Christmas Movie Festival' || activeVaultYearFilter === '2025') ? 'selected' : ''}>🎄 2025 Christmas Festival (26 Films)</option>
                   <option value="2024" ${(activeVaultCollectionFilter === '2024 Christmas Movie Festival' || activeVaultYearFilter === '2024') ? 'selected' : ''}>🎄 2024 Christmas Festival (25 Films)</option>
                 </select>
