@@ -1,5 +1,9 @@
 # Changelog
 
+## [4.11.35] - 2026-11-30
+- Connected Buffer auto-posting to Firebase schedule with draft guard.
+- Added Checklist shortcut button inside Season Planner header.
+
 ## [4.11.34] - 2026-11-29
 - Added Admin Movie Availability Checklist with Plex auto-matching.
 - Added Quick Checklist modal and pre-publish readiness warning.

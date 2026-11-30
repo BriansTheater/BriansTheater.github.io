@@ -3532,6 +3532,9 @@
 
           <!-- View Mode Tabs: This Month, Coming Month, Month After, Full 60 Days -->
           <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" id="btnSeasonPlannerChecklist" onclick="openMovieAvailabilityChecklistModal()" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 font-bold text-xs transition cursor-pointer flex items-center gap-1.5" title="Open Movie Availability Checklist">
+              <span>📋</span> <span>Checklist</span>
+            </button>
             <button type="button" id="schedPopupTab-currentMonth" onclick="setSchedulerPopupViewMode('currentMonth')" class="px-2.5 py-1.5 rounded-xl bg-slate-950 hover:bg-slate-800 text-slate-200 border border-slate-700 font-bold text-xs transition cursor-pointer flex items-center gap-1.5">
               <span>📅</span> <span id="schedPopupTabLabel-currentMonth">This Month</span>
             </button>
@@ -4954,7 +4957,7 @@
   <!-- 459+ Past Movies Catalog Data is dynamically hydrated asynchronously via ensurePastMoviesCatalogLoaded() without blocking initial render -->
 
   <script>
-    const APP_VERSION = "4.11.34";
+    const APP_VERSION = "4.11.35";
     window.APP_VERSION = APP_VERSION;
     var vaultMovies = [];
     var communityRequests = [];
@@ -6407,6 +6410,10 @@
 
     // App Store Style Release Notes for Brian's Theater
     const APP_STORE_RELEASES = {
+      "4.11.35": [
+        "Connected Buffer auto-posting to Firebase schedule with draft guard.",
+        "Added Checklist shortcut button inside Season Planner header."
+      ],
       "4.11.34": [
         "Added Admin Movie Availability Checklist with Plex auto-matching.",
         "Added Quick Checklist modal and pre-publish readiness warning."
@@ -22099,6 +22106,12 @@
         openAdminAuthModal();
         showTheaterToast("🔒 Admin authentication required.");
         return;
+      }
+      if (!Array.isArray(window._activeScheduleMonthItems) || window._activeScheduleMonthItems.length === 0) {
+        const nowMs = Date.now();
+        window._activeScheduleMonthItems = (window.theaterScheduleCache || [])
+          .filter(s => s && s.title && s.status !== 'CONCLUDED' && (!s.endMs || Number(s.endMs) >= nowMs))
+          .sort((a, b) => (Number(a.startMs) || 0) - (Number(b.startMs) || 0));
       }
       renderMovieAvailabilityChecklistModal();
       const modal = document.getElementById('movieAvailabilityChecklistModal');
