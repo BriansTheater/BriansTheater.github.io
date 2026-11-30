@@ -1,5 +1,8 @@
 # Changelog
 
+## [4.11.37] - 2026-11-30
+- Added Awaiting Release status with TMDb auto-fill and notes.
+
 ## [4.11.36] - 2026-11-30
 - Added Hide Ready toggle inside Quick Availability Checklist modal.
 

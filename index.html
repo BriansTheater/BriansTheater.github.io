@@ -4684,6 +4684,43 @@
     </div>
   </div>
 
+  <!-- 📅 ADMIN AWAITING RELEASE DATE & NOTE MODAL -->
+  <div id="awaitingReleaseModal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-[60] hidden flex items-center justify-center p-3 sm:p-4 transition-opacity duration-200">
+    <div class="bg-slate-900 border-2 border-sky-500/60 rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-[0_0_50px_rgba(56,189,248,0.25)] relative flex flex-col gap-4 text-slate-100">
+      <div class="flex items-start justify-between border-b border-slate-800 pb-3 gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-sky-500/20 border border-sky-500/40 flex items-center justify-center text-xl shrink-0">📅</div>
+          <div class="min-w-0">
+            <h3 id="awaitingReleaseMovieTitle" class="text-sm sm:text-base font-black text-sky-300 truncate">Set Release Date</h3>
+            <p id="awaitingReleaseScreeningInfo" class="text-[11px] font-mono text-slate-400 mt-0.5 truncate">Scheduled screening</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeAwaitingReleaseModal()" class="text-slate-400 hover:text-white text-2xl p-1 leading-none rounded-lg hover:bg-slate-800/60 transition cursor-pointer" aria-label="Close">&times;</button>
+      </div>
+      <div class="flex flex-col gap-3 text-xs">
+        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800">
+          <span id="awaitingReleaseTmdbStatus" class="text-[11px] font-mono text-sky-300 truncate">Checking TMDb release date...</span>
+          <button type="button" onclick="retryTmdbReleaseLookupForModal()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[10px] font-bold shrink-0 cursor-pointer">🔍 Re-Check</button>
+        </div>
+        <div class="flex flex-col gap-1">
+          <label for="awaitingReleaseDateInput" class="font-bold text-slate-300">Release / Digital Availability Date</label>
+          <input type="date" id="awaitingReleaseDateInput" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-100 font-mono text-xs focus:border-sky-400 outline-none">
+        </div>
+        <div class="flex flex-col gap-1">
+          <label for="awaitingReleaseNoteInput" class="font-bold text-slate-300">Optional Note</label>
+          <input type="text" id="awaitingReleaseNoteInput" maxlength="120" placeholder="e.g. Digital drops Dec 5, Hulu premiere..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-100 placeholder-slate-500 text-xs focus:border-sky-400 outline-none">
+        </div>
+      </div>
+      <div class="pt-3 border-t border-slate-800 flex items-center justify-between gap-2 flex-wrap text-xs">
+        <button type="button" onclick="clearAwaitingReleaseStatus()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-rose-300 font-bold transition cursor-pointer">Clear</button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeAwaitingReleaseModal()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold transition cursor-pointer">Cancel</button>
+          <button type="button" onclick="saveAwaitingReleaseStatus()" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black transition cursor-pointer">📅 Save Release Date</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- FRONT & CENTER VERSION UPDATE MODAL DIALOG (USER MUST SEE & CLICK TO ENTER) -->
   <div id="appUpdateToast" onclick="if(event.target===this)dismissAppUpdateToast()" class="fixed inset-0 z-[99999] flex items-center justify-center bg-black/85 backdrop-blur-md p-4 transition-all duration-300 pointer-events-none opacity-0" role="dialog" aria-modal="true" aria-labelledby="updateToastTitle">
     
@@ -4963,7 +5000,7 @@
   <!-- 459+ Past Movies Catalog Data is dynamically hydrated asynchronously via ensurePastMoviesCatalogLoaded() without blocking initial render -->
 
   <script>
-    const APP_VERSION = "4.11.36";
+    const APP_VERSION = "4.11.37";
     window.APP_VERSION = APP_VERSION;
     var vaultMovies = [];
     var communityRequests = [];
@@ -6416,6 +6453,9 @@
 
     // App Store Style Release Notes for Brian's Theater
     const APP_STORE_RELEASES = {
+      "4.11.37": [
+        "Added Awaiting Release status with TMDb auto-fill and notes."
+      ],
       "4.11.36": [
         "Added Hide Ready toggle inside Quick Availability Checklist modal."
       ],
@@ -22043,6 +22083,23 @@
     }
     window.checkMovieInPlexLibrary = checkMovieInPlexLibrary;
 
+    function formatReleaseDateBadgeText(releaseDateStr) {
+      if (!releaseDateStr || !/^\d{4}-\d{2}-\d{2}$/.test(releaseDateStr)) return releaseDateStr || '';
+      try {
+        const [y, m, d] = releaseDateStr.split('-').map(Number);
+        const dt = new Date(y, m - 1, d, 12, 0, 0);
+        const shortMonth = dt.toLocaleDateString('en-US', { month: 'short' }).toUpperCase();
+        const todayStr = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' });
+        const [ty, tm, td] = todayStr.split('-').map(Number);
+        const todayMs = new Date(ty, tm - 1, td, 12, 0, 0).getTime();
+        const diffDays = Math.round((dt.getTime() - todayMs) / 86400000);
+        const countdown = diffDays === 1 ? 'tomorrow' : (diffDays > 1 ? `in ${diffDays} days` : 'today');
+        return { label: `${shortMonth} ${d}`, countdown };
+      } catch (e) {
+        return { label: releaseDateStr, countdown: '' };
+      }
+    }
+
     function getMovieAvailabilityStatus(s) {
       const key = getAvailabilityItemKey(s);
       const override = (window.theaterAvailabilityChecklist && key) ? window.theaterAvailabilityChecklist[key] : null;
@@ -22051,7 +22108,23 @@
         return { key, state: 'ready', source: plexRes.matched ? 'plex' : 'manual', plexMatched: plexRes.matched };
       }
       if (override && override.status === 'missing') {
-        return { key, state: 'missing', source: 'manual', plexMatched: plexRes.matched };
+        return { key, state: 'missing', source: 'manual', plexMatched: plexRes.matched, note: override.note || '' };
+      }
+      if (override && override.status === 'awaiting_release' && override.releaseDate) {
+        const todayKey = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' });
+        if (todayKey < override.releaseDate) {
+          const screeningKey = (typeof parseScheduleDateToPacificKey === 'function') ? (parseScheduleDateToPacificKey(s) || s.dateKey || '') : (s.dateKey || '');
+          const isAfterShowtime = Boolean(screeningKey && override.releaseDate > screeningKey);
+          return {
+            key,
+            state: 'awaiting_release',
+            source: 'awaiting_release',
+            releaseDate: override.releaseDate,
+            note: override.note || '',
+            isAfterShowtime,
+            plexMatched: plexRes.matched
+          };
+        }
       }
       if (plexRes.matched) {
         return { key, state: 'ready', source: 'plex', plexMatched: true };
@@ -22061,7 +22134,7 @@
     }
     window.getMovieAvailabilityStatus = getMovieAvailabilityStatus;
 
-    async function setMovieAvailabilityStatus(key, status, title = '') {
+    async function setMovieAvailabilityStatus(key, status, title = '', extra = null) {
       if (!isAdmin) {
         openAdminAuthModal();
         showTheaterToast("🔒 Admin authentication required.");
@@ -22070,7 +22143,10 @@
       if (!key) return;
       if (!window.theaterAvailabilityChecklist) window.theaterAvailabilityChecklist = {};
       if (status) {
-        window.theaterAvailabilityChecklist[key] = { status, title, updatedAt: Date.now() };
+        const entry = { status, title, updatedAt: Date.now() };
+        if (extra && extra.releaseDate) entry.releaseDate = extra.releaseDate;
+        if (extra && extra.note) entry.note = extra.note;
+        window.theaterAvailabilityChecklist[key] = entry;
       } else {
         delete window.theaterAvailabilityChecklist[key];
       }
@@ -22090,6 +22166,122 @@
       }
     }
     window.setMovieAvailabilityStatus = setMovieAvailabilityStatus;
+
+    let awaitingReleaseModalContext = null;
+
+    async function fetchTmdbReleaseDateForChecklist(title, yearHint = '') {
+      try {
+        const _k = atob('YWIyMDliYWUyZDQ5ZWUxMmQ1YTFmODYwMWMxMWVmNmE=');
+        const clean = String(title || '').replace(/^🎬\s*/, '').trim();
+        if (!clean) return null;
+        const sRes = await fetch(`https://api.themoviedb.org/3/search/multi?api_key=${_k}&query=${encodeURIComponent(clean)}&include_adult=false`);
+        if (!sRes.ok) return null;
+        const sData = await sRes.json();
+        const results = (sData.results || []).filter(r => r && (r.media_type === 'movie' || r.media_type === 'tv'));
+        if (results.length === 0) return null;
+        const match = (yearHint && results.find(r => (r.release_date || r.first_air_date || '').startsWith(String(yearHint)))) || results[0];
+        if (match.media_type === 'tv') {
+          return match.first_air_date ? { date: match.first_air_date, label: 'TMDb TV Premiere' } : null;
+        }
+        const rRes = await fetch(`https://api.themoviedb.org/3/movie/${match.id}/release_dates?api_key=${_k}`);
+        if (rRes.ok) {
+          const rData = await rRes.json();
+          const us = (rData.results || []).find(c => c.iso_3166_1 === 'US') || (rData.results || [])[0];
+          const entries = (us && Array.isArray(us.release_dates)) ? us.release_dates : [];
+          const digital = entries.find(e => e.type === 4 && e.release_date);
+          const physical = entries.find(e => e.type === 5 && e.release_date);
+          const theatrical = entries.find(e => e.type === 3 && e.release_date);
+          const picked = digital || physical || theatrical;
+          if (picked && picked.release_date) {
+            const typeName = digital ? 'TMDb US Digital' : (physical ? 'TMDb Physical' : 'TMDb Theatrical');
+            return { date: picked.release_date.slice(0, 10), label: typeName };
+          }
+        }
+        if (match.release_date) return { date: match.release_date.slice(0, 10), label: 'TMDb Release Date' };
+      } catch (e) {}
+      return null;
+    }
+    window.fetchTmdbReleaseDateForChecklist = fetchTmdbReleaseDateForChecklist;
+
+    async function openAwaitingReleaseModal(key, cleanTitle, screeningDate = '', yearHint = '') {
+      if (!isAdmin) {
+        openAdminAuthModal();
+        showTheaterToast("🔒 Admin authentication required.");
+        return;
+      }
+      awaitingReleaseModalContext = { key, cleanTitle, screeningDate, yearHint };
+      const existing = (window.theaterAvailabilityChecklist && key) ? window.theaterAvailabilityChecklist[key] : null;
+      const modal = document.getElementById('awaitingReleaseModal');
+      const titleEl = document.getElementById('awaitingReleaseMovieTitle');
+      const infoEl = document.getElementById('awaitingReleaseScreeningInfo');
+      const dateInput = document.getElementById('awaitingReleaseDateInput');
+      const noteInput = document.getElementById('awaitingReleaseNoteInput');
+      const statusEl = document.getElementById('awaitingReleaseTmdbStatus');
+
+      if (titleEl) titleEl.textContent = cleanTitle || 'Set Release Date';
+      if (infoEl) infoEl.textContent = screeningDate ? `Screening: ${screeningDate}` : 'Scheduled screening';
+      if (dateInput) dateInput.value = (existing && existing.releaseDate) ? existing.releaseDate : '';
+      if (noteInput) noteInput.value = (existing && existing.note) ? existing.note : '';
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      if (existing && existing.releaseDate) {
+        if (statusEl) statusEl.textContent = `Saved release date: ${existing.releaseDate}`;
+      } else {
+        await retryTmdbReleaseLookupForModal();
+      }
+    }
+    window.openAwaitingReleaseModal = openAwaitingReleaseModal;
+
+    async function retryTmdbReleaseLookupForModal() {
+      if (!awaitingReleaseModalContext) return;
+      const statusEl = document.getElementById('awaitingReleaseTmdbStatus');
+      const dateInput = document.getElementById('awaitingReleaseDateInput');
+      if (statusEl) statusEl.textContent = 'Searching TMDb for release date...';
+      const found = await fetchTmdbReleaseDateForChecklist(awaitingReleaseModalContext.cleanTitle, awaitingReleaseModalContext.yearHint);
+      if (found && found.date) {
+        if (dateInput && !dateInput.value) dateInput.value = found.date;
+        if (statusEl) statusEl.textContent = `✨ Auto-filled (${found.label}): ${found.date}`;
+      } else {
+        if (statusEl) statusEl.textContent = 'No TMDb release date found — enter manually';
+      }
+    }
+    window.retryTmdbReleaseLookupForModal = retryTmdbReleaseLookupForModal;
+
+    function closeAwaitingReleaseModal() {
+      const modal = document.getElementById('awaitingReleaseModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+    window.closeAwaitingReleaseModal = closeAwaitingReleaseModal;
+
+    async function saveAwaitingReleaseStatus() {
+      if (!awaitingReleaseModalContext) return;
+      const dateVal = document.getElementById('awaitingReleaseDateInput')?.value || '';
+      const noteVal = document.getElementById('awaitingReleaseNoteInput')?.value.trim() || '';
+      if (!dateVal) {
+        showTheaterToast("⚠️ Please pick a release date first.");
+        return;
+      }
+      const { key, cleanTitle } = awaitingReleaseModalContext;
+      closeAwaitingReleaseModal();
+      await setMovieAvailabilityStatus(key, 'awaiting_release', cleanTitle, { releaseDate: dateVal, note: noteVal });
+      showTheaterToast(`📅 "${cleanTitle}" marked Awaiting Release (${dateVal})`);
+    }
+    window.saveAwaitingReleaseStatus = saveAwaitingReleaseStatus;
+
+    async function clearAwaitingReleaseStatus() {
+      if (!awaitingReleaseModalContext) return;
+      const { key, cleanTitle } = awaitingReleaseModalContext;
+      closeAwaitingReleaseModal();
+      await setMovieAvailabilityStatus(key, null, cleanTitle);
+      showTheaterToast(`Cleared release date note for "${cleanTitle}"`);
+    }
+    window.clearAwaitingReleaseStatus = clearAwaitingReleaseStatus;
 
     function cycleMovieAvailabilityStatus(key, currentState, currentSource, title = '') {
       if (currentState === 'unchecked') {
@@ -22168,20 +22360,51 @@
           btnHide.className = 'px-3 py-1 rounded-xl text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition cursor-pointer flex items-center gap-1.5';
         }
       }
+      const awaitingItems = items.filter(s => getMovieAvailabilityStatus(s).state === 'awaiting_release');
+      const unreadyActionable = items.filter(s => {
+        const st = getMovieAvailabilityStatus(s).state;
+        return st !== 'ready' && st !== 'awaiting_release';
+      });
+      const displayItems = window.availModalHideReady ? unreadyActionable : items.filter(s => getMovieAvailabilityStatus(s).state !== 'awaiting_release');
       if (sumEl) {
         sumEl.textContent = window.availModalHideReady
-          ? `Showing ${unreadyCount} remaining to check`
-          : `Showing all ${items.length} scheduled movies`;
+          ? `Showing ${unreadyActionable.length} to check • ${awaitingItems.length} awaiting release`
+          : `Showing ${displayItems.length} active + ${awaitingItems.length} awaiting release`;
       }
-      if (!listEl) return;
-      if (items.length === 0) {
-        listEl.innerHTML = `<div class="p-4 text-center text-xs text-slate-400">No upcoming movies in the selected month.</div>`;
-        return;
-      }
-      const displayItems = window.availModalHideReady
-        ? items.filter(s => getMovieAvailabilityStatus(s).state !== 'ready')
-        : items;
-      if (displayItems.length === 0) {
+      const renderRowHtml = (s) => {
+        const av = getMovieAvailabilityStatus(s);
+        const cleanTitle = (s.title || '').replace(/^🎬\s*/, '').trim();
+        const cleanEsc = escapeHtml(cleanTitle.replace(/'/g, "\\'"));
+        const dateEsc = escapeHtml((s.date || s.dateKey || '').replace(/'/g, "\\'"));
+        let badgeHtml = '';
+        if (av.state === 'ready') {
+          badgeHtml = `<span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/50 text-[11px] font-black">${av.source === 'plex' ? '✅ In Plex' : '✅ Ready'}</span>`;
+        } else if (av.state === 'awaiting_release') {
+          const fmt = formatReleaseDateBadgeText(av.releaseDate);
+          badgeHtml = av.isAfterShowtime
+            ? `<span class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 border border-rose-500/50 text-[11px] font-black">⛔ Releases ${escapeHtml(fmt.label)} (After Show)</span>`
+            : `<span class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/50 text-[11px] font-black">📅 Releases ${escapeHtml(fmt.label)}${fmt.countdown ? ` (${escapeHtml(fmt.countdown)})` : ''}</span>`;
+        } else if (av.state === 'missing') {
+          badgeHtml = `<span class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 border border-rose-500/50 text-[11px] font-black">⚠️ Not Available</span>`;
+        } else {
+          badgeHtml = `<span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/50 text-[11px] font-black">${av.source === 'not_in_plex' ? '⚠️ Not in Plex' : '⬜ Needs Check'}</span>`;
+        }
+        return `
+          <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-slate-950 border border-slate-800">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-slate-100 truncate">${escapeHtml(cleanTitle)}</div>
+              <div class="text-[10px] font-mono text-slate-400 truncate">${escapeHtml(s.date || s.dateKey || '')}${av.note ? ` • ${escapeHtml(av.note)}` : ''}</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
+              ${badgeHtml}
+              <button type="button" onclick="openAwaitingReleaseModal('${escapeHtml(av.key)}', '${cleanEsc}', '${dateEsc}', '${escapeHtml(s.year || '')}')" class="px-2 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 text-[10px] font-bold cursor-pointer" title="Set Release Date / Note">📅</button>
+              <button type="button" onclick="setMovieAvailabilityStatus('${escapeHtml(av.key)}', '${av.state === 'ready' ? 'missing' : 'ready'}', '${cleanEsc}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[10px] font-bold cursor-pointer">
+                ${av.state === 'ready' ? 'Mark Missing' : 'Mark Ready'}
+              </button>
+            </div>
+          </div>`;
+      };
+      if (displayItems.length === 0 && awaitingItems.length === 0) {
         listEl.innerHTML = `
           <div class="p-6 rounded-2xl bg-emerald-500/10 border border-emerald-500/40 text-center flex flex-col items-center gap-2.5">
             <div class="text-2xl">🎉</div>
@@ -22190,28 +22413,18 @@
           </div>`;
         return;
       }
-      listEl.innerHTML = displayItems.map(s => {
-        const av = getMovieAvailabilityStatus(s);
-        const cleanTitle = (s.title || '').replace(/^🎬\s*/, '').trim();
-        const badgeHtml = av.state === 'ready'
-          ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/50 text-[11px] font-black">${av.source === 'plex' ? '✅ In Plex' : '✅ Ready'}</span>`
-          : (av.state === 'missing'
-            ? `<span class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 border border-rose-500/50 text-[11px] font-black">⚠️ Not Available</span>`
-            : `<span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/50 text-[11px] font-black">${av.source === 'not_in_plex' ? '⚠️ Not in Plex' : '⬜ Needs Check'}</span>`);
-        return `
-          <div class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-slate-950 border border-slate-800">
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-slate-100 truncate">${escapeHtml(cleanTitle)}</div>
-              <div class="text-[10px] font-mono text-slate-400">${escapeHtml(s.date || s.dateKey || '')}</div>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              ${badgeHtml}
-              <button type="button" onclick="setMovieAvailabilityStatus('${escapeHtml(av.key)}', '${av.state === 'ready' ? 'missing' : 'ready'}', '${escapeHtml(cleanTitle.replace(/'/g, "\\'"))}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[10px] font-bold cursor-pointer">
-                ${av.state === 'ready' ? 'Mark Missing' : 'Mark Ready'}
-              </button>
-            </div>
-          </div>`;
-      }).join('');
+      const mainHtml = displayItems.length > 0
+        ? displayItems.map(renderRowHtml).join('')
+        : `<div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-center text-xs font-bold text-emerald-300">✅ No actionable movies left to check right now!</div>`;
+      const awaitingSectionHtml = awaitingItems.length > 0 ? `
+        <details class="mt-2 rounded-2xl bg-slate-950/70 border border-sky-500/35 p-2.5" open>
+          <summary class="cursor-pointer text-[11px] font-black uppercase tracking-wider text-sky-300 flex items-center justify-between select-none">
+            <span>📅 Awaiting Release (${awaitingItems.length})</span>
+            <span class="text-[10px] font-mono text-slate-400">Auto-clears on release day</span>
+          </summary>
+          <div class="flex flex-col gap-2 mt-2">${awaitingItems.map(renderRowHtml).join('')}</div>
+        </details>` : '';
+      listEl.innerHTML = mainHtml + awaitingSectionHtml;
     }
 
     async function markAllActiveMonthMoviesReady() {
@@ -22326,23 +22539,39 @@
         <div class="flex flex-col gap-2 pt-2.5 border-t border-slate-900">
           ${(isAdmin && !isConcluded && typeof getMovieAvailabilityStatus === 'function') ? (() => {
             const av = getMovieAvailabilityStatus(s);
-            const cleanTitleEsc = escapeHtml((s.title || '').replace(/^🎬\s*/, '').trim().replace(/'/g, "\\'"));
-            const pillCls = av.state === 'ready'
-              ? 'bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border-emerald-500/50'
-              : (av.state === 'missing'
-                ? 'bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border-rose-500/50'
-                : 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border-amber-500/50');
-            const labelTxt = av.state === 'ready'
-              ? (av.source === 'plex' ? '✅ IN PLEX & READY' : '✅ AVAILABLE & READY')
-              : (av.state === 'missing' ? '⚠️ NOT AVAILABLE YET' : '⬜ CHECK AVAILABILITY');
-            const subTag = av.source === 'plex'
-              ? 'Plex Verified'
-              : (av.source === 'manual' ? 'Manual Override' : (av.source === 'not_in_plex' ? 'Not in Plex' : 'Click to Verify'));
+            const cleanTitle = (s.title || '').replace(/^🎬\s*/, '').trim();
+            const cleanTitleEsc = escapeHtml(cleanTitle.replace(/'/g, "\\'"));
+            const dateEsc = escapeHtml((s.date || s.dateKey || '').replace(/'/g, "\\'"));
+            let pillCls = 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border-amber-500/50';
+            let labelTxt = '⬜ CHECK AVAILABILITY';
+            let subTag = av.source === 'not_in_plex' ? 'Not in Plex' : 'Click to Verify';
+            if (av.state === 'ready') {
+              pillCls = 'bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border-emerald-500/50';
+              labelTxt = av.source === 'plex' ? '✅ IN PLEX & READY' : '✅ AVAILABLE & READY';
+              subTag = av.source === 'plex' ? 'Plex Verified' : 'Manual Override';
+            } else if (av.state === 'awaiting_release') {
+              const fmt = formatReleaseDateBadgeText(av.releaseDate);
+              if (av.isAfterShowtime) {
+                pillCls = 'bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border-rose-500/60';
+                labelTxt = `⛔ RELEASES ${escapeHtml(fmt.label)} (AFTER SHOWTIME)`;
+              } else {
+                pillCls = 'bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border-sky-500/50';
+                labelTxt = `📅 RELEASES ${escapeHtml(fmt.label)}${fmt.countdown ? ` • ${escapeHtml(fmt.countdown)}` : ''}`;
+              }
+              subTag = av.note ? escapeHtml(av.note) : 'Awaiting Release';
+            } else if (av.state === 'missing') {
+              pillCls = 'bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border-rose-500/50';
+              labelTxt = '⚠️ NOT AVAILABLE YET';
+              subTag = av.note ? escapeHtml(av.note) : 'Manual Override';
+            }
             return `
-              <button type="button" onclick="cycleMovieAvailabilityStatus('${escapeHtml(av.key)}', '${av.state}', '${av.source}', '${cleanTitleEsc}')" class="w-full px-3 py-1.5 rounded-xl border ${pillCls} text-[11px] font-black transition flex items-center justify-between gap-2 cursor-pointer active:scale-98">
-                <span>${labelTxt}</span>
-                <span class="text-[9px] font-mono opacity-85">${subTag}</span>
-              </button>`;
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="cycleMovieAvailabilityStatus('${escapeHtml(av.key)}', '${av.state}', '${av.source}', '${cleanTitleEsc}')" class="flex-1 min-w-0 px-3 py-1.5 rounded-xl border ${pillCls} text-[11px] font-black transition flex items-center justify-between gap-2 cursor-pointer active:scale-98">
+                  <span class="truncate">${labelTxt}</span>
+                  <span class="text-[9px] font-mono opacity-85 truncate max-w-[120px]">${subTag}</span>
+                </button>
+                <button type="button" onclick="openAwaitingReleaseModal('${escapeHtml(av.key)}', '${cleanTitleEsc}', '${dateEsc}', '${escapeHtml(d.year || s.year || '')}')" title="Set Release Date & Note" class="px-2.5 py-1.5 rounded-xl border border-sky-500/40 bg-sky-500/15 hover:bg-sky-500/30 text-sky-300 text-xs font-bold transition cursor-pointer shrink-0">📅</button>
+              </div>`;
           })() : ''}
 
           <div class="flex items-center justify-between gap-2">
