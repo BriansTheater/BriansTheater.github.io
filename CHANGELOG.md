@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.11.41] - 2026-12-01
+- Redesigned Admin Studio with Hybrid Sidebar and Bento Hub.
+- Restored Close Tonight, Intermission, Festivals, and Lineup Rescheduler tools.
+- Pinned Checklist, Force Sync, Door Mode, and Studio links.
+- Moved Enter Button editor into a sleek modal.
+
 ## [4.11.40] - 2026-11-30
 - Fixed calendar checkmark button not refreshing Season Planner grid.
 

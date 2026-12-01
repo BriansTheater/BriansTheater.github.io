@@ -1737,708 +1737,861 @@
     <!-- TAB 6: 👑 ADMIN PORTAL -->
     <div id="view-admin" class="tab-view hidden flex flex-col gap-6 max-w-full overflow-hidden">
       
-      <div class="rounded-2xl bg-gradient-to-b from-slate-900 to-slate-950 border border-amber-500/40 p-4 sm:p-6 shadow-2xl relative max-w-full overflow-hidden">
-        <div class="flex items-center justify-between border-b border-slate-800 pb-4 mb-5">
-          <div class="flex items-center gap-2">
-            <span class="text-xl text-amber-400">👑</span>
-            <h2 class="text-lg font-bold text-slate-100">Brian's Admin Control Studio</h2>
+      <div class="rounded-2xl bg-gradient-to-b from-slate-900 to-slate-950 border border-amber-500/40 p-3.5 sm:p-5 shadow-2xl relative max-w-full overflow-hidden">
+
+        <!-- Pinned Top Live Status Bar -->
+        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-2.5 border-b border-slate-800 pb-3.5 mb-5 min-w-0">
+          <!-- Left: Studio Brand + Version + Live Pulse -->
+          <div class="flex items-center justify-between xl:justify-start gap-2 flex-wrap sm:flex-nowrap min-w-0">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-lg text-amber-400 shrink-0">👑</span>
+              <h2 class="text-sm sm:text-base font-bold text-slate-100 truncate">Brian's Admin Control Studio</h2>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span id="adminAppVersionBadge" class="app-version-badge text-[11px] px-2 py-0.5 rounded-lg bg-slate-800 text-sky-400 font-mono font-bold border border-slate-700">v4.11.41</span>
+              <span class="text-[11px] px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-300 font-semibold border border-emerald-500/30 flex items-center gap-1 whitespace-nowrap">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+                <span>Live Synced</span>
+              </span>
+            </div>
           </div>
-          <div class="flex items-center gap-2">
-            <span id="adminAppVersionBadge" class="app-version-badge text-xs px-2.5 py-1 rounded bg-slate-800 text-sky-400 font-mono border border-slate-700">v4.9.81</span>
-            <span class="text-xs px-2.5 py-1 rounded bg-amber-500/20 text-amber-300 font-mono border border-amber-500/40">Admin Mode Active</span>
+
+          <!-- Center: Compact Live Show & Door Strip -->
+          <div id="adminTopLiveStrip" class="flex items-center justify-between sm:justify-center gap-2 px-3 py-1.5 rounded-xl bg-slate-950/90 border border-slate-800 text-xs min-w-0 max-w-full xl:max-w-xs">
+            <div class="flex items-center gap-1.5 min-w-0 truncate">
+              <span class="text-[10px] font-mono uppercase text-slate-400 shrink-0" id="adminTopTonightTime">TONIGHT 7:00 PM</span>
+              <span class="text-slate-600 shrink-0">•</span>
+              <span class="font-bold text-slate-100 truncate" id="adminTopTonightTitle">Checking schedule...</span>
+            </div>
+            <span id="adminTopDoorBadge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-sky-950 text-sky-400 border border-sky-800 shrink-0">AUTO (10m)</span>
+          </div>
+
+          <!-- Right: Global Quick Actions -->
+          <div class="flex items-center gap-2 flex-wrap shrink-0">
+            <button type="button" id="btnAdminTopChecklist" onclick="openMovieAvailabilityChecklistModal()" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-emerald-300 border border-emerald-500/40 transition flex items-center gap-1.5 active:scale-95 cursor-pointer shrink-0" title="Open Movie Availability Quick Checklist">
+              <span>📋</span>
+              <span>Checklist</span>
+              <span id="adminTopChecklistBadge" class="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">0</span>
+            </button>
+            <button type="button" onclick="triggerForceSync()" id="btnForceSync" class="px-2.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs transition shadow flex items-center gap-1 active:scale-95 cursor-pointer shrink-0" title="Force Sync to Firebase & Sheets">
+              <span>⚡ Force Sync</span>
+            </button>
+            <a href="plex/" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700 transition flex items-center gap-1 shrink-0">
+              <span>🎟️</span> <span>Public Portal ↗</span>
+            </a>
           </div>
         </div>
 
-        <!-- Admin Section Quick-Nav Switcher -->
-        <div class="flex items-center gap-1.5 overflow-x-auto max-w-full pb-2 mb-6 scrollbar-none border-b border-slate-800">
-          <button type="button" onclick="setAdminSectionFilter('all')" id="adminSecBtn-all" class="admin-sec-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-400 text-slate-950 shadow transition shrink-0 flex items-center gap-1.5">
-            <span>👁️</span> All Controls
-          </button>
-          <button type="button" onclick="setAdminSectionFilter('stage')" id="adminSecBtn-stage" class="admin-sec-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition shrink-0 flex items-center gap-1.5">
-            <span>🎛️</span> Stage & Doors
-          </button>
-          <button type="button" onclick="setAdminSectionFilter('reschedule'); openSchedulerCalendarPopup();" id="adminSecBtn-reschedule" class="admin-sec-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-emerald-300 border border-emerald-500/40 transition shrink-0 flex items-center gap-1.5 cursor-pointer" title="Season Planner & Monthly Draft Slate">
-            <span>📅</span> Season Planner
-          </button>
-          <button type="button" onclick="setAdminSectionFilter('media')" id="adminSecBtn-media" class="admin-sec-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition shrink-0 flex items-center gap-1.5">
-            <span>🎬</span> Movie Media Studio
-          </button>
-          <button type="button" onclick="setAdminSectionFilter('requests')" id="adminSecBtn-requests" class="admin-sec-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition shrink-0 flex items-center gap-1.5">
-            <span>📥</span> Review Queue
-          </button>
-          <button type="button" onclick="setAdminSectionFilter('plex')" id="adminSecBtn-plex" class="admin-sec-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-500/40 transition shrink-0 flex items-center gap-1.5">
-            <span>🍿</span> Plex Users
-          </button>
-          <a href="plex/" target="_blank" class="admin-sec-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-400 border border-slate-800 transition shrink-0 flex items-center gap-1.5">
-            <span>🎟️</span> Public Portal ↗
-          </a>
-        </div>
+        <!-- Hybrid 2-Column Studio Body: Persistent Sidebar + Focused Workspace -->
+        <div class="flex flex-col lg:flex-row gap-5 min-w-0 max-w-full">
 
-        <div id="adminSection-stage" class="grid grid-cols-1 md:grid-cols-2 gap-6 admin-section">
-          <!-- 1. Now Playing Controller -->
-          <div class="p-5 rounded-xl bg-slate-950 border border-slate-800 flex flex-col gap-4">
-            <h3 class="text-sm font-bold text-sky-400 uppercase tracking-wider flex items-center gap-2">
-              <span>🖼️</span> Now Playing Stage Controls
-            </h3>
+          <!-- Left Persistent Workspace Sidebar (Horizontal strip on mobile/tablet, vertical sidebar on lg+) -->
+          <aside class="lg:w-56 shrink-0 flex flex-col gap-3 min-w-0">
+            <nav aria-label="Admin Control Workspaces" class="flex flex-row lg:flex-col gap-1.5 overflow-x-auto lg:overflow-visible pb-2 lg:pb-0 scrollbar-none">
+              <button type="button" onclick="setAdminSectionFilter('overview')" id="adminSecBtn-overview" class="admin-sec-btn px-3 py-2 rounded-xl text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-400/70 shadow-sm transition shrink-0 flex items-center justify-between gap-2 cursor-pointer">
+                <span class="flex items-center gap-2"><span>🏠</span> <span>Overview Hub</span></span>
+              </button>
+              <button type="button" onclick="setAdminSectionFilter('stage')" id="adminSecBtn-stage" class="admin-sec-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-slate-800 transition shrink-0 flex items-center justify-between gap-2 cursor-pointer">
+                <span class="flex items-center gap-2"><span>🎛️</span> <span>Live Tonight</span></span>
+              </button>
+              <button type="button" onclick="setAdminSectionFilter('reschedule')" id="adminSecBtn-reschedule" class="admin-sec-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-900/90 hover:bg-slate-800 text-emerald-300 border border-emerald-500/30 transition shrink-0 flex items-center justify-between gap-2 cursor-pointer" title="Schedule, Season Planner, Festivals & Intermission">
+                <span class="flex items-center gap-2"><span>📅</span> <span>Schedule &amp; Planner</span></span>
+              </button>
+              <button type="button" onclick="setAdminSectionFilter('broadcast')" id="adminSecBtn-broadcast" class="admin-sec-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-slate-800 transition shrink-0 flex items-center justify-between gap-2 cursor-pointer">
+                <span class="flex items-center gap-2"><span>📺</span> <span>Twitch &amp; Audio</span></span>
+              </button>
+              <button type="button" onclick="setAdminSectionFilter('media')" id="adminSecBtn-media" class="admin-sec-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-slate-800 transition shrink-0 flex items-center justify-between gap-2 cursor-pointer">
+                <span class="flex items-center gap-2"><span>🎬</span> <span>Media Studio</span></span>
+              </button>
+              <button type="button" onclick="setAdminSectionFilter('requests')" id="adminSecBtn-requests" class="admin-sec-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-slate-800 transition shrink-0 flex items-center justify-between gap-2 cursor-pointer">
+                <span class="flex items-center gap-2"><span>📥</span> <span>Review Queue</span></span>
+                <span id="adminNavRequestsBadge" class="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40">0</span>
+              </button>
+              <button type="button" onclick="setAdminSectionFilter('plex')" id="adminSecBtn-plex" class="admin-sec-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-900/90 hover:bg-slate-800 text-amber-300 border border-amber-500/30 transition shrink-0 flex items-center justify-between gap-2 cursor-pointer">
+                <span class="flex items-center gap-2"><span>🍿</span> <span>Plex VIP Users</span></span>
+                <span id="adminNavPlexBadge" class="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">0</span>
+              </button>
+            </nav>
 
-            <button type="button" onclick="openSwitchMovieForStage()" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-sky-500 via-teal-400 to-amber-400 hover:brightness-110 text-slate-950 font-black text-xs transition shadow-md flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer">
-              <span>🎬</span> <span>Switch Active Movie (Auto TMDb & Poster)</span>
-            </button>
-
-            <div class="relative">
-              <div class="flex items-center justify-between">
-                <label class="text-xs font-semibold text-slate-300">Active Movie Title</label>
-                <button type="button" onclick="openSwitchMovieForStage()" class="text-[11px] text-sky-400 hover:text-sky-300 underline font-medium cursor-pointer">Use Switcher Modal</button>
-              </div>
-              <input type="text" id="adminTitle" value="Neighbors 2" autocomplete="off" oninput="onAdminTitleQuickSearch(this.value)" class="w-full mt-1 px-3.5 py-2 text-xs sm:text-sm rounded-lg bg-slate-900 border border-slate-700 text-slate-100 focus:border-sky-400">
-              <div id="adminTitleQuickSuggestions" class="hidden absolute left-0 right-0 top-full mt-1 z-50 bg-slate-950 border border-sky-500/40 rounded-xl shadow-2xl overflow-hidden max-h-60 overflow-y-auto divide-y divide-slate-800"></div>
-            </div>
-
-            <div>
-              <label class="text-xs font-semibold text-slate-300">Time Left / Runtime</label>
-              <input type="text" id="adminTimeLeft" value="1h 45m" class="w-full mt-1 px-3.5 py-2 text-xs sm:text-sm rounded-lg bg-slate-900 border border-slate-700 text-slate-100 focus:border-sky-400">
-            </div>
-
-            <div>
-              <label class="text-xs font-semibold text-slate-300">Poster Image File / URL</label>
-              <div class="flex gap-2 mt-1">
-                <input type="text" id="adminPosterUrl" placeholder="Paste image URL..." class="flex-1 px-3 py-2 text-xs rounded-lg bg-slate-900 border border-slate-700 text-slate-100">
-                <label class="cursor-pointer px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-lg shrink-0">
-                  Browse
-                  <input type="file" id="adminFileInput" accept="image/*" class="hidden">
-                </label>
-              </div>
-            </div>
-
-            <button onclick="applyAdminNowPlaying()" class="w-full py-2.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition">
-              Update Now Playing Live
-            </button>
-
-            <!-- Auditorium Door Access Mode Controls -->
-            <div class="pt-3 border-t border-slate-800 flex flex-col gap-2">
-              <div class="flex items-center justify-between">
-                <label class="text-xs font-semibold text-slate-300">Auditorium Door Mode</label>
-                <span id="adminDoorModeBadge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-sky-950 text-sky-400 border border-sky-800">AUTO (10m)</span>
-              </div>
-              <div class="grid grid-cols-3 gap-1.5">
-                <button type="button" id="btnDoorAuto" onclick="setDoorOverrideMode('auto')" class="py-2 px-1.5 rounded-lg text-xs font-bold bg-sky-500 text-slate-950 border border-sky-400 transition shadow-sm">
-                  Auto (10m)
-                </button>
-                <button type="button" id="btnDoorForceOpen" onclick="setDoorOverrideMode('force_open')" class="py-2 px-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700 hover:border-amber-400 transition shadow-sm">
-                  Force Open
-                </button>
-                <button type="button" id="btnDoorForceClose" onclick="setDoorOverrideMode('force_closed')" class="py-2 px-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700 hover:border-red-400 transition shadow-sm">
-                  Force Close
-                </button>
-              </div>
-              <div class="mt-1 pt-2 border-t border-slate-800 flex flex-col gap-1.5">
-                <button type="button" id="btnConcludeShowEarly" onclick="concludeCurrentShowEarly()" class="w-full py-2 px-3 rounded-lg text-xs font-black bg-gradient-to-r from-rose-950 via-slate-900 to-amber-950/80 hover:brightness-110 text-rose-300 border border-rose-600/50 hover:border-rose-400 transition active:scale-95 shadow flex items-center justify-center gap-1.5 cursor-pointer" title="Concludes the currently playing movie immediately, locking doors until the next scheduled show's 10-minute window">
-                  <span>⏹️</span>
-                  <span>End Movie Early & Close Doors (Keep Auto ON)</span>
-                </button>
-              </div>
-              <p class="text-[10px] text-slate-400 leading-normal">
-                Auto opens doors 10 min before show. Ending a movie early locks doors now, while keeping Auto mode active so doors reopen on schedule for the next show.
-              </p>
-            </div>
-
-            <!-- Theater Seasonal Festive Theme Mode -->
-            <div class="pt-3 border-t border-slate-800 flex flex-col gap-2">
-              <div class="flex items-center justify-between">
-                <label class="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-                  <span>🎨</span> <span>Theater Seasonal Theme</span>
-                </label>
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <a href="twitch_studio.html" target="_blank" rel="noopener noreferrer" id="adminTwitchLayoutStudioBtn" class="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded bg-gradient-to-r from-emerald-950 to-amber-950 text-amber-300 border border-amber-500/60 hover:border-amber-400 transition flex items-center gap-1 shadow-sm" title="Open Unified Twitch Layout & Theme Design Studio">
-                    <span>🎨</span> <span>Twitch Layout Studio ↗</span>
-                  </a>
-                  <a href="halloween-icons.html" target="_blank" rel="noopener noreferrer" id="adminIconsShowcaseBtn" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-orange-950/80 text-orange-300 border border-orange-700/60 hover:bg-orange-900 transition flex items-center gap-1" title="Open Seasonal Icons Showcase gallery">
-                    <span>🎃</span> <span>Icons Showcase ↗</span>
-                  </a>
-                  <span id="adminSeasonalThemeBadge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-sky-950 text-sky-400 border border-sky-800">AUTO</span>
-                </div>
-              </div>
-              <select id="adminSeasonalThemeSelect" onchange="setSeasonalThemeOverride(this.value)" class="w-full px-3 py-2 text-xs rounded-lg bg-slate-900 border border-slate-700 text-slate-100 focus:border-sky-400 cursor-pointer">
-                <option value="moviescene">🎥 Dynamic Movie Scene (Auto-Match Movie)</option>
-                <option value="auto">✨ Smart Auto-Switch (Seasonal Calendar)</option>
-                <option value="default">🎬 Midnight Cinema Palace (Normal / Default)</option>
-                <option value="newyears">🥂 Golden Midnight Gala (New Year's)</option>
-                <option value="valentines">💖 Moonlight Drive-In (Valentine's)</option>
-                <option value="stpatricks">🍀 Celtic Tavern Cinema (St. Patrick's)</option>
-                <option value="july4th">🎆 Summer Blockbuster Drive-In (4th of July)</option>
-                <option value="halloween">🎃 Shocktoberfest Cinema (Halloween)</option>
-                <option value="thanksgiving">🦃 Harvest Hearth Lodge (Thanksgiving)</option>
-                <option value="christmas">🎄 Holiday Winter Wonderland (Christmas)</option>
-              </select>
-
-              <!-- St. Patrick's Celtic Tavern Sub-Settings (Visible when St. Patrick's Theme is Active) -->
-              <div id="adminStPatricksSettingsPanel" class="hidden mt-1 p-3 rounded-xl bg-emerald-950/50 border border-emerald-500/40 flex flex-col gap-2">
-                <div class="flex items-center justify-between">
-                  <span class="text-[11px] font-bold text-emerald-300 flex items-center gap-1.5">
-                    <span>🍀</span> <span>St. Patrick's Stream & Tavern Controls</span>
-                  </span>
-                  <a href="stpatricks_motion_demo.html" target="_blank" rel="noopener noreferrer" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/50 hover:bg-emerald-500/30 transition">
-                    🍀 Open Motion Studio ↗
-                  </a>
-                </div>
-                <div class="flex flex-col gap-1">
-                  <span class="text-[10px] font-mono text-amber-300 uppercase tracking-wider">Ambient Background Soundscape:</span>
-                  <div class="grid grid-cols-2 sm:grid-cols-5 gap-1">
-                    <button type="button" id="adminStpBgm-jig" onclick="setAdminStPatricksBgm('jig')" class="py-1 px-2 rounded-lg text-[10px] font-bold bg-emerald-600 text-white border border-emerald-300 cursor-pointer transition">🎻 Tavern Jig</button>
-                    <button type="button" id="adminStpBgm-pub" onclick="setAdminStPatricksBgm('pub')" class="py-1 px-2 rounded-lg text-[10px] font-bold bg-slate-900 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-950 cursor-pointer transition">🍺 Irish Pub</button>
-                    <button type="button" id="adminStpBgm-harp" onclick="setAdminStPatricksBgm('harp')" class="py-1 px-2 rounded-lg text-[10px] font-bold bg-slate-900 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-950 cursor-pointer transition">🪕 Celtic Harp</button>
-                    <button type="button" id="adminStpBgm-reel" onclick="setAdminStPatricksBgm('reel')" class="py-1 px-2 rounded-lg text-[10px] font-bold bg-slate-900 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-950 cursor-pointer transition">🥁 Bodhrán Reel</button>
-                    <button type="button" id="adminStpBgm-stp_off" onclick="setAdminStPatricksBgm('stp_off')" class="py-1 px-2 rounded-lg text-[10px] font-bold bg-slate-900 text-rose-300 border border-rose-500/40 hover:bg-rose-950 cursor-pointer transition">🔇 Sound Off</button>
-                  </div>
-                </div>
-                <div class="text-[10px] text-emerald-200/80 font-mono leading-snug">
-                  ✨ 5 Friendly Mascot Faces • 🕺 Pop-Up Jig & Coin Toss • 🌈 3.5-Min Jump-Scare
-                </div>
-              </div>
-
-              <!-- Thanksgiving Harvest Lodge Sub-Settings (Visible when Thanksgiving Theme is Active) -->
-              <div id="adminThanksgivingSettingsPanel" class="hidden mt-1 p-3 rounded-xl bg-amber-950/50 border border-amber-500/40 flex flex-col gap-2">
-                <div class="flex items-center justify-between">
-                  <span class="text-[11px] font-bold text-amber-300 flex items-center gap-1.5">
-                    <span>🍂</span> <span>Thanksgiving Harvest Lodge Stream Controls</span>
-                  </span>
-                  <a href="twitch_studio.html" target="_blank" rel="noopener noreferrer" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/50 hover:bg-amber-500/30 transition">
-                    🎨 Open Layout Studio ↗
-                  </a>
-                </div>
-                <div class="flex flex-col gap-1">
-                  <span class="text-[10px] font-mono text-amber-300 uppercase tracking-wider">Harvest Lodge Background Music (4 Instrumental Tracks + Off):</span>
-                  <div class="grid grid-cols-2 sm:grid-cols-5 gap-1">
-                    <button type="button" id="adminTgBgm-tg_acoustic" onclick="setAdminThanksgivingBgm('tg_acoustic')" class="py-1 px-2 rounded-lg text-[10px] font-bold bg-amber-600 text-white border border-amber-300 cursor-pointer transition">🎸 Acoustic Harvest</button>
-                    <button type="button" id="adminTgBgm-tg_jazz" onclick="setAdminThanksgivingBgm('tg_jazz')" class="py-1 px-2 rounded-lg text-[10px] font-bold bg-slate-900 text-amber-300 border border-amber-500/40 hover:bg-amber-950 cursor-pointer transition">🎷 Thanksgiving Jazz</button>
-                    <button type="button" id="adminTgBgm-tg_fiddle" onclick="setAdminThanksgivingBgm('tg_fiddle')" class="py-1 px-2 rounded-lg text-[10px] font-bold bg-slate-900 text-amber-300 border border-amber-500/40 hover:bg-amber-950 cursor-pointer transition">🎻 Autumn Bluegrass</button>
-                    <button type="button" id="adminTgBgm-tg_piano" onclick="setAdminThanksgivingBgm('tg_piano')" class="py-1 px-2 rounded-lg text-[10px] font-bold bg-slate-900 text-amber-300 border border-amber-500/40 hover:bg-amber-950 cursor-pointer transition">🎹 Cozy Hearth Piano</button>
-                    <button type="button" id="adminTgBgm-tg_off" onclick="setAdminThanksgivingBgm('tg_off')" class="py-1 px-2 rounded-lg text-[10px] font-bold bg-slate-900 text-rose-300 border border-rose-500/40 hover:bg-rose-950 cursor-pointer transition">🔇 Sound Off</button>
-                  </div>
-                </div>
-                <div class="text-[10px] text-amber-200/80 font-mono leading-snug">
-                  🦃 4 Harvest Mascot Peeks • 🥧 Pie & Acorn Toss • 🔥 3.5-Min Oven Escape Jump-Scare
-                </div>
-              </div>
-
-              <div class="flex items-center justify-between text-[10px] text-slate-400 leading-normal">
-                <span>Smart Auto switches holiday themes by calendar month (Jan, Feb, Mar, Jul, Oct, Nov, Dec), or select an instant override.</span>
-                <a href="halloween-icons.html" target="_blank" rel="noopener noreferrer" class="text-orange-400 hover:text-orange-300 underline font-semibold shrink-0 ml-2">Browse All Icons & Badges ↗</a>
-              </div>
-            </div>
-          </div>
-
-          <!-- 1B. Enter Theater Button & Watch Link Controller -->
-          <div class="p-5 rounded-xl bg-slate-950 border border-amber-500/40 flex flex-col gap-4 shadow-xl">
-            <div class="flex items-center justify-between">
-              <h3 class="text-sm font-bold text-amber-400 uppercase tracking-wider flex items-center gap-2">
-                <span>🚪</span> Enter Theater Button & Watch Link
-              </h3>
-              <span id="adminEnterBtnSyncBadge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-amber-950 text-amber-400 border border-amber-800">SYNCED</span>
-            </div>
-            <p class="text-xs text-slate-400">Configure the destination link, display text, and icons for the main auditorium Enter button and Twitch overlay.</p>
-
-            <div>
-              <div class="flex items-center justify-between mb-1">
-                <label class="text-xs font-semibold text-slate-300">Destination Watch URL</label>
-                <div class="flex items-center gap-1.5 text-[10px]">
-                  <button type="button" onclick="setAdminEnterUrlPreset('partywatch')" class="text-amber-400 hover:text-amber-300 underline font-medium cursor-pointer">PartyWatch</button>
-                  <span class="text-slate-600">•</span>
-                  <button type="button" onclick="setAdminEnterUrlPreset('theater')" class="text-sky-400 hover:text-sky-300 underline font-medium cursor-pointer">Brian's Theater</button>
-                  <span class="text-slate-600">•</span>
-                  <button type="button" onclick="setAdminEnterUrlPreset('meet')" class="text-emerald-400 hover:text-emerald-300 underline font-medium cursor-pointer">Google Meet</button>
-                </div>
-              </div>
-              <input type="text" id="adminEnterButtonUrl" value="http://tiny.cc/partywatch" placeholder="e.g. http://tiny.cc/partywatch" oninput="previewAdminEnterButton()" class="w-full px-3.5 py-2 text-xs sm:text-sm rounded-lg bg-slate-900 border border-slate-700 text-slate-100 focus:border-amber-400 font-mono">
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <div class="sm:col-span-2">
-                <label class="text-xs font-semibold text-slate-300">Button Text</label>
-                <input type="text" id="adminEnterButtonText" value="Enter" placeholder="e.g. Enter" oninput="previewAdminEnterButton()" class="w-full mt-1 px-3 py-2 text-xs rounded-lg bg-slate-900 border border-slate-700 text-slate-100 focus:border-amber-400">
-              </div>
-              <div>
-                <div class="flex items-center justify-between">
-                  <label class="text-xs font-semibold text-slate-300">Icons (Left / Right)</label>
-                  <button type="button" onclick="swapEnterButtonIcons('admin')" class="text-[10px] text-amber-400 hover:text-amber-300 font-bold cursor-pointer" title="Swap Left and Right Icons">⇄ Swap</button>
-                </div>
-                <div class="flex gap-1.5 mt-1">
-                  <input type="text" id="adminEnterIconLeft" value="🎃" maxlength="6" onfocus="setEnterIconSlotTarget('left')" oninput="onManualEnterIconInput('admin')" class="w-1/2 px-2 py-2 text-center text-xs rounded-lg bg-slate-900 border border-slate-700 text-slate-100 focus:border-amber-400" title="Left Emoji Icon">
-                  <input type="text" id="adminEnterIconRight" value="🦇" maxlength="6" onfocus="setEnterIconSlotTarget('right')" oninput="onManualEnterIconInput('admin')" class="w-1/2 px-2 py-2 text-center text-xs rounded-lg bg-slate-900 border border-slate-700 text-slate-100 focus:border-amber-400" title="Right Emoji Icon">
-                </div>
-              </div>
-            </div>
-
-            <!-- Interactive Icon Studio (Pair Presets + Emoji Palette) -->
-            <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-col gap-2.5">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-1.5">
-                  <span class="text-[10px] uppercase font-bold text-amber-400 tracking-wider">🎨 Icon System</span>
-                  <span id="adminEnterIconModeBadge" class="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-purple-950/90 text-purple-300 border border-purple-700/60">AUTO THEME</span>
-                </div>
-                <button type="button" onclick="toggleEnterEmojiPalette('admin')" id="adminToggleEmojiPaletteBtn" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 transition cursor-pointer">
-                  ✨ Open Emoji Grid ▾
-                </button>
-              </div>
-
-              <!-- 1-Click Icon Pair Presets -->
-              <div class="flex flex-wrap gap-1.5" id="adminEnterIconPresetGrid">
-                <button type="button" onclick="applyEnterIconPairPreset('auto', 'admin')" data-preset="auto" class="enter-icon-preset-btn px-2 py-1 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 text-[10px] font-bold text-slate-200 flex items-center gap-1 transition cursor-pointer" title="Automatically match the active seasonal theme">
-                  <span>🎨</span> <span>Auto Theme</span>
-                </button>
-                <button type="button" onclick="applyEnterIconPairPreset('cinema', 'admin')" data-preset="cinema" class="enter-icon-preset-btn px-2 py-1 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 text-[10px] font-bold text-slate-200 flex items-center gap-1 transition cursor-pointer">
-                  <span>🎬/🍿</span> <span>Cinema</span>
-                </button>
-                <button type="button" onclick="applyEnterIconPairPreset('vip', 'admin')" data-preset="vip" class="enter-icon-preset-btn px-2 py-1 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 text-[10px] font-bold text-slate-200 flex items-center gap-1 transition cursor-pointer">
-                  <span>🎟️/🎥</span> <span>VIP</span>
-                </button>
-                <button type="button" onclick="applyEnterIconPairPreset('stars', 'admin')" data-preset="stars" class="enter-icon-preset-btn px-2 py-1 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 text-[10px] font-bold text-slate-200 flex items-center gap-1 transition cursor-pointer">
-                  <span>⭐/⭐</span> <span>Stars</span>
-                </button>
-                <button type="button" onclick="applyEnterIconPairPreset('hype', 'admin')" data-preset="hype" class="enter-icon-preset-btn px-2 py-1 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 text-[10px] font-bold text-slate-200 flex items-center gap-1 transition cursor-pointer">
-                  <span>🔥/⚡</span> <span>Hype</span>
-                </button>
-                <button type="button" onclick="applyEnterIconPairPreset('royal', 'admin')" data-preset="royal" class="enter-icon-preset-btn px-2 py-1 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 text-[10px] font-bold text-slate-200 flex items-center gap-1 transition cursor-pointer">
-                  <span>👑/🏆</span> <span>Royal</span>
-                </button>
-                <button type="button" onclick="applyEnterIconPairPreset('thanksgiving', 'admin')" data-preset="thanksgiving" class="enter-icon-preset-btn px-2 py-1 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 text-[10px] font-bold text-slate-200 flex items-center gap-1 transition cursor-pointer">
-                  <span>🦃/🍁</span> <span>Harvest</span>
-                </button>
-                <button type="button" onclick="applyEnterIconPairPreset('christmas', 'admin')" data-preset="christmas" class="enter-icon-preset-btn px-2 py-1 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 text-[10px] font-bold text-slate-200 flex items-center gap-1 transition cursor-pointer">
-                  <span>🎄/❄️</span> <span>Holiday</span>
-                </button>
-                <button type="button" onclick="applyEnterIconPairPreset('halloween', 'admin')" data-preset="halloween" class="enter-icon-preset-btn px-2 py-1 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 text-[10px] font-bold text-slate-200 flex items-center gap-1 transition cursor-pointer">
-                  <span>🎃/🦇</span> <span>Spooky</span>
-                </button>
-                <button type="button" onclick="applyEnterIconPairPreset('newyears', 'admin')" data-preset="newyears" class="enter-icon-preset-btn px-2 py-1 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 text-[10px] font-bold text-slate-200 flex items-center gap-1 transition cursor-pointer">
-                  <span>🥂/✨</span> <span>Gala</span>
-                </button>
-                <button type="button" onclick="applyEnterIconPairPreset('valentines', 'admin')" data-preset="valentines" class="enter-icon-preset-btn px-2 py-1 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 text-[10px] font-bold text-slate-200 flex items-center gap-1 transition cursor-pointer">
-                  <span>💖/💝</span> <span>Romance</span>
-                </button>
-                <button type="button" onclick="applyEnterIconPairPreset('stpatricks', 'admin')" data-preset="stpatricks" class="enter-icon-preset-btn px-2 py-1 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 text-[10px] font-bold text-slate-200 flex items-center gap-1 transition cursor-pointer">
-                  <span>☘️/🪙</span> <span>Lucky</span>
-                </button>
-                <button type="button" onclick="applyEnterIconPairPreset('july4th', 'admin')" data-preset="july4th" class="enter-icon-preset-btn px-2 py-1 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 text-[10px] font-bold text-slate-200 flex items-center gap-1 transition cursor-pointer">
-                  <span>🎆/🚀</span> <span>Pyro</span>
-                </button>
-                <button type="button" onclick="applyEnterIconPairPreset('none', 'admin')" data-preset="none" class="enter-icon-preset-btn px-2 py-1 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 text-[10px] font-bold text-rose-300 flex items-center gap-1 transition cursor-pointer" title="Clean button with no icons">
-                  <span>🚫</span> <span>No Icons</span>
-                </button>
-              </div>
-
-              <!-- Collapsible Individual Emoji Picker Drawer -->
-              <div id="adminEnterEmojiPaletteDrawer" class="hidden pt-2 border-t border-slate-800 flex flex-col gap-2">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-[10px] text-slate-400 font-medium">Click an emoji to assign to:</span>
-                  <div class="inline-flex rounded-lg bg-slate-950 p-0.5 border border-slate-800">
-                    <button type="button" onclick="setEnterIconSlotTarget('left')" data-slot-target="left" class="enter-slot-target-btn px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500 text-slate-950 transition cursor-pointer">⬅️ Left</button>
-                    <button type="button" onclick="setEnterIconSlotTarget('right')" data-slot-target="right" class="enter-slot-target-btn px-2 py-0.5 rounded-md text-[10px] font-bold text-slate-400 hover:text-slate-200 transition cursor-pointer">➡️ Right</button>
-                    <button type="button" onclick="setEnterIconSlotTarget('both')" data-slot-target="both" class="enter-slot-target-btn px-2 py-0.5 rounded-md text-[10px] font-bold text-slate-400 hover:text-slate-200 transition cursor-pointer">↔️ Both</button>
-                  </div>
-                </div>
-                <div id="adminEnterSingleEmojiGrid" class="grid grid-cols-8 sm:grid-cols-11 gap-1"></div>
-              </div>
-            </div>
-
-            <!-- Live Button Preview -->
-            <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 flex flex-col gap-2">
-              <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Live Preview</span>
-              <a id="adminEnterBtnPreview" href="http://tiny.cc/partywatch" target="_blank" rel="noopener noreferrer" class="theater-btn w-full py-3 px-4 rounded-xl bg-gradient-to-r from-orange-500 via-purple-600 to-emerald-500 hover:from-orange-400 hover:via-purple-500 hover:to-emerald-400 text-white font-black text-sm tracking-widest uppercase shadow-[0_0_20px_rgba(249,115,22,0.35)] border border-orange-500/40 flex items-center justify-center gap-2 cursor-pointer transition transform active:scale-95">
-                <span id="adminEnterPreviewIconLeft">🎃</span>
-                <span id="adminEnterPreviewText">Enter</span>
-                <span id="adminEnterPreviewIconRight">🦇</span>
+            <!-- Quick Studio Links (Desktop Sidebar Footer) -->
+            <div class="hidden lg:flex flex-col gap-1.5 pt-3 border-t border-slate-800/80">
+              <span class="px-2 text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500">Quick Studio Links</span>
+              <a href="twitch_studio.html" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-amber-300 hover:bg-slate-900 transition flex items-center justify-between">
+                <span class="flex items-center gap-2"><span>🎨</span> <span>Twitch Studio</span></span>
+                <span class="text-[10px] text-slate-500">↗</span>
+              </a>
+              <a href="twitch.html" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-sky-300 hover:bg-slate-900 transition flex items-center justify-between">
+                <span class="flex items-center gap-2"><span>📺</span> <span>Twitch Overlay</span></span>
+                <span class="text-[10px] text-slate-500">↗</span>
+              </a>
+              <a href="gta6.html" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-emerald-300 hover:bg-slate-900 transition flex items-center justify-between">
+                <span class="flex items-center gap-2"><span>🌴</span> <span>GTA 6 Overlay</span></span>
+                <span class="text-[10px] text-slate-500">↗</span>
+              </a>
+              <a href="halloween-icons.html" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-orange-300 hover:bg-slate-900 transition flex items-center justify-between">
+                <span class="flex items-center gap-2"><span>🎃</span> <span>Icons Gallery</span></span>
+                <span class="text-[10px] text-slate-500">↗</span>
               </a>
             </div>
+          </aside>
 
-            <div class="flex items-center gap-2">
-              <button type="button" onclick="saveAdminEnterButtonConfig()" class="flex-1 py-2.5 px-3 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition shadow-md flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer">
-                <span>💾</span> <span>Save & Broadcast Button</span>
-              </button>
-              <button type="button" onclick="resetAdminEnterButtonConfig()" class="py-2.5 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs border border-slate-700 transition active:scale-95 cursor-pointer" title="Reset to default PartyWatch settings">
-                <span>🔄</span> Reset
-              </button>
-            </div>
-          </div>
+          <!-- Main Active Workspace Container -->
+          <div class="flex-1 min-w-0 flex flex-col gap-5">
 
-          <!-- 2. Trailer Dispatcher & Twitch Stream Controls -->
-          <div class="p-5 rounded-xl bg-slate-950 border border-slate-800 flex flex-col gap-3.5">
-            <div class="flex items-center justify-between gap-2">
-              <h3 class="text-sm font-bold text-red-400 uppercase tracking-wider flex items-center gap-2">
-                <span>▶️</span> Live Trailer & Twitch Stream
-              </h3>
-              <span id="adminTwitchTrailerStatusBadge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-800">TRAILER ON</span>
-            </div>
-            <p class="text-xs text-slate-400 leading-relaxed">Control the Twitch live stream trailer player (ON/OFF or Poster Only) and edit/broadcast the active YouTube trailer URL.</p>
+            <!-- 0. 🏠 OVERVIEW HUB (Default Bento Command Center) -->
+            <div id="adminSection-overview" class="flex flex-col gap-4 admin-section min-w-0">
 
-            <!-- Twitch Stream Trailer ON/OFF & Preview Controls -->
-            <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-col gap-2">
-              <div class="flex items-center justify-between text-[11px] font-semibold text-slate-300">
-                <span>📺 Twitch Stream Trailer Mode</span>
-                <span id="adminTwitchTrailerModeSubtext" class="text-[10px] font-mono text-emerald-400">Auto-Plays When Doors Open</span>
-              </div>
-              <div class="grid grid-cols-2 gap-2">
-                <button type="button" id="btnAdminTwitchTrailerToggle" onclick="toggleAdminTwitchTrailerEnabled()" class="py-2 px-2.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/50 font-bold text-xs transition flex items-center justify-center gap-1.5 cursor-pointer active:scale-95">
-                  <span id="adminTwitchTrailerToggleIcon">🎬</span>
-                  <span id="adminTwitchTrailerToggleLabel">Trailer: ON</span>
-                </button>
-                <button type="button" id="btnAdminTwitchTrailerPreview" onclick="toggleAdminTwitchTrailerPreview()" class="py-2 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-semibold text-xs transition flex items-center justify-center gap-1.5 cursor-pointer active:scale-95" title="Force trailer to play immediately on Twitch stream even before doors open">
-                  <span id="adminTwitchTrailerPreviewIcon">▶</span>
-                  <span id="adminTwitchTrailerPreviewLabel">Preview Now: OFF</span>
-                </button>
-              </div>
-            </div>
-
-            <!-- Active Movie & Trailer Link Editor -->
-            <div class="flex flex-col gap-1.5">
-              <div class="flex items-center justify-between text-xs">
-                <label for="adminTrailerUrl" class="font-semibold text-slate-300">YouTube Trailer Link or Video ID</label>
-                <button type="button" onclick="loadActiveMovieTrailerIntoDispatcher()" class="text-[10px] font-mono font-bold text-sky-400 hover:text-sky-300 transition cursor-pointer">
-                  📋 Load Active Movie
-                </button>
-              </div>
-              <div class="flex items-center justify-between text-[10px] font-mono text-slate-400 bg-slate-900/60 px-2.5 py-1 rounded border border-slate-800/80">
-                <span class="truncate pr-2">Active: <strong id="adminDispatcherActiveMovieTitle" class="text-slate-200">Loading...</strong></span>
-                <span id="adminDispatcherCurrentIdBadge" class="text-amber-300 shrink-0">ID: --</span>
-              </div>
-              <input type="text" id="adminTrailerUrl" placeholder="https://www.youtube.com/watch?v=... or 11-char ID" class="w-full px-3.5 py-2 text-xs sm:text-sm rounded-lg bg-slate-900 border border-slate-700 text-slate-100 focus:border-red-400 font-mono">
-            </div>
-
-            <div class="flex flex-col gap-2">
-              <button type="button" onclick="dispatchAdminTrailer()" class="w-full py-2.5 rounded-lg bg-red-500 hover:bg-red-400 text-white font-bold text-xs transition shadow-lg cursor-pointer active:scale-95">
-                📡 Broadcast & Save Trailer Live
-              </button>
-              <div class="grid grid-cols-2 gap-2">
-                <button type="button" onclick="resetAdminDispatcherTrailer()" class="py-1.5 px-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 text-[11px] font-semibold transition cursor-pointer active:scale-95">
-                  🔄 Reset Default
-                </button>
-                <button type="button" onclick="clearAdminDispatcherTrailer()" class="py-1.5 px-2.5 rounded-lg bg-slate-900 hover:bg-rose-950/60 text-slate-400 hover:text-rose-300 border border-slate-800 text-[11px] font-semibold transition cursor-pointer active:scale-95">
-                  🗑️ Clear (Poster Only)
-                </button>
-              </div>
-            </div>
-
-            <div class="pt-3 border-t border-slate-800 flex items-center justify-between">
-              <span class="text-xs text-slate-400">Force Sync to Firebase:</span>
-              <button onclick="triggerForceSync()" id="btnForceSync" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition cursor-pointer">
-                ⚡ Force Sync
-              </button>
-            </div>
-          </div>
-
-          <!-- 3. Spotify Stream Music Controller (Twitch Overlay & Pre-Show) -->
-          <div class="p-5 rounded-xl bg-slate-950 border border-emerald-900/40 flex flex-col gap-4">
-            <div class="flex items-center justify-between">
-              <h3 class="text-sm font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-2">
-                <span>🎵</span> Spotify Stream Music & Live Sync
-              </h3>
-              <span id="adminSpotifyStatusBadge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-800">SYNCED</span>
-            </div>
-
-            <!-- Mode Selector Tabs -->
-            <div class="flex rounded-lg bg-slate-900 p-1 border border-slate-800 text-xs font-semibold">
-              <button type="button" id="tabBtnSpotifyLive" onclick="switchSpotifyAdminTab('live')" class="flex-1 py-1.5 px-3 rounded-md bg-emerald-500 text-slate-950 font-bold transition flex items-center justify-center gap-1.5 cursor-pointer">
-                <span>🟢</span> Live Account Sync (Phone/PC)
-              </button>
-              <button type="button" id="tabBtnSpotifyPresets" onclick="switchSpotifyAdminTab('presets')" class="flex-1 py-1.5 px-3 rounded-md text-slate-400 hover:text-slate-200 transition flex items-center justify-center gap-1.5 cursor-pointer">
-                <span>📻</span> Playlist Presets (Embed)
-              </button>
-            </div>
-
-            <!-- TAB 1: LIVE SPOTIFY ACCOUNT SYNC & REMOTE CONTROL -->
-            <div id="spotifyLiveTabPane" class="flex flex-col gap-3.5">
-              
-              <!-- State A: Disconnected View -->
-              <div id="spotifyLiveDisconnectedView" class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 flex flex-col gap-3">
-                <div class="flex items-start gap-3">
-                  <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0 text-xl">
-                    <span>🎧</span>
-                  </div>
-                  <div class="flex flex-col gap-0.5">
-                    <h4 class="text-xs sm:text-sm font-bold text-slate-200">Sync with your Spotify Account</h4>
-                    <p class="text-[11px] text-slate-400 leading-relaxed">
-                      Play music directly from your <strong>phone, desktop app, or iPad</strong>. Your listening <strong>counts 100%</strong> toward your Spotify Wrapped & stats, and the song title, artist, album art, and equalizer automatically sync live to the Twitch stream overlay!
-                    </p>
-                  </div>
-                </div>
-
-                <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-800/80">
-                  <button type="button" onclick="initiateSpotifyLogin()" class="py-2 px-4 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow-lg shadow-emerald-500/20 transition flex items-center gap-1.5 cursor-pointer">
-                    <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.6 0 12 0zm5.5 17.3c-.2.3-.6.4-.9.2-2.8-1.7-6.4-2.1-10.6-1.1-.4.1-.7-.1-.8-.5-.1-.4.1-.7.5-.8 4.6-1.1 8.5-.6 11.6 1.3.3.2.4.6.2.9zm1.5-3.3c-.3.4-.8.5-1.2.3-3.2-2-8.1-2.6-11.9-1.4-.4.1-.9-.1-1-.5-.1-.4.1-.9.5-1 4.4-1.3 9.7-.7 13.3 1.5.4.2.5.7.3 1.1zm.1-3.4C15.2 8.4 8.8 8.2 5.1 9.3c-.6.2-1.2-.2-1.4-.7-.2-.6.2-1.2.7-1.4 4.3-1.3 11.3-1.1 15.8 1.6.5.3.7 1 .4 1.5-.3.5-1 .7-1.5.3z"/></svg>
-                    <span>Connect Spotify Account</span>
-                  </button>
-                  <button type="button" onclick="openSpotifySetupModal()" class="py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs border border-slate-700 transition flex items-center gap-1.5 cursor-pointer" title="Configure Spotify Client ID">
-                    <span>⚙️</span> Client ID Setup
-                  </button>
-                  <button type="button" onclick="toggleSpotifySimulation()" id="btnSpotifySimulate" class="py-2 px-3 rounded-lg bg-purple-950/50 hover:bg-purple-900/60 text-purple-300 font-semibold text-xs border border-purple-800/60 transition flex items-center gap-1.5 cursor-pointer ml-auto" title="Simulate live stream playback without connecting an account">
-                    <span>🧪</span> Test Live Sync
-                  </button>
-                </div>
-              </div>
-
-              <!-- State B: Connected Live Player HUD -->
-              <div id="spotifyLiveConnectedView" class="hidden p-4 rounded-xl bg-gradient-to-br from-slate-900 to-slate-950 border border-emerald-500/40 shadow-lg shadow-emerald-950/30 flex-col gap-3">
-                <div class="flex items-center justify-between pb-2 border-b border-slate-800/80">
-                  <div class="flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
-                    <span class="text-xs font-bold text-emerald-400 uppercase tracking-wider">LIVE SYNC ACTIVE</span>
-                    <span id="spotifyLiveDeviceBadge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800/60">📱 Ready</span>
-                  </div>
-                  <button type="button" onclick="disconnectSpotify()" class="text-xs text-rose-400 hover:text-rose-300 underline cursor-pointer">Disconnect</button>
-                </div>
-
-                <!-- Song Details Row -->
-                <div class="flex items-center gap-3.5">
-                  <img id="spotifyLiveAlbumArt" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23064e3b'/%3E%3Ctext x='50' y='55' font-size='30' text-anchor='middle' fill='%2334d399'%3E🎵%3C/text%3E%3C/svg%3E" alt="Album Cover" class="w-16 h-16 rounded-xl object-cover shadow-lg border border-emerald-500/30 shrink-0">
-                  <div class="flex flex-col min-w-0 flex-1 leading-snug">
-                    <div class="flex items-center gap-1.5">
-                      <span id="spotifyLivePlayingStatusIcon" class="text-emerald-400 text-xs">▶</span>
-                      <h4 id="spotifyLiveTrackTitle" class="text-sm font-black text-white truncate">Select music on Spotify</h4>
+              <!-- Hero Bar: Live Tonight Control Deck -->
+              <div class="p-3.5 sm:p-4 rounded-2xl bg-slate-950/95 border border-sky-500/35 shadow-xl flex flex-col gap-3 min-w-0">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 min-w-0">
+                  <div class="flex items-center gap-3.5 min-w-0 flex-1">
+                    <img id="hubTonightPoster" src="https://image.tmdb.org/t/p/w300/9wSbe4CwObACCQvaUVhWQyLR5Vz.jpg" alt="Tonight Poster" class="w-11 h-16 rounded-xl object-cover border border-sky-500/40 bg-black shrink-0 shadow" onerror="this.src=getCinemaPlaceholder(this.alt);">
+                    <div class="min-w-0 flex-1">
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <span id="hubTonightBadge" class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-sky-500/20 text-sky-300 border border-sky-500/40 whitespace-nowrap">TONIGHT 7:00 PM</span>
+                        <span id="hubTonightMeta" class="text-[11px] font-mono text-slate-400 truncate">--</span>
+                      </div>
+                      <h3 id="hubTonightTitle" class="text-sm sm:text-lg font-black text-white truncate mt-1">Checking schedule...</h3>
                     </div>
-                    <p id="spotifyLiveArtistName" class="text-xs text-slate-300 truncate font-semibold mt-0.5">Spotify Connected</p>
-                    <p id="spotifyLiveAlbumName" class="text-[11px] text-slate-400 truncate mt-0.5">100% listening stats active</p>
                   </div>
-                </div>
 
-                <!-- Live Seek / Progress Bar -->
-                <div class="flex flex-col gap-1 pt-1">
-                  <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
-                    <div id="spotifyLiveProgressBar" class="bg-gradient-to-r from-emerald-500 to-teal-400 h-full w-[0%] transition-all duration-300"></div>
-                  </div>
-                  <div class="flex items-center justify-between text-[10px] font-mono text-slate-400">
-                    <span id="spotifyLiveCurrentTime">0:00</span>
-                    <span id="spotifyLiveTotalTime">0:00</span>
-                  </div>
-                </div>
-
-                <!-- Remote Controls Row -->
-                <div class="flex items-center justify-between pt-1 border-t border-slate-800">
-                  <div class="flex items-center gap-2">
-                    <button type="button" onclick="spotifyPrevTrack()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center text-xs transition active:scale-95 cursor-pointer" title="Previous Track">⏮</button>
-                    <button type="button" onclick="spotifyTogglePlay()" id="btnSpotifyLivePlayPause" class="h-8 px-3 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold flex items-center justify-center gap-1 text-xs transition active:scale-95 cursor-pointer" title="Play / Pause">
-                      <span id="spotifyPlayPauseBtnIcon">⏸</span> <span id="spotifyPlayPauseBtnText">Pause</span>
+                  <!-- Tonight Quick Stage Actions -->
+                  <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="openSwitchMovieForTonight()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-sky-300 border border-sky-500/40 text-xs font-bold transition active:scale-95 cursor-pointer whitespace-nowrap">
+                      🎬 Switch Movie
                     </button>
-                    <button type="button" onclick="spotifyNextTrack()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center text-xs transition active:scale-95 cursor-pointer" title="Next Track">⏭</button>
-                    <button type="button" onclick="refreshSpotifyPlaybackNow()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center text-xs transition active:scale-95 cursor-pointer" title="Refresh Live Data">🔄</button>
+                    <button type="button" onclick="openRescheduleForTonight()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-500/40 text-xs font-bold transition active:scale-95 cursor-pointer whitespace-nowrap">
+                      🗓️ Reschedule
+                    </button>
+                    <button type="button" onclick="quickCloseTonightAndReschedule()" class="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/50 text-xs font-bold transition active:scale-95 cursor-pointer whitespace-nowrap">
+                      🚪 Close Tonight
+                    </button>
                   </div>
-                  <a href="twitch.html" target="_blank" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold flex items-center gap-1 transition" title="Preview live Twitch stream overlay">
-                    <span>📺</span> Stream Preview ↗
-                  </a>
                 </div>
-              </div>
 
-            </div>
-
-            <!-- TAB 2: PLAYLIST PRESETS (EMBED MODE) -->
-            <div id="spotifyPresetsTabPane" class="hidden flex-col gap-3.5">
-              <p class="text-xs text-slate-400">Control the corner music player on the Twitch overlay stream using direct Spotify playlist links.</p>
-
-              <div>
-                <label class="text-xs font-semibold text-slate-300">Spotify Link or URI</label>
-                <input type="text" id="adminSpotifyUrl" placeholder="https://open.spotify.com/playlist/... or spotify:playlist:..." class="w-full mt-1 px-3.5 py-2 text-xs sm:text-sm rounded-lg bg-slate-900 border border-slate-700 text-slate-100 focus:border-emerald-400 font-mono">
-              </div>
-
-              <div>
-                <label class="text-xs font-semibold text-slate-300">Display Name / Label</label>
-                <input type="text" id="adminSpotifyLabel" placeholder="e.g. 🎃 Horror Ambience or 🍿 Cinema Lofi" class="w-full mt-1 px-3.5 py-2 text-xs sm:text-sm rounded-lg bg-slate-900 border border-slate-700 text-slate-100 focus:border-emerald-400">
-              </div>
-
-              <div class="flex flex-col gap-1.5">
-                <span class="text-[11px] font-semibold text-slate-400">Quick Curated Presets:</span>
-                <div class="grid grid-cols-3 gap-2">
-                  <button type="button" onclick="setAdminSpotifyPreset('playlist/5fnANvKo5Ep7TLEPPjfAzJ', '🎃 Dark Horror Ambience')" class="px-2 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 text-[11px] font-semibold transition truncate">
-                    🎃 Horror Ambience
-                  </button>
-                  <button type="button" onclick="setAdminSpotifyPreset('playlist/1Hk1D8z7JYh8RuDahFIl2b', '🍿 Iconic Film Scores')" class="px-2 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 text-[11px] font-semibold transition truncate">
-                    🍿 Cinema Scores
-                  </button>
-                  <button type="button" onclick="setAdminSpotifyPreset('playlist/37i9dQZF1DWWQRwui0ExPn', '☕ Chill Lofi Beats')" class="px-2 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 text-[11px] font-semibold transition truncate">
-                    ☕ Chill Lofi Beats
+                <!-- Slim Door Mode & Early-End Bar -->
+                <div class="pt-2.5 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 min-w-0">
+                  <div class="flex flex-wrap items-center gap-2 min-w-0">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 shrink-0">🚪 Door Mode:</span>
+                    <div class="inline-flex items-center p-0.5 rounded-xl bg-slate-900 border border-slate-800 gap-1">
+                      <button type="button" data-hub-door="auto" onclick="setDoorOverrideMode('auto')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-500 text-slate-950 transition cursor-pointer">Auto 10m</button>
+                      <button type="button" data-hub-door="force_open" onclick="setDoorOverrideMode('force_open')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-300 hover:bg-slate-800 transition cursor-pointer">Force Open</button>
+                      <button type="button" data-hub-door="force_closed" onclick="setDoorOverrideMode('force_closed')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-300 hover:bg-slate-800 transition cursor-pointer">Force Close</button>
+                    </div>
+                  </div>
+                  <button type="button" onclick="concludeCurrentShowEarly()" class="px-3 py-1 rounded-xl text-[11px] font-bold bg-rose-950/70 hover:bg-rose-900 text-rose-300 border border-rose-500/40 transition active:scale-95 cursor-pointer whitespace-nowrap" title="End movie early and lock doors until next show">
+                    ⏹ End Movie Early &amp; Close Doors
                   </button>
                 </div>
               </div>
 
-              <div class="flex gap-2 pt-1">
-                <button type="button" onclick="dispatchAdminSpotify()" class="flex-1 py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs transition shadow-lg flex items-center justify-center gap-1.5 cursor-pointer">
-                  <span>📡</span> Broadcast Preset to Twitch
-                </button>
-                <a href="twitch.html" target="_blank" class="px-3 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 text-xs font-semibold flex items-center gap-1 shrink-0" title="Preview live Twitch stream overlay">
-                  <span>📺</span> Preview ↗
-                </a>
-              </div>
-            </div>
+              <!-- 3x2 Bento Grid -->
+              <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 min-w-0">
 
-          </div>
-        </div>
-
-        <!-- 2. Scheduler -->
-        <div id="adminSection-reschedule" class="mt-6 p-5 sm:p-6 rounded-2xl bg-slate-950 border border-amber-500/40 flex flex-col gap-5 shadow-2xl admin-section">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
-            <div>
-              <h3 class="text-sm sm:text-base font-bold text-amber-400 uppercase tracking-wider flex items-center gap-2">
-                <span>📅</span> Scheduler
-              </h3>
-              <p class="text-xs text-slate-400 mt-0.5">Manage scheduled screenings, remove or reschedule movies, and plan the 60-day calendar.</p>
-            </div>
-            <div class="flex items-center gap-2">
-              <button type="button" onclick="quickCloseTonightAndReschedule()" class="px-3.5 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 text-xs font-bold transition flex items-center gap-1.5 active:scale-95 shadow-sm">
-                <span>🚪</span> Close Theater Tonight
-              </button>
-            </div>
-          </div>
-
-          <!-- Quick Tonight Screening Status Card -->
-          <div id="adminTonightStatusCard" class="p-4 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-xl shrink-0">
-                🎬
-              </div>
-              <div>
-                <span class="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider">Tonight's Screening Status</span>
-                <h4 id="adminTonightTitle" class="text-sm sm:text-base font-bold text-white">Checking schedule...</h4>
-                <p id="adminTonightSub" class="text-xs text-slate-400 font-mono">--</p>
-              </div>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <button type="button" id="btnAdminSwitchTonight" onclick="openSwitchMovieForTonight()" class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition shadow flex items-center gap-1 active:scale-95 cursor-pointer">
-                <span>🎬</span> Switch Movie
-              </button>
-              <button type="button" id="btnAdminReschedTonight" onclick="openRescheduleForTonight()" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition shadow flex items-center gap-1 active:scale-95 cursor-pointer">
-                <span>🗓️</span> Reschedule Tonight
-              </button>
-            </div>
-          </div>
-
-          <!-- Intermission Announcement & Status Card -->
-          <div id="adminIntermissionStatusCard" class="p-4 rounded-xl bg-slate-900/90 border border-amber-500/30 flex flex-col gap-3">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <span class="text-base">📢</span>
-                <span class="text-xs font-bold text-amber-300 uppercase tracking-wider">Season Intermission Announcement</span>
-              </div>
-              <span id="adminIntermissionBadge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">Automatic Active</span>
-            </div>
-            <p class="text-[11px] text-slate-400">When all screenings have concluded, the theater automatically announces next month's upcoming season. You can add an optional custom announcement note below (e.g. "October schedule drops this Friday at 6 PM!").</p>
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-              <input type="text" id="adminIntermissionInput" placeholder="Optional custom announcement note..." class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-100 placeholder-slate-500 text-xs font-medium outline-none focus:border-amber-400/60">
-              <button type="button" onclick="saveAdminIntermissionAnnouncement()" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition shadow flex items-center justify-center gap-1 active:scale-95 shrink-0 cursor-pointer">
-                <span>💾</span> Save
-              </button>
-              <button type="button" onclick="clearAdminIntermissionAnnouncement()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-semibold text-xs transition flex items-center justify-center gap-1 active:scale-95 shrink-0 cursor-pointer">
-                <span>✕</span> Clear
-              </button>
-            </div>
-          </div>
-
-          <!-- Annual Holiday Marathon & Festival Setup Card -->
-          <div id="adminHolidayMarathonSetupCard" class="p-4 rounded-xl bg-slate-900/90 border border-amber-500/30 flex flex-col gap-3 shadow-md">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <span class="text-base">🍿</span>
-                <span class="text-xs font-bold text-amber-300 uppercase tracking-wider">Annual Holiday Marathons & Festival Manager</span>
-              </div>
-              <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">October & December</span>
-            </div>
-            <p class="text-[11px] text-slate-400">Easily launch, schedule, or view annual marathons for Halloween (October) and Christmas (December). One-click setup configures festival hubs, dates, and film lineups.</p>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <button type="button" onclick="openAnnualMarathonSetupModal('halloween')" class="p-3 rounded-xl bg-slate-950 hover:bg-orange-950/40 border border-orange-500/40 hover:border-orange-400 text-left transition flex items-center justify-between group active:scale-95 cursor-pointer shadow-sm">
-                <div>
-                  <div class="text-xs font-bold text-orange-300 flex items-center gap-1.5">
-                    <span>🎃</span> <span>Setup Annual Halloween Marathon</span>
+                <!-- Tile 1: Season Planner & Lineup -->
+                <div class="p-4 rounded-2xl bg-slate-950/95 border border-emerald-500/35 flex flex-col justify-between gap-3.5 shadow-lg min-w-0">
+                  <div class="flex flex-col gap-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <h4 class="text-sm font-black text-emerald-300 flex items-center gap-2">
+                        <span>📅</span> <span>Season Planner &amp; Lineup</span>
+                      </h4>
+                    </div>
+                    <div class="px-2.5 py-2 rounded-xl bg-slate-900/90 border border-slate-800 text-[11px] font-mono text-slate-300 flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <span><b id="hubSchedTotal" class="text-white">0</b> Scheduled</span>
+                      <span class="text-slate-600">•</span>
+                      <span><b id="hubSchedReady" class="text-emerald-300">0</b> Ready</span>
+                      <span class="text-slate-600">•</span>
+                      <span><b id="hubSchedNeedsCheck" class="text-amber-300">0</b> Check</span>
+                      <span class="text-slate-600">•</span>
+                      <span><b id="hubSchedOpen" class="text-sky-300">0</b> Open</span>
+                    </div>
                   </div>
-                  <div class="text-[10px] text-slate-400 mt-0.5">October Scary Movie Sagas, Horror Nights & Ghostbusters</div>
-                </div>
-                <span class="text-xs text-orange-400 group-hover:translate-x-1 transition-transform">→</span>
-              </button>
-              <button type="button" onclick="openAnnualMarathonSetupModal('christmas')" class="p-3 rounded-xl bg-slate-950 hover:bg-emerald-950/40 border border-emerald-500/40 hover:border-emerald-400 text-left transition flex items-center justify-between group active:scale-95 cursor-pointer shadow-sm">
-                <div>
-                  <div class="text-xs font-bold text-emerald-300 flex items-center gap-1.5">
-                    <span>🎄</span> <span>Setup Annual Christmas Festival</span>
+                  <div class="flex flex-col gap-2">
+                    <button type="button" onclick="openSchedulerCalendarPopup()" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:brightness-110 text-slate-950 font-black text-xs transition shadow flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer">
+                      <span>📅</span> <span>Open 60-Day Planner</span>
+                    </button>
+                    <div class="grid grid-cols-2 gap-2">
+                      <button type="button" onclick="openMovieAvailabilityChecklistModal()" class="py-1.5 px-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-emerald-300 border border-slate-800 text-xs font-semibold transition cursor-pointer truncate">
+                        📋 Checklist
+                      </button>
+                      <button type="button" onclick="setAdminSectionFilter('reschedule')" class="py-1.5 px-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-800 text-xs font-semibold transition cursor-pointer truncate">
+                        🗓️ Reschedule List
+                      </button>
+                    </div>
                   </div>
-                  <div class="text-[10px] text-slate-400 mt-0.5">December 1–25 Holiday Film Festival & Family Classics</div>
                 </div>
-                <span class="text-xs text-emerald-400 group-hover:translate-x-1 transition-transform">→</span>
-              </button>
-            </div>
-          </div>
 
-          <!-- 🎬 SCHEDULER — FULL CALENDAR & KEVIN 4:00 PM SHIFT SCANNER (v4.9.264) -->
-          <div id="adminSmartSchedulerStudio" class="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-slate-900/95 via-slate-950 to-slate-900/95 border border-emerald-500/40 flex flex-col gap-4 shadow-[0_0_35px_rgba(16,185,129,0.12)]">
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-800 pb-3.5">
-              <div class="flex items-start gap-3">
-                <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-emerald-500/25 via-teal-500/20 to-amber-500/25 border border-emerald-400/50 flex items-center justify-center text-2xl shrink-0 shadow-md">
-                  📅
-                </div>
-                <div>
-                  <div class="flex items-center gap-2 flex-wrap">
-                    <h4 class="text-sm sm:text-base font-black text-emerald-300 tracking-wide">
-                      Scheduler
+                <!-- Tile 2: Festivals & Intermission (Restored Buried Tools!) -->
+                <div class="p-4 rounded-2xl bg-slate-950/95 border border-amber-500/35 flex flex-col justify-between gap-3.5 shadow-lg min-w-0">
+                  <div class="flex flex-col gap-2.5">
+                    <h4 class="text-sm font-black text-amber-300 flex items-center gap-2">
+                      <span>📢</span> <span>Festivals &amp; Intermission</span>
                     </h4>
-                    <span id="kevinScanStatusBadge" class="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
-                      Kevin's Calendar Connected (+60 Days)
-                    </span>
+                    <div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2 min-w-0">
+                      <div class="text-xs text-slate-300 truncate min-w-0">
+                        <span class="text-slate-400">Intermission:</span>
+                        <span id="hubIntermissionStatus" class="font-bold text-emerald-300">Auto Active</span>
+                      </div>
+                      <button type="button" onclick="setAdminSectionFilter('reschedule'); setTimeout(() => document.getElementById('adminIntermissionInput')?.focus(), 80);" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 text-[11px] font-bold transition shrink-0 cursor-pointer" title="Edit Custom Season Intermission Note">
+                        ✏️ Edit
+                      </button>
+                    </div>
                   </div>
-                  <p class="text-xs text-slate-400 mt-0.5 leading-relaxed">
-                    Open the full <b class="text-emerald-300">60-Day Calendar Popup</b> to plan this month & next month! Automatically scans Kevin's shifts starting at <b class="text-amber-300">4:00 PM PT</b> (<code class="text-sky-300">kevindurham61@gmail.com</code>) and marks open nights as <b class="text-emerald-300">🍿 Movie Night Open — Click to Schedule a Movie</b>.
+                  <div class="flex flex-col gap-2">
+                    <button type="button" onclick="openAnnualMarathonSetupModal('halloween')" class="w-full py-2 px-3 rounded-xl bg-orange-950/50 hover:bg-orange-950/80 text-orange-300 border border-orange-500/40 text-xs font-bold transition flex items-center justify-center gap-2 active:scale-95 cursor-pointer">
+                      <span>🎃</span> <span>Halloween Marathon</span>
+                    </button>
+                    <button type="button" onclick="openAnnualMarathonSetupModal('christmas')" class="w-full py-2 px-3 rounded-xl bg-emerald-950/50 hover:bg-emerald-950/80 text-emerald-300 border border-emerald-500/40 text-xs font-bold transition flex items-center justify-center gap-2 active:scale-95 cursor-pointer">
+                      <span>🎄</span> <span>Christmas Festival</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Tile 3: Twitch & Stream Deck -->
+                <div class="p-4 rounded-2xl bg-slate-950/95 border border-rose-500/35 flex flex-col justify-between gap-3 shadow-lg min-w-0">
+                  <div class="flex flex-col gap-2.5">
+                    <h4 class="text-sm font-black text-rose-300 flex items-center gap-2">
+                      <span>📺</span> <span>Twitch &amp; Stream Deck</span>
+                    </h4>
+                    <div class="grid grid-cols-2 gap-2">
+                      <button type="button" id="hubTwitchTrailerToggleBtn" onclick="toggleAdminTwitchTrailerEnabled()" class="py-1.5 px-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-xs font-bold transition cursor-pointer truncate">
+                        🎬 Trailer: ON
+                      </button>
+                      <button type="button" id="hubThemeDisplayBtn" onclick="setAdminSectionFilter('broadcast')" class="py-1.5 px-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 border border-slate-700 text-xs font-semibold transition cursor-pointer truncate">
+                        🎨 Auto Theme
+                      </button>
+                    </div>
+                    <button type="button" id="hubSpotifyStatusBar" onclick="setAdminSectionFilter('broadcast')" class="w-full py-2 px-3 rounded-xl bg-emerald-950/40 hover:bg-emerald-950/70 border border-emerald-500/35 text-xs text-emerald-300 font-semibold flex items-center justify-between gap-2 transition cursor-pointer min-w-0">
+                      <span class="truncate">🎵 Spotify • Controls &amp; Presets</span>
+                      <span class="text-[10px] font-mono text-slate-400 shrink-0">Open →</span>
+                    </button>
+                  </div>
+                  <div class="flex items-center justify-between gap-1 text-[10px] font-mono text-slate-400 pt-2 border-t border-slate-800/80 flex-wrap">
+                    <a href="twitch.html" target="_blank" rel="noopener noreferrer" class="hover:text-sky-300 transition">Twitch ↗</a>
+                    <a href="twitch_studio.html" target="_blank" rel="noopener noreferrer" class="hover:text-amber-300 transition">Layout Studio ↗</a>
+                    <a href="gta6.html" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-300 transition">GTA 6 ↗</a>
+                    <a href="halloween-icons.html" target="_blank" rel="noopener noreferrer" class="hover:text-orange-300 transition">Icons ↗</a>
+                  </div>
+                </div>
+
+                <!-- Tile 4: Enter Button & Watch Link (Sleek Preview + Modal Trigger) -->
+                <div class="p-4 rounded-2xl bg-slate-950/95 border border-amber-400/35 flex flex-col justify-between gap-3 shadow-lg min-w-0">
+                  <div class="flex flex-col gap-2.5">
+                    <h4 class="text-sm font-black text-amber-300 flex items-center gap-2">
+                      <span>🚪</span> <span>Enter Button &amp; Watch Link</span>
+                    </h4>
+                    <a id="hubEnterBtnPreview" href="http://tiny.cc/partywatch" target="_blank" rel="noopener noreferrer" class="theater-btn w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-orange-500 via-purple-600 to-emerald-500 text-white font-black text-sm tracking-widest uppercase shadow-lg flex items-center justify-center gap-2 cursor-pointer transition active:scale-95">
+                      <span id="hubEnterPreviewIconLeft">🎃</span>
+                      <span id="hubEnterPreviewText">Enter</span>
+                      <span id="hubEnterPreviewIconRight">🦇</span>
+                    </a>
+                    <div id="hubEnterBtnUrlChip" class="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-[11px] font-mono text-slate-300 text-center truncate">
+                      http://tiny.cc/partywatch
+                    </div>
+                  </div>
+                  <button type="button" onclick="openEnterButtonConfigModal()" class="w-full py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-500/40 font-bold text-xs transition active:scale-95 cursor-pointer">
+                    ✏️ Customize Link &amp; Icons
+                  </button>
+                </div>
+
+                <!-- Tile 5: Movie Media Studio -->
+                <div class="p-4 rounded-2xl bg-slate-950/95 border border-sky-500/35 flex flex-col justify-between gap-3 shadow-lg min-w-0">
+                  <div class="flex flex-col gap-2.5">
+                    <h4 class="text-sm font-black text-sky-300 flex items-center gap-2">
+                      <span>🎬</span> <span>Movie Media Studio</span>
+                    </h4>
+                    <div id="hubMediaPosterStrip" class="grid grid-cols-5 gap-1.5 min-h-[64px]">
+                      <!-- Populated dynamically with next 5 upcoming movies -->
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2 min-w-0">
+                    <input type="text" id="hubMediaQuickSearch" onkeydown="if(event.key==='Enter'){event.preventDefault();openAdminMediaWithQuery();}" placeholder="Edit poster, trailer or plot..." class="flex-1 min-w-0 px-2.5 py-1.5 text-xs rounded-xl bg-slate-900 border border-slate-700 text-slate-100 placeholder-slate-500 focus:border-sky-400 outline-none">
+                    <button type="button" onclick="openAdminMediaWithQuery()" class="px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs transition shrink-0 cursor-pointer">
+                      Open Studio →
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Tile 6: Requests & Plex VIP Split Card -->
+                <div class="p-4 rounded-2xl bg-slate-950/95 border border-rose-400/35 grid grid-cols-2 gap-3 shadow-lg min-w-0">
+                  <div class="p-3 rounded-xl bg-slate-900/80 border border-rose-500/30 flex flex-col justify-between gap-2 min-w-0">
+                    <div>
+                      <div class="text-xs font-bold text-rose-300 flex items-center gap-1 truncate">
+                        <span>📥</span> <span>Review Queue</span>
+                      </div>
+                      <div id="hubRequestsCount" class="text-2xl font-black text-white font-mono mt-1">0</div>
+                      <div class="text-[10px] text-slate-400">Pending</div>
+                    </div>
+                    <button type="button" onclick="setAdminSectionFilter('requests')" class="w-full py-1.5 px-2 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-500/40 text-xs font-bold transition cursor-pointer">
+                      Review →
+                    </button>
+                  </div>
+                  <div class="p-3 rounded-xl bg-slate-900/80 border border-emerald-500/30 flex flex-col justify-between gap-2 min-w-0">
+                    <div>
+                      <div class="text-xs font-bold text-emerald-300 flex items-center gap-1 truncate">
+                        <span>🍿</span> <span>Plex VIP</span>
+                      </div>
+                      <div id="hubPlexActiveCount" class="text-2xl font-black text-emerald-300 font-mono mt-1">0</div>
+                      <div class="text-[10px] text-slate-400 truncate">Active • <span id="hubPlexPendingCount" class="text-amber-300 font-bold">0</span> Pending</div>
+                    </div>
+                    <button type="button" onclick="setAdminSectionFilter('plex')" class="w-full py-1.5 px-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black transition cursor-pointer">
+                      Manage →
+                    </button>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- 1. 🎛️ LIVE TONIGHT STAGE & DOORS WORKSPACE -->
+            <div id="adminSection-stage" class="hidden grid grid-cols-1 xl:grid-cols-2 gap-5 admin-section min-w-0">
+              <!-- Card 1A: Now Playing Stage Controls -->
+              <div class="p-5 rounded-2xl bg-slate-950 border border-slate-800 flex flex-col gap-4 shadow-xl min-w-0">
+                <h3 class="text-sm font-bold text-sky-400 uppercase tracking-wider flex items-center gap-2">
+                  <span>🖼️</span> Now Playing Stage Controls
+                </h3>
+
+                <button type="button" onclick="openSwitchMovieForStage()" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-sky-500 via-teal-400 to-amber-400 hover:brightness-110 text-slate-950 font-black text-xs transition shadow-md flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer">
+                  <span>🎬</span> <span>Switch Active Movie (Auto TMDb &amp; Poster)</span>
+                </button>
+
+                <div class="relative">
+                  <label class="text-xs font-semibold text-slate-300">Active Movie Title</label>
+                  <input type="text" id="adminTitle" value="Neighbors 2" autocomplete="off" oninput="onAdminTitleQuickSearch(this.value)" class="w-full mt-1 px-3.5 py-2 text-xs sm:text-sm rounded-lg bg-slate-900 border border-slate-700 text-slate-100 focus:border-sky-400">
+                  <div id="adminTitleQuickSuggestions" class="hidden absolute left-0 right-0 top-full mt-1 z-50 bg-slate-950 border border-sky-500/40 rounded-xl shadow-2xl overflow-hidden max-h-60 overflow-y-auto divide-y divide-slate-800"></div>
+                </div>
+
+                <div>
+                  <label class="text-xs font-semibold text-slate-300">Time Left / Runtime</label>
+                  <input type="text" id="adminTimeLeft" value="1h 45m" class="w-full mt-1 px-3.5 py-2 text-xs sm:text-sm rounded-lg bg-slate-900 border border-slate-700 text-slate-100 focus:border-sky-400">
+                </div>
+
+                <div>
+                  <label class="text-xs font-semibold text-slate-300">Poster Image File / URL</label>
+                  <div class="flex gap-2 mt-1">
+                    <input type="text" id="adminPosterUrl" placeholder="Paste image URL..." class="flex-1 min-w-0 px-3 py-2 text-xs rounded-lg bg-slate-900 border border-slate-700 text-slate-100">
+                    <label class="cursor-pointer px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-lg shrink-0">
+                      Browse
+                      <input type="file" id="adminFileInput" accept="image/*" class="hidden">
+                    </label>
+                  </div>
+                </div>
+
+                <button type="button" onclick="applyAdminNowPlaying()" class="w-full py-2.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition cursor-pointer">
+                  Update Now Playing Live
+                </button>
+              </div>
+
+              <!-- Card 1B: Auditorium Doors & Enter Button -->
+              <div class="p-5 rounded-2xl bg-slate-950 border border-amber-500/40 flex flex-col gap-4 shadow-xl min-w-0">
+                <!-- Auditorium Door Access Mode Controls -->
+                <div class="flex flex-col gap-2.5">
+                  <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-bold text-sky-400 uppercase tracking-wider flex items-center gap-2">
+                      <span>🚪</span> Auditorium Door Mode
+                    </h3>
+                    <span id="adminDoorModeBadge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-sky-950 text-sky-400 border border-sky-800">AUTO (10m)</span>
+                  </div>
+                  <div class="grid grid-cols-3 gap-1.5">
+                    <button type="button" id="btnDoorAuto" onclick="setDoorOverrideMode('auto')" class="py-2 px-1.5 rounded-lg text-xs font-bold bg-sky-500 text-slate-950 border border-sky-400 transition shadow-sm cursor-pointer">
+                      Auto (10m)
+                    </button>
+                    <button type="button" id="btnDoorForceOpen" onclick="setDoorOverrideMode('force_open')" class="py-2 px-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700 hover:border-amber-400 transition shadow-sm cursor-pointer">
+                      Force Open
+                    </button>
+                    <button type="button" id="btnDoorForceClose" onclick="setDoorOverrideMode('force_closed')" class="py-2 px-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700 hover:border-red-400 transition shadow-sm cursor-pointer">
+                      Force Close
+                    </button>
+                  </div>
+                  <button type="button" id="btnConcludeShowEarly" onclick="concludeCurrentShowEarly()" class="w-full py-2 px-3 rounded-lg text-xs font-black bg-gradient-to-r from-rose-950 via-slate-900 to-amber-950/80 hover:brightness-110 text-rose-300 border border-rose-600/50 hover:border-rose-400 transition active:scale-95 shadow flex items-center justify-center gap-1.5 cursor-pointer" title="Concludes the currently playing movie immediately, locking doors until the next scheduled show's 10-minute window">
+                    <span>⏹️</span>
+                    <span>End Movie Early &amp; Close Doors (Keep Auto ON)</span>
+                  </button>
+                  <p class="text-[11px] text-slate-400 leading-normal">
+                    Auto opens doors 10 min before show. Ending early locks doors now while keeping Auto active for the next scheduled movie.
                   </p>
                 </div>
+
+                <!-- Sleek Enter Theater Button Preview & Modal Trigger -->
+                <div class="pt-3 border-t border-slate-800 flex flex-col gap-3">
+                  <div class="flex items-center justify-between">
+                    <h4 class="text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
+                      <span>✨</span> Enter Theater Button &amp; Watch Link
+                    </h4>
+                    <span id="adminEnterBtnSyncBadge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-amber-950 text-amber-400 border border-amber-800">SYNCED</span>
+                  </div>
+                  <a id="adminEnterBtnPreview" href="http://tiny.cc/partywatch" target="_blank" rel="noopener noreferrer" class="theater-btn w-full py-3 px-4 rounded-xl bg-gradient-to-r from-orange-500 via-purple-600 to-emerald-500 hover:from-orange-400 hover:via-purple-500 hover:to-emerald-400 text-white font-black text-sm tracking-widest uppercase shadow-[0_0_20px_rgba(249,115,22,0.35)] border border-orange-500/40 flex items-center justify-center gap-2 cursor-pointer transition transform active:scale-95">
+                    <span id="adminEnterPreviewIconLeft">🎃</span>
+                    <span id="adminEnterPreviewText">Enter</span>
+                    <span id="adminEnterPreviewIconRight">🦇</span>
+                  </a>
+                  <div class="flex items-center justify-between gap-2 text-[11px] font-mono text-slate-400 bg-slate-900/90 px-3 py-1.5 rounded-lg border border-slate-800">
+                    <span id="adminEnterUrlSummaryText" class="truncate">http://tiny.cc/partywatch</span>
+                    <button type="button" onclick="resetAdminEnterButtonConfig()" class="text-amber-400 hover:text-amber-300 font-bold shrink-0 cursor-pointer" title="Reset to default PartyWatch settings">🔄 Reset</button>
+                  </div>
+                  <button type="button" onclick="openEnterButtonConfigModal()" class="w-full py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs transition shadow-md flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer">
+                    <span>✏️</span> <span>Customize Button, Watch URL &amp; Icons</span>
+                  </button>
+                  <!-- Hidden Compatibility Mirrors for Enter Button Config -->
+                  <div class="hidden" aria-hidden="true">
+                    <input type="text" id="adminEnterButtonUrl" value="http://tiny.cc/partywatch">
+                    <input type="text" id="adminEnterButtonText" value="Enter">
+                    <input type="text" id="adminEnterIconLeft" value="🎃">
+                    <input type="text" id="adminEnterIconRight" value="🦇">
+                    <span id="adminEnterIconModeBadge">AUTO THEME</span>
+                  </div>
+                </div>
+
+                <!-- Tonight Quick Emergency Controls -->
+                <div class="pt-3 border-t border-slate-800 flex items-center justify-between gap-2 flex-wrap">
+                  <button type="button" onclick="openRescheduleForTonight()" class="flex-1 py-2 px-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-500/40 text-xs font-bold transition cursor-pointer">
+                    🗓️ Reschedule Tonight
+                  </button>
+                  <button type="button" onclick="quickCloseTonightAndReschedule()" class="flex-1 py-2 px-2.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 text-xs font-bold transition cursor-pointer">
+                    🚪 Close Tonight
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. 📅 SCHEDULE, SEASON PLANNER & RESTORED CONTROLS WORKSPACE -->
+            <div id="adminSection-reschedule" class="hidden p-4 sm:p-5 rounded-2xl bg-slate-950 border border-emerald-500/40 flex flex-col gap-5 shadow-2xl admin-section min-w-0">
+              <!-- Quick Tonight Screening Status Card (Restored!) -->
+              <div id="adminTonightStatusCard" class="p-4 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-xl shrink-0">
+                    🎬
+                  </div>
+                  <div class="min-w-0">
+                    <span class="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider">Tonight's Screening Status</span>
+                    <h4 id="adminTonightTitle" class="text-sm sm:text-base font-bold text-white truncate">Checking schedule...</h4>
+                    <p id="adminTonightSub" class="text-xs text-slate-400 font-mono truncate">--</p>
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                  <button type="button" id="btnAdminSwitchTonight" onclick="openSwitchMovieForTonight()" class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition shadow flex items-center gap-1 active:scale-95 cursor-pointer">
+                    <span>🎬</span> Switch Movie
+                  </button>
+                  <button type="button" id="btnAdminReschedTonight" onclick="openRescheduleForTonight()" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition shadow flex items-center gap-1 active:scale-95 cursor-pointer">
+                    <span>🗓️</span> Reschedule Tonight
+                  </button>
+                  <button type="button" onclick="quickCloseTonightAndReschedule()" class="px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 text-xs font-bold transition flex items-center gap-1 active:scale-95 shadow-sm cursor-pointer">
+                    <span>🚪</span> Close Theater Tonight
+                  </button>
+                </div>
               </div>
 
-              <div class="flex flex-wrap items-center gap-2 shrink-0">
-                <button type="button" id="btnOpenSchedulerPopup" onclick="openSchedulerCalendarPopup()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-400 to-amber-400 hover:brightness-110 text-slate-950 font-black text-xs sm:text-sm transition shadow-lg flex items-center gap-1.5 active:scale-95 cursor-pointer">
-                  <span>📅</span> <span>Open Season Planner & Monthly Draft Slate</span>
-                </button>
-                <button type="button" id="btnScanKevinShifts" onclick="scanKevinScheduleFromApp(true)" class="px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 font-bold text-xs transition flex items-center gap-1.5 active:scale-95 cursor-pointer">
-                  <span>🔄</span> <span id="btnScanKevinShiftsLabel">Scan Kevin's 4 PM Shifts</span>
-                </button>
-                <button type="button" id="btnSyncAllToGoogleCal" onclick="syncAllScheduledMoviesToGoogleCalendar()" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 font-bold text-xs transition flex items-center gap-1.5 active:scale-95 cursor-pointer">
-                  <span>⚡</span> <span>Sync All ➔ Google Calendar</span>
-                </button>
+              <!-- Middle Row: Season Planner + Intermission + Annual Holiday Festivals (All Restored!) -->
+              <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 min-w-0">
+                <!-- Card A: Season Planner Calendar Hub -->
+                <div id="adminSmartSchedulerStudio" class="p-4 rounded-xl bg-gradient-to-br from-slate-900/95 via-slate-950 to-slate-900/95 border border-emerald-500/40 flex flex-col justify-between gap-3 shadow-lg min-w-0">
+                  <div class="flex flex-col gap-2">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                      <h4 class="text-xs font-black text-emerald-300 uppercase tracking-wider flex items-center gap-1.5">
+                        <span>📅</span> <span>Season Planner Calendar</span>
+                      </h4>
+                      <span id="kevinScanStatusBadge" class="text-[9px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                        Kevin Connected (+60d)
+                      </span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 leading-relaxed">
+                      Plan this month &amp; next month with Kevin's 4:00 PM PT shifts, Availability badges, and Draft Slate staging.
+                    </p>
+                    <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono">
+                      <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">🍿 Open: <b id="smartSchedOpenCount">0</b></span>
+                      <span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">🎬 Movies: <b id="smartSchedBookedCount">0</b></span>
+                      <span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30">🏢 Shifts: <b id="smartSchedWorkCount">0</b></span>
+                    </div>
+                  </div>
+                  <div class="flex flex-col gap-2">
+                    <button type="button" id="btnOpenSchedulerPopup" onclick="openSchedulerCalendarPopup()" class="w-full py-2 px-3 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-400 to-amber-400 hover:brightness-110 text-slate-950 font-black text-xs transition shadow-md flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer">
+                      <span>📅</span> <span>Open 60-Day Calendar Popup</span>
+                    </button>
+                    <div class="grid grid-cols-2 gap-1.5">
+                      <button type="button" onclick="openMovieAvailabilityChecklistModal()" class="py-1.5 px-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 font-bold text-[11px] transition cursor-pointer truncate">
+                        📋 Checklist
+                      </button>
+                      <button type="button" id="btnScanKevinShifts" onclick="scanKevinScheduleFromApp(true)" class="py-1.5 px-2 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 font-bold text-[11px] transition cursor-pointer truncate">
+                        🔄 <span id="btnScanKevinShiftsLabel">Scan 4PM Shifts</span>
+                      </button>
+                    </div>
+                    <button type="button" id="btnSyncAllToGoogleCal" onclick="syncAllScheduledMoviesToGoogleCalendar()" class="w-full py-1.5 px-2 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 font-bold text-[11px] transition flex items-center justify-center gap-1 active:scale-95 cursor-pointer">
+                      <span>⚡</span> <span>Sync All ➔ Google Calendar</span>
+                    </button>
+                  </div>
+                  <!-- Backward-compatible stub so smart scheduler counters stay synced without duplicate 14-day wall -->
+                  <div id="smartSchedulerDaysGrid" class="hidden" aria-hidden="true"></div>
+                </div>
+
+                <!-- Card B: Season Intermission Announcement -->
+                <div id="adminIntermissionStatusCard" class="p-4 rounded-xl bg-slate-900/90 border border-amber-500/35 flex flex-col justify-between gap-3 min-w-0">
+                  <div class="flex flex-col gap-2">
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-1.5">
+                        <span class="text-base">📢</span>
+                        <span class="text-xs font-bold text-amber-300 uppercase tracking-wider">Intermission Notice</span>
+                      </div>
+                      <span id="adminIntermissionBadge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 shrink-0">Automatic Active</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 leading-relaxed">Shown between monthly seasons on the main Theater &amp; Twitch overlay (e.g. &quot;October schedule drops Friday at 6 PM!&quot;).</p>
+                    <input type="text" id="adminIntermissionInput" placeholder="Optional custom announcement note..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-100 placeholder-slate-500 text-xs font-medium outline-none focus:border-amber-400/60">
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button type="button" onclick="saveAdminIntermissionAnnouncement()" class="flex-1 py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition shadow flex items-center justify-center gap-1 active:scale-95 cursor-pointer">
+                      <span>💾</span> Save Notice
+                    </button>
+                    <button type="button" onclick="clearAdminIntermissionAnnouncement()" class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-semibold text-xs transition flex items-center justify-center gap-1 active:scale-95 cursor-pointer">
+                      <span>✕</span> Clear
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Card C: Annual Holiday Marathons & Festival Manager -->
+                <div id="adminHolidayMarathonSetupCard" class="p-4 rounded-xl bg-slate-900/90 border border-amber-500/35 flex flex-col justify-between gap-3 shadow-md min-w-0">
+                  <div class="flex flex-col gap-2">
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-1.5">
+                        <span class="text-base">🍿</span>
+                        <span class="text-xs font-bold text-amber-300 uppercase tracking-wider">Annual Holiday Festivals</span>
+                      </div>
+                      <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shrink-0">Oct &amp; Dec</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 leading-relaxed">One-click configure October Halloween Marathon hubs and December 1–25 Christmas Festival lineups.</p>
+                  </div>
+                  <div class="flex flex-col gap-2">
+                    <button type="button" onclick="openAnnualMarathonSetupModal('halloween')" class="p-2.5 rounded-xl bg-slate-950 hover:bg-orange-950/40 border border-orange-500/40 hover:border-orange-400 text-left transition flex items-center justify-between group active:scale-95 cursor-pointer shadow-sm">
+                      <div class="min-w-0">
+                        <div class="text-xs font-bold text-orange-300 flex items-center gap-1.5">
+                          <span>🎃</span> <span class="truncate">Setup Annual Halloween Marathon</span>
+                        </div>
+                        <div class="text-[10px] text-slate-400 mt-0.5 truncate">October Scary Sagas &amp; Horror Nights</div>
+                      </div>
+                      <span class="text-xs text-orange-400 group-hover:translate-x-1 transition-transform shrink-0 ml-2">→</span>
+                    </button>
+                    <button type="button" onclick="openAnnualMarathonSetupModal('christmas')" class="p-2.5 rounded-xl bg-slate-950 hover:bg-emerald-950/40 border border-emerald-500/40 hover:border-emerald-400 text-left transition flex items-center justify-between group active:scale-95 cursor-pointer shadow-sm">
+                      <div class="min-w-0">
+                        <div class="text-xs font-bold text-emerald-300 flex items-center gap-1.5">
+                          <span>🎄</span> <span class="truncate">Setup Annual Christmas Festival</span>
+                        </div>
+                        <div class="text-[10px] text-slate-400 mt-0.5 truncate">December 1–25 Holiday Classics</div>
+                      </div>
+                      <span class="text-xs text-emerald-400 group-hover:translate-x-1 transition-transform shrink-0 ml-2">→</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Scheduled Movies Lineup & Reschedule Table -->
+              <div class="flex flex-col gap-3 p-4 rounded-xl bg-slate-900/60 border border-slate-800 min-w-0">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h4 class="text-xs font-bold text-slate-200 uppercase tracking-wider">Scheduled Lineup &amp; Rescheduler</h4>
+                    <span id="adminReschedCountBadge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-950 text-sky-400 border border-slate-800">-- Titles</span>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <div class="flex items-center gap-1 text-[11px]">
+                      <button type="button" onclick="setAdminReschedAvailFilter('all')" id="adminReschedFilter-all" class="px-2 py-1 rounded-lg bg-amber-400 text-slate-950 font-bold transition cursor-pointer">All</button>
+                      <button type="button" onclick="setAdminReschedAvailFilter('ready')" id="adminReschedFilter-ready" class="px-2 py-1 rounded-lg bg-slate-900 text-emerald-300 border border-slate-800 hover:bg-slate-800 font-semibold transition cursor-pointer">✅ Ready</button>
+                      <button type="button" onclick="setAdminReschedAvailFilter('needs_check')" id="adminReschedFilter-needs_check" class="px-2 py-1 rounded-lg bg-slate-900 text-amber-300 border border-slate-800 hover:bg-slate-800 font-semibold transition cursor-pointer">⚠️ Check</button>
+                      <button type="button" onclick="setAdminReschedAvailFilter('awaiting_release')" id="adminReschedFilter-awaiting_release" class="px-2 py-1 rounded-lg bg-slate-900 text-sky-300 border border-slate-800 hover:bg-slate-800 font-semibold transition cursor-pointer">📅 Release</button>
+                    </div>
+                    <input type="text" id="adminReschedSearchInput" oninput="renderAdminRescheduleList()" placeholder="Search lineup..." class="px-2.5 py-1 text-xs rounded-lg bg-slate-950 border border-slate-700 text-slate-200 placeholder-slate-500 focus:border-emerald-400 outline-none w-full sm:w-44">
+                  </div>
+                </div>
+                <div id="adminRescheduleList" class="flex flex-col gap-2 max-h-[460px] overflow-y-auto pr-1">
+                  <!-- Dynamically populated via renderAdminRescheduleList() -->
+                </div>
               </div>
             </div>
 
-            <!-- Summary Counters & Filter Pills -->
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-slate-950/80 p-3 rounded-xl border border-slate-800/90">
-              <div class="flex flex-wrap items-center gap-2 text-xs">
-                <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-bold flex items-center gap-1.5">
-                  <span>🍿</span> <span>Movie Nights Open:</span> <b id="smartSchedOpenCount" class="font-mono">0</b>
-                </span>
-                <span class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30 font-bold flex items-center gap-1.5">
-                  <span>🏢</span> <span>Kevin 4 PM Shifts:</span> <b id="smartSchedWorkCount" class="font-mono">0</b>
-                </span>
-                <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-500/30 font-bold flex items-center gap-1.5">
-                  <span>🎬</span> <span>Movies Scheduled:</span> <b id="smartSchedBookedCount" class="font-mono">0</b>
-                </span>
+            <!-- 3. 📺 TWITCH, THEME & SPOTIFY AUDIO WORKSPACE -->
+            <div id="adminSection-broadcast" class="hidden grid grid-cols-1 xl:grid-cols-2 gap-5 admin-section min-w-0">
+
+              <!-- Card 3A: Trailer Dispatcher & Twitch Stream Controls -->
+              <div class="p-5 rounded-2xl bg-slate-950 border border-slate-800 flex flex-col gap-3.5 shadow-xl min-w-0">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="text-sm font-bold text-red-400 uppercase tracking-wider flex items-center gap-2">
+                    <span>▶️</span> Live Trailer &amp; Twitch Stream
+                  </h3>
+                  <span id="adminTwitchTrailerStatusBadge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-800">TRAILER ON</span>
+                </div>
+                <p class="text-xs text-slate-400 leading-relaxed">Control the Twitch live stream trailer player (ON/OFF or Poster Only) and broadcast the active YouTube trailer URL.</p>
+
+                <!-- Twitch Stream Trailer ON/OFF & Preview Controls -->
+                <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-col gap-2">
+                  <div class="flex items-center justify-between text-[11px] font-semibold text-slate-300">
+                    <span>📺 Twitch Stream Trailer Mode</span>
+                    <span id="adminTwitchTrailerModeSubtext" class="text-[10px] font-mono text-emerald-400">Auto-Plays When Doors Open</span>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <button type="button" id="btnAdminTwitchTrailerToggle" onclick="toggleAdminTwitchTrailerEnabled()" class="py-2 px-2.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/50 font-bold text-xs transition flex items-center justify-center gap-1.5 cursor-pointer active:scale-95">
+                      <span id="adminTwitchTrailerToggleIcon">🎬</span>
+                      <span id="adminTwitchTrailerToggleLabel">Trailer: ON</span>
+                    </button>
+                    <button type="button" id="btnAdminTwitchTrailerPreview" onclick="toggleAdminTwitchTrailerPreview()" class="py-2 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-semibold text-xs transition flex items-center justify-center gap-1.5 cursor-pointer active:scale-95" title="Force trailer to play immediately on Twitch stream even before doors open">
+                      <span id="adminTwitchTrailerPreviewIcon">▶</span>
+                      <span id="adminTwitchTrailerPreviewLabel">Preview Now: OFF</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Active Movie & Trailer Link Editor -->
+                <div class="flex flex-col gap-1.5">
+                  <div class="flex items-center justify-between text-xs">
+                    <label for="adminTrailerUrl" class="font-semibold text-slate-300">YouTube Trailer Link or Video ID</label>
+                    <button type="button" onclick="loadActiveMovieTrailerIntoDispatcher()" class="text-[10px] font-mono font-bold text-sky-400 hover:text-sky-300 transition cursor-pointer">
+                      📋 Load Active Movie
+                    </button>
+                  </div>
+                  <div class="flex items-center justify-between text-[10px] font-mono text-slate-400 bg-slate-900/60 px-2.5 py-1 rounded border border-slate-800/80">
+                    <span class="truncate pr-2">Active: <strong id="adminDispatcherActiveMovieTitle" class="text-slate-200">Loading...</strong></span>
+                    <span id="adminDispatcherCurrentIdBadge" class="text-amber-300 shrink-0">ID: --</span>
+                  </div>
+                  <input type="text" id="adminTrailerUrl" placeholder="https://www.youtube.com/watch?v=... or 11-char ID" class="w-full px-3.5 py-2 text-xs sm:text-sm rounded-lg bg-slate-900 border border-slate-700 text-slate-100 focus:border-red-400 font-mono">
+                </div>
+
+                <div class="flex flex-col gap-2 mt-auto">
+                  <button type="button" onclick="dispatchAdminTrailer()" class="w-full py-2.5 rounded-lg bg-red-500 hover:bg-red-400 text-white font-bold text-xs transition shadow-lg cursor-pointer active:scale-95">
+                    📡 Broadcast &amp; Save Trailer Live
+                  </button>
+                  <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="resetAdminDispatcherTrailer()" class="py-1.5 px-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 text-[11px] font-semibold transition cursor-pointer active:scale-95">
+                      🔄 Reset Default
+                    </button>
+                    <button type="button" onclick="clearAdminDispatcherTrailer()" class="py-1.5 px-2.5 rounded-lg bg-slate-900 hover:bg-rose-950/60 text-slate-400 hover:text-rose-300 border border-slate-800 text-[11px] font-semibold transition cursor-pointer active:scale-95">
+                      🗑️ Clear (Poster Only)
+                    </button>
+                  </div>
+                </div>
               </div>
 
-              <div class="flex items-center gap-1.5 text-xs">
-                <button type="button" onclick="setSmartSchedulerFilter('all')" id="smartSchedFilter-all" class="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-black transition cursor-pointer">All Nights (14d)</button>
-                <button type="button" onclick="setSmartSchedulerFilter('open')" id="smartSchedFilter-open" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-emerald-300 border border-slate-800 font-semibold transition cursor-pointer">🍿 Open Only</button>
-                <button type="button" onclick="setSmartSchedulerFilter('scheduled')" id="smartSchedFilter-scheduled" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-sky-300 border border-slate-800 font-semibold transition cursor-pointer">🎬 Scheduled</button>
-                <button type="button" onclick="setSmartSchedulerFilter('work')" id="smartSchedFilter-work" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-rose-300 border border-slate-800 font-semibold transition cursor-pointer">🏢 Work Shifts</button>
+              <!-- Card 3B: Theater Seasonal Theme & Studio Launchers -->
+              <div class="p-5 rounded-2xl bg-slate-950 border border-amber-500/35 flex flex-col gap-3.5 shadow-xl min-w-0">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <h3 class="text-sm font-bold text-amber-300 uppercase tracking-wider flex items-center gap-2">
+                    <span>🎨</span> Theater Seasonal Theme
+                  </h3>
+                  <span id="adminSeasonalThemeBadge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-sky-950 text-sky-400 border border-sky-800">AUTO</span>
+                </div>
+
+                <select id="adminSeasonalThemeSelect" onchange="setSeasonalThemeOverride(this.value)" class="w-full px-3 py-2 text-xs rounded-lg bg-slate-900 border border-slate-700 text-slate-100 focus:border-sky-400 cursor-pointer">
+                  <option value="moviescene">🎥 Dynamic Movie Scene (Auto-Match Movie)</option>
+                  <option value="auto">✨ Smart Auto-Switch (Seasonal Calendar)</option>
+                  <option value="default">🎬 Midnight Cinema Palace (Normal / Default)</option>
+                  <option value="newyears">🥂 Golden Midnight Gala (New Year's)</option>
+                  <option value="valentines">💖 Moonlight Drive-In (Valentine's)</option>
+                  <option value="stpatricks">🍀 Celtic Tavern Cinema (St. Patrick's)</option>
+                  <option value="july4th">🎆 Summer Blockbuster Drive-In (4th of July)</option>
+                  <option value="halloween">🎃 Shocktoberfest Cinema (Halloween)</option>
+                  <option value="thanksgiving">🦃 Harvest Hearth Lodge (Thanksgiving)</option>
+                  <option value="christmas">🎄 Holiday Winter Wonderland (Christmas)</option>
+                </select>
+
+                <!-- St. Patrick's Celtic Tavern Sub-Settings -->
+                <div id="adminStPatricksSettingsPanel" class="hidden p-3 rounded-xl bg-emerald-950/50 border border-emerald-500/40 flex flex-col gap-2">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold text-emerald-300 flex items-center gap-1.5">
+                      <span>🍀</span> <span>St. Patrick's Stream &amp; Tavern Controls</span>
+                    </span>
+                    <a href="stpatricks_motion_demo.html" target="_blank" rel="noopener noreferrer" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/50 hover:bg-emerald-500/30 transition">
+                      🍀 Motion Studio ↗
+                    </a>
+                  </div>
+                  <div class="flex flex-col gap-1">
+                    <span class="text-[10px] font-mono text-amber-300 uppercase tracking-wider">Ambient Background Soundscape:</span>
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-1">
+                      <button type="button" id="adminStpBgm-jig" onclick="setAdminStPatricksBgm('jig')" class="py-1 px-2 rounded-lg text-[10px] font-bold bg-emerald-600 text-white border border-emerald-300 cursor-pointer transition">🎻 Tavern Jig</button>
+                      <button type="button" id="adminStpBgm-pub" onclick="setAdminStPatricksBgm('pub')" class="py-1 px-2 rounded-lg text-[10px] font-bold bg-slate-900 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-950 cursor-pointer transition">🍺 Irish Pub</button>
+                      <button type="button" id="adminStpBgm-harp" onclick="setAdminStPatricksBgm('harp')" class="py-1 px-2 rounded-lg text-[10px] font-bold bg-slate-900 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-950 cursor-pointer transition">🪕 Celtic Harp</button>
+                      <button type="button" id="adminStpBgm-reel" onclick="setAdminStPatricksBgm('reel')" class="py-1 px-2 rounded-lg text-[10px] font-bold bg-slate-900 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-950 cursor-pointer transition">🥁 Bodhrán Reel</button>
+                      <button type="button" id="adminStpBgm-stp_off" onclick="setAdminStPatricksBgm('stp_off')" class="py-1 px-2 rounded-lg text-[10px] font-bold bg-slate-900 text-rose-300 border border-rose-500/40 hover:bg-rose-950 cursor-pointer transition">🔇 Sound Off</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Thanksgiving Harvest Lodge Sub-Settings -->
+                <div id="adminThanksgivingSettingsPanel" class="hidden p-3 rounded-xl bg-amber-950/50 border border-amber-500/40 flex flex-col gap-2">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold text-amber-300 flex items-center gap-1.5">
+                      <span>🍂</span> <span>Thanksgiving Harvest Lodge Controls</span>
+                    </span>
+                    <a href="twitch_studio.html" target="_blank" rel="noopener noreferrer" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/50 hover:bg-amber-500/30 transition">
+                      🎨 Layout Studio ↗
+                    </a>
+                  </div>
+                  <div class="flex flex-col gap-1">
+                    <span class="text-[10px] font-mono text-amber-300 uppercase tracking-wider">Harvest Lodge Background Music:</span>
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-1">
+                      <button type="button" id="adminTgBgm-tg_acoustic" onclick="setAdminThanksgivingBgm('tg_acoustic')" class="py-1 px-2 rounded-lg text-[10px] font-bold bg-amber-600 text-white border border-amber-300 cursor-pointer transition">🎸 Acoustic Harvest</button>
+                      <button type="button" id="adminTgBgm-tg_jazz" onclick="setAdminThanksgivingBgm('tg_jazz')" class="py-1 px-2 rounded-lg text-[10px] font-bold bg-slate-900 text-amber-300 border border-amber-500/40 hover:bg-amber-950 cursor-pointer transition">🎷 Thanksgiving Jazz</button>
+                      <button type="button" id="adminTgBgm-tg_fiddle" onclick="setAdminThanksgivingBgm('tg_fiddle')" class="py-1 px-2 rounded-lg text-[10px] font-bold bg-slate-900 text-amber-300 border border-amber-500/40 hover:bg-amber-950 cursor-pointer transition">🎻 Autumn Bluegrass</button>
+                      <button type="button" id="adminTgBgm-tg_piano" onclick="setAdminThanksgivingBgm('tg_piano')" class="py-1 px-2 rounded-lg text-[10px] font-bold bg-slate-900 text-amber-300 border border-amber-500/40 hover:bg-amber-950 cursor-pointer transition">🎹 Cozy Hearth Piano</button>
+                      <button type="button" id="adminTgBgm-tg_off" onclick="setAdminThanksgivingBgm('tg_off')" class="py-1 px-2 rounded-lg text-[10px] font-bold bg-slate-900 text-rose-300 border border-rose-500/40 hover:bg-rose-950 cursor-pointer transition">🔇 Sound Off</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Overlay & Studio Quick Launchers (Accessible on mobile & desktop) -->
+                <div class="pt-2 border-t border-slate-800/80 flex flex-col gap-2 mt-auto">
+                  <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400">Studio &amp; Overlay Tools</span>
+                  <div class="grid grid-cols-2 gap-2">
+                    <a href="twitch_studio.html" target="_blank" rel="noopener noreferrer" id="adminTwitchLayoutStudioBtn" class="px-3 py-2 rounded-xl bg-gradient-to-r from-emerald-950 to-amber-950 text-amber-300 border border-amber-500/50 hover:border-amber-400 text-xs font-bold transition flex items-center justify-between">
+                      <span>🎨 Twitch Studio</span> <span>↗</span>
+                    </a>
+                    <a href="twitch.html" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-sky-300 border border-sky-500/40 text-xs font-bold transition flex items-center justify-between">
+                      <span>📺 Twitch Overlay</span> <span>↗</span>
+                    </a>
+                    <a href="gta6.html" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-emerald-300 border border-emerald-500/40 text-xs font-bold transition flex items-center justify-between">
+                      <span>🌴 GTA 6 Overlay</span> <span>↗</span>
+                    </a>
+                    <a href="halloween-icons.html" target="_blank" rel="noopener noreferrer" id="adminIconsShowcaseBtn" class="px-3 py-2 rounded-xl bg-orange-950/60 hover:bg-orange-900/70 text-orange-300 border border-orange-500/40 text-xs font-bold transition flex items-center justify-between">
+                      <span>🎃 Icons Gallery</span> <span>↗</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card 3C: Spotify Stream Music Controller (Full Width) -->
+              <div class="xl:col-span-2 p-5 rounded-2xl bg-slate-950 border border-emerald-900/40 flex flex-col gap-4 shadow-xl min-w-0">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-sm font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-2">
+                    <span>🎵</span> Spotify Stream Music &amp; Live Sync
+                  </h3>
+                  <span id="adminSpotifyStatusBadge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-800">SYNCED</span>
+                </div>
+
+                <!-- Mode Selector Tabs -->
+                <div class="flex rounded-lg bg-slate-900 p-1 border border-slate-800 text-xs font-semibold">
+                  <button type="button" id="tabBtnSpotifyLive" onclick="switchSpotifyAdminTab('live')" class="flex-1 py-1.5 px-3 rounded-md bg-emerald-500 text-slate-950 font-bold transition flex items-center justify-center gap-1.5 cursor-pointer">
+                    <span>🟢</span> Live Account Sync (Phone/PC)
+                  </button>
+                  <button type="button" id="tabBtnSpotifyPresets" onclick="switchSpotifyAdminTab('presets')" class="flex-1 py-1.5 px-3 rounded-md text-slate-400 hover:text-slate-200 transition flex items-center justify-center gap-1.5 cursor-pointer">
+                    <span>📻</span> Playlist Presets (Embed)
+                  </button>
+                </div>
+
+                <!-- TAB 1: LIVE SPOTIFY ACCOUNT SYNC & REMOTE CONTROL -->
+                <div id="spotifyLiveTabPane" class="flex flex-col gap-3.5">
+                  <!-- State A: Disconnected View -->
+                  <div id="spotifyLiveDisconnectedView" class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 flex flex-col gap-3">
+                    <div class="flex items-start gap-3">
+                      <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0 text-xl">
+                        <span>🎧</span>
+                      </div>
+                      <div class="flex flex-col gap-0.5">
+                        <h4 class="text-xs sm:text-sm font-bold text-slate-200">Sync with your Spotify Account</h4>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">
+                          Play music directly from your <strong>phone, desktop app, or iPad</strong>. Your listening <strong>counts 100%</strong> toward your Spotify Wrapped &amp; stats, and the song title, artist, album art, and equalizer automatically sync live to the Twitch stream overlay!
+                        </p>
+                      </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-800/80">
+                      <button type="button" onclick="initiateSpotifyLogin()" class="py-2 px-4 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow-lg shadow-emerald-500/20 transition flex items-center gap-1.5 cursor-pointer">
+                        <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.6 0 12 0zm5.5 17.3c-.2.3-.6.4-.9.2-2.8-1.7-6.4-2.1-10.6-1.1-.4.1-.7-.1-.8-.5-.1-.4.1-.7.5-.8 4.6-1.1 8.5-.6 11.6 1.3.3.2.4.6.2.9zm1.5-3.3c-.3.4-.8.5-1.2.3-3.2-2-8.1-2.6-11.9-1.4-.4.1-.9-.1-1-.5-.1-.4.1-.9.5-1 4.4-1.3 9.7-.7 13.3 1.5.4.2.5.7.3 1.1zm.1-3.4C15.2 8.4 8.8 8.2 5.1 9.3c-.6.2-1.2-.2-1.4-.7-.2-.6.2-1.2.7-1.4 4.3-1.3 11.3-1.1 15.8 1.6.5.3.7 1 .4 1.5-.3.5-1 .7-1.5.3z"/></svg>
+                        <span>Connect Spotify Account</span>
+                      </button>
+                      <button type="button" onclick="openSpotifySetupModal()" class="py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs border border-slate-700 transition flex items-center gap-1.5 cursor-pointer" title="Configure Spotify Client ID">
+                        <span>⚙️</span> Client ID Setup
+                      </button>
+                      <button type="button" onclick="toggleSpotifySimulation()" id="btnSpotifySimulate" class="py-2 px-3 rounded-lg bg-purple-950/50 hover:bg-purple-900/60 text-purple-300 font-semibold text-xs border border-purple-800/60 transition flex items-center gap-1.5 cursor-pointer ml-auto" title="Simulate live stream playback without connecting an account">
+                        <span>🧪</span> Test Live Sync
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- State B: Connected Live Player HUD -->
+                  <div id="spotifyLiveConnectedView" class="hidden p-4 rounded-xl bg-gradient-to-br from-slate-900 to-slate-950 border border-emerald-500/40 shadow-lg shadow-emerald-950/30 flex-col gap-3">
+                    <div class="flex items-center justify-between pb-2 border-b border-slate-800/80">
+                      <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+                        <span class="text-xs font-bold text-emerald-400 uppercase tracking-wider">LIVE SYNC ACTIVE</span>
+                        <span id="spotifyLiveDeviceBadge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800/60">📱 Ready</span>
+                      </div>
+                      <button type="button" onclick="disconnectSpotify()" class="text-xs text-rose-400 hover:text-rose-300 underline cursor-pointer">Disconnect</button>
+                    </div>
+
+                    <div class="flex items-center gap-3.5">
+                      <img id="spotifyLiveAlbumArt" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23064e3b'/%3E%3Ctext x='50' y='55' font-size='30' text-anchor='middle' fill='%2334d399'%3E🎵%3C/text%3E%3C/svg%3E" alt="Album Cover" class="w-16 h-16 rounded-xl object-cover shadow-lg border border-emerald-500/30 shrink-0">
+                      <div class="flex flex-col min-w-0 flex-1 leading-snug">
+                        <div class="flex items-center gap-1.5">
+                          <span id="spotifyLivePlayingStatusIcon" class="text-emerald-400 text-xs">▶</span>
+                          <h4 id="spotifyLiveTrackTitle" class="text-sm font-black text-white truncate">Select music on Spotify</h4>
+                        </div>
+                        <p id="spotifyLiveArtistName" class="text-xs text-slate-300 truncate font-semibold mt-0.5">Spotify Connected</p>
+                        <p id="spotifyLiveAlbumName" class="text-[11px] text-slate-400 truncate mt-0.5">100% listening stats active</p>
+                      </div>
+                    </div>
+
+                    <div class="flex flex-col gap-1 pt-1">
+                      <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                        <div id="spotifyLiveProgressBar" class="bg-gradient-to-r from-emerald-500 to-teal-400 h-full w-[0%] transition-all duration-300"></div>
+                      </div>
+                      <div class="flex items-center justify-between text-[10px] font-mono text-slate-400">
+                        <span id="spotifyLiveCurrentTime">0:00</span>
+                        <span id="spotifyLiveTotalTime">0:00</span>
+                      </div>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-1 border-t border-slate-800">
+                      <div class="flex items-center gap-2">
+                        <button type="button" onclick="spotifyPrevTrack()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center text-xs transition active:scale-95 cursor-pointer" title="Previous Track">⏮</button>
+                        <button type="button" onclick="spotifyTogglePlay()" id="btnSpotifyLivePlayPause" class="h-8 px-3 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold flex items-center justify-center gap-1 text-xs transition active:scale-95 cursor-pointer" title="Play / Pause">
+                          <span id="spotifyPlayPauseBtnIcon">⏸</span> <span id="spotifyPlayPauseBtnText">Pause</span>
+                        </button>
+                        <button type="button" onclick="spotifyNextTrack()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center text-xs transition active:scale-95 cursor-pointer" title="Next Track">⏭</button>
+                        <button type="button" onclick="refreshSpotifyPlaybackNow()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center text-xs transition active:scale-95 cursor-pointer" title="Refresh Live Data">🔄</button>
+                      </div>
+                      <a href="twitch.html" target="_blank" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold flex items-center gap-1 transition" title="Preview live Twitch stream overlay">
+                        <span>📺</span> Stream Preview ↗
+                      </a>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- TAB 2: PLAYLIST PRESETS (EMBED MODE) -->
+                <div id="spotifyPresetsTabPane" class="hidden flex-col gap-3.5">
+                  <p class="text-xs text-slate-400">Control the corner music player on the Twitch overlay stream using direct Spotify playlist links.</p>
+
+                  <div>
+                    <label class="text-xs font-semibold text-slate-300">Spotify Link or URI</label>
+                    <input type="text" id="adminSpotifyUrl" placeholder="https://open.spotify.com/playlist/... or spotify:playlist:..." class="w-full mt-1 px-3.5 py-2 text-xs sm:text-sm rounded-lg bg-slate-900 border border-slate-700 text-slate-100 focus:border-emerald-400 font-mono">
+                  </div>
+
+                  <div>
+                    <label class="text-xs font-semibold text-slate-300">Display Name / Label</label>
+                    <input type="text" id="adminSpotifyLabel" placeholder="e.g. 🎃 Horror Ambience or 🍿 Cinema Lofi" class="w-full mt-1 px-3.5 py-2 text-xs sm:text-sm rounded-lg bg-slate-900 border border-slate-700 text-slate-100 focus:border-emerald-400">
+                  </div>
+
+                  <div class="flex flex-col gap-1.5">
+                    <span class="text-[11px] font-semibold text-slate-400">Quick Curated Presets:</span>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      <button type="button" onclick="setAdminSpotifyPreset('playlist/5fnANvKo5Ep7TLEPPjfAzJ', '🎃 Dark Horror Ambience')" class="px-2 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 text-[11px] font-semibold transition truncate cursor-pointer">
+                        🎃 Horror Ambience
+                      </button>
+                      <button type="button" onclick="setAdminSpotifyPreset('playlist/1Hk1D8z7JYh8RuDahFIl2b', '🍿 Iconic Film Scores')" class="px-2 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 text-[11px] font-semibold transition truncate cursor-pointer">
+                        🍿 Cinema Scores
+                      </button>
+                      <button type="button" onclick="setAdminSpotifyPreset('playlist/37i9dQZF1DWWQRwui0ExPn', '☕ Chill Lofi Beats')" class="px-2 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 text-[11px] font-semibold transition truncate cursor-pointer">
+                        ☕ Chill Lofi Beats
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="flex gap-2 pt-1">
+                    <button type="button" onclick="dispatchAdminSpotify()" class="flex-1 py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs transition shadow-lg flex items-center justify-center gap-1.5 cursor-pointer">
+                      <span>📡</span> Broadcast Preset to Twitch
+                    </button>
+                    <a href="twitch.html" target="_blank" class="px-3 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 text-xs font-semibold flex items-center gap-1 shrink-0" title="Preview live Twitch stream overlay">
+                      <span>📺</span> Preview ↗
+                    </a>
+                  </div>
+                </div>
               </div>
             </div>
 
-            <!-- Interactive Upcoming Nights Grid -->
-            <div id="smartSchedulerDaysGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 max-h-[520px] overflow-y-auto pr-1 custom-scrollbar">
-              <!-- Populated dynamically by renderSmartMovieNightScheduler() -->
-            </div>
-          </div>
-
-          <!-- Scheduled Movies Table / List -->
-          <div class="flex flex-col gap-2">
-            <div class="flex items-center justify-between">
-              <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider">Scheduled Lineup:</h4>
-              <span id="adminReschedCountBadge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-900 text-sky-400 border border-slate-800">-- Titles</span>
-            </div>
-            <div id="adminRescheduleList" class="flex flex-col gap-2 max-h-96 overflow-y-auto pr-1">
-              <!-- Dynamically populated via renderAdminRescheduleList() -->
-            </div>
-          </div>
-        </div>
-
-        <!-- 3. Unified Movie Media & Metadata Studio (Posters, Trailers & Summaries) -->
-        <div id="adminSection-unified-media" class="mt-6 p-5 sm:p-6 rounded-2xl bg-slate-950 border border-amber-500/50 flex flex-col gap-5 shadow-2xl admin-section">
+        <!-- 4. Unified Movie Media & Metadata Studio (Posters, Trailers & Summaries) -->
+        <div id="adminSection-unified-media" class="hidden p-5 sm:p-6 rounded-2xl bg-slate-950 border border-amber-500/50 flex flex-col gap-5 shadow-2xl admin-section min-w-0">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
             <div>
               <h3 class="text-sm sm:text-base font-bold text-amber-400 uppercase tracking-wider flex items-center gap-2">
@@ -2640,9 +2793,6 @@
                   <span>🎬</span> Official Trailer
                 </span>
                 <div class="flex items-center gap-2">
-                  <button type="button" id="btnStudioTwitchTrailerToggle" onclick="toggleAdminTwitchTrailerEnabled()" class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30 transition cursor-pointer">
-                    🎬 Twitch Trailer: ON
-                  </button>
                   <span class="text-[10px] text-slate-400 font-mono" id="adminTrailerPreviewStatus">Select a movie</span>
                 </div>
               </div>
@@ -2817,7 +2967,7 @@
         </div>
 
         <!-- 5. Review Queue -->
-        <div id="adminSection-requests" class="mt-6 p-5 rounded-xl bg-slate-950 border border-slate-800 flex flex-col gap-3 admin-section">
+        <div id="adminSection-requests" class="hidden p-5 rounded-2xl bg-slate-950 border border-slate-800 flex flex-col gap-3 admin-section min-w-0">
           <div class="flex items-center justify-between">
             <h3 class="text-sm font-bold text-amber-400 uppercase tracking-wider flex items-center gap-2">
               <span>📥</span> Community Request Review Queue
@@ -2829,7 +2979,7 @@
         </div>
 
         <!-- 6. 🍿 Plex VIP User Management Studio -->
-        <div id="adminSection-plex" class="mt-6 p-5 sm:p-6 rounded-2xl bg-slate-950 border border-amber-500/40 flex flex-col gap-6 shadow-2xl admin-section">
+        <div id="adminSection-plex" class="hidden p-5 sm:p-6 rounded-2xl bg-slate-950 border border-amber-500/40 flex flex-col gap-6 shadow-2xl admin-section min-w-0">
           
           <!-- Header & Live Actions -->
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800/80 pb-5">
@@ -2917,6 +3067,9 @@
           </div>
 
         </div>
+
+          </div> <!-- End Main Active Workspace Container -->
+        </div> <!-- End Hybrid 2-Column Studio Body -->
 
         <!-- Manual Add / Edit User Modal Dialog -->
         <div id="plexUserModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
@@ -3012,7 +3165,7 @@
           <span>•</span>
           <span>Virtual Cinema Experience</span>
           <span>•</span>
-          <span id="footerAppVersionBadge" class="app-version-badge font-mono text-slate-400 font-bold bg-slate-900 px-2 py-0.5 rounded border border-slate-800">v4.9.81</span>
+          <span id="footerAppVersionBadge" class="app-version-badge font-mono text-slate-400 font-bold bg-slate-900 px-2 py-0.5 rounded border border-slate-800">v4.11.41</span>
           <span>•</span>
           <button type="button" onclick="showAppUpdateToast({ isUpdateAvailable: false, isUserInitiated: true })" class="text-amber-400 hover:text-amber-300 font-semibold cursor-pointer underline underline-offset-2 flex items-center gap-1 transition">
             <span>✨</span> <span>What's New</span>
@@ -5012,7 +5165,7 @@
   <!-- 459+ Past Movies Catalog Data is dynamically hydrated asynchronously via ensurePastMoviesCatalogLoaded() without blocking initial render -->
 
   <script>
-    const APP_VERSION = "4.11.40";
+    const APP_VERSION = "4.11.41";
     window.APP_VERSION = APP_VERSION;
     var vaultMovies = [];
     var communityRequests = [];
@@ -5479,28 +5632,45 @@
     }
 
     function previewAdminEnterButton() {
-      const url = document.getElementById('adminEnterButtonUrl')?.value || "http://tiny.cc/partywatch";
-      const text = document.getElementById('adminEnterButtonText')?.value || "Enter";
+      const url = document.getElementById('adminEnterButtonUrl')?.value || (typeof partyWatchUrl !== 'undefined' ? partyWatchUrl : "http://tiny.cc/partywatch");
+      const text = document.getElementById('adminEnterButtonText')?.value || (typeof enterButtonText !== 'undefined' ? enterButtonText : "Enter");
       const leftEl = document.getElementById('adminEnterIconLeft');
       const rightEl = document.getElementById('adminEnterIconRight');
       const left = leftEl ? leftEl.value : enterIconLeft;
       const right = rightEl ? rightEl.value : enterIconRight;
 
-      const previewBtn = document.getElementById('adminEnterBtnPreview');
-      const previewText = document.getElementById('adminEnterPreviewText');
-      const previewLeft = document.getElementById('adminEnterPreviewIconLeft');
-      const previewRight = document.getElementById('adminEnterPreviewIconRight');
+      const targets = [
+        {
+          btn: document.getElementById('adminEnterBtnPreview'),
+          textEl: document.getElementById('adminEnterPreviewText'),
+          leftEl: document.getElementById('adminEnterPreviewIconLeft'),
+          rightEl: document.getElementById('adminEnterPreviewIconRight')
+        },
+        {
+          btn: document.getElementById('hubEnterBtnPreview'),
+          textEl: document.getElementById('hubEnterPreviewText'),
+          leftEl: document.getElementById('hubEnterPreviewIconLeft'),
+          rightEl: document.getElementById('hubEnterPreviewIconRight')
+        }
+      ];
 
-      if (previewBtn) previewBtn.href = url;
-      if (previewText) previewText.textContent = text;
-      if (previewLeft) {
-        previewLeft.textContent = left;
-        previewLeft.classList.toggle('hidden', !left);
-      }
-      if (previewRight) {
-        previewRight.textContent = right;
-        previewRight.classList.toggle('hidden', !right);
-      }
+      targets.forEach(t => {
+        if (t.btn) t.btn.href = url;
+        if (t.textEl) t.textEl.textContent = text;
+        if (t.leftEl) {
+          t.leftEl.textContent = left;
+          t.leftEl.classList.toggle('hidden', !left);
+        }
+        if (t.rightEl) {
+          t.rightEl.textContent = right;
+          t.rightEl.classList.toggle('hidden', !right);
+        }
+      });
+
+      const stageUrlTxt = document.getElementById('adminEnterUrlSummaryText');
+      if (stageUrlTxt) stageUrlTxt.textContent = url;
+      const hubUrlChip = document.getElementById('hubEnterBtnUrlChip');
+      if (hubUrlChip) hubUrlChip.textContent = url;
     }
 
     function previewModalEnterButton() {
@@ -6465,6 +6635,12 @@
 
     // App Store Style Release Notes for Brian's Theater
     const APP_STORE_RELEASES = {
+      "4.11.41": [
+        "Redesigned Admin Studio with Hybrid Sidebar and Bento Hub.",
+        "Restored Close Tonight, Intermission, Festivals, and Lineup Rescheduler tools.",
+        "Pinned Checklist, Force Sync, Door Mode, and Studio links.",
+        "Moved Enter Button editor into a sleek modal."
+      ],
       "4.11.40": [
         "Fixed calendar checkmark button not refreshing Season Planner grid."
       ],
@@ -7249,6 +7425,16 @@
         showTheaterToast("🔒 Admin authentication required.");
         return;
       }
+      const mainContainer = document.querySelector('main');
+      if (mainContainer) {
+        if (targetTab === 'admin') {
+          mainContainer.classList.remove('max-w-5xl');
+          mainContainer.classList.add('max-w-7xl');
+        } else {
+          mainContainer.classList.remove('max-w-7xl');
+          mainContainer.classList.add('max-w-5xl');
+        }
+      }
       const allViews = ['screening', 'schedule', 'vault', 'requests', 'plex', 'other', 'admin'];
       allViews.forEach(tab => {
         const view = document.getElementById(`view-${tab}`);
@@ -7283,6 +7469,10 @@
             populateAdminArtworkSelector();
             populateAdminTrailerSelector();
             if (typeof updateAdminTwitchTrailerUI === 'function') updateAdminTwitchTrailerUI();
+            if (typeof setAdminSectionFilter === 'function') {
+              setAdminSectionFilter(window.activeAdminSection || 'overview');
+            }
+            if (typeof renderAdminOverviewHub === 'function') renderAdminOverviewHub();
           }
         } else {
           view.classList.add('hidden');
@@ -8772,6 +8962,7 @@
       // 5. Preserve or synchronize Enter Theater Button Icons & Preview Gradient
       const adminPreviewBtn = document.getElementById('adminEnterBtnPreview');
       const modalPreviewBtn = document.getElementById('modalEnterBtnPreview');
+      const hubPreviewBtn = document.getElementById('hubEnterBtnPreview');
       const liveEnterBtn = document.getElementById('btnEnterAuditorium');
       if (liveEnterBtn && liveEnterBtn.className) {
         const basePreviewCls = liveEnterBtn.className
@@ -8779,6 +8970,23 @@
           .replace('text-base sm:text-lg', 'text-sm');
         if (adminPreviewBtn) adminPreviewBtn.className = basePreviewCls;
         if (modalPreviewBtn) modalPreviewBtn.className = basePreviewCls;
+        if (hubPreviewBtn) hubPreviewBtn.className = basePreviewCls.replace('py-3 px-4', 'py-2.5 px-4');
+      }
+      const hubThemeBtn = document.getElementById('hubThemeDisplayBtn');
+      if (hubThemeBtn) {
+        const themeLabelMap = {
+          moviescene: '🎥 Movie Scene',
+          auto: '✨ Auto Theme',
+          default: '🎬 Midnight Palace',
+          newyears: '🥂 New Years',
+          valentines: '💖 Valentines',
+          stpatricks: '🍀 St. Patricks',
+          july4th: '🎆 4th of July',
+          halloween: '🎃 Halloween',
+          thanksgiving: '🦃 Thanksgiving',
+          christmas: '🎄 Christmas'
+        };
+        hubThemeBtn.textContent = themeLabelMap[theme] || `🎨 ${theme}`;
       }
 
       if (typeof syncPartyWatchUrls === 'function') {
@@ -9287,18 +9495,31 @@
           : 'py-2 px-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700 hover:border-red-400 transition shadow-sm';
       }
 
-      if (badge) {
-        if (curDoorMode === 'auto') {
-          badge.textContent = 'AUTO (10m)';
-          badge.className = 'text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-sky-950 text-sky-400 border border-sky-800';
-        } else if (curDoorMode === 'force_open') {
-          badge.textContent = 'FORCE OPEN';
-          badge.className = 'text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-800';
+      const doorBadgeStyles = {
+        auto: { text: 'AUTO (10m)', cls: 'text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-sky-950 text-sky-400 border border-sky-800 shrink-0' },
+        force_open: { text: 'FORCE OPEN', cls: 'text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-800 shrink-0' },
+        force_closed: { text: 'FORCE CLOSED', cls: 'text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-red-950 text-red-400 border border-red-800 shrink-0' }
+      };
+      const badgeSpec = doorBadgeStyles[curDoorMode] || doorBadgeStyles.auto;
+      [badge, document.getElementById('adminTopDoorBadge')].forEach(el => {
+        if (!el) return;
+        el.textContent = badgeSpec.text;
+        el.className = badgeSpec.cls;
+      });
+
+      document.querySelectorAll('[data-hub-door]').forEach(btn => {
+        const dMode = btn.getAttribute('data-hub-door');
+        const active = (dMode === curDoorMode);
+        if (active && dMode === 'auto') {
+          btn.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-sky-500 text-slate-950 transition cursor-pointer';
+        } else if (active && dMode === 'force_open') {
+          btn.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-amber-500 text-slate-950 transition cursor-pointer';
+        } else if (active && dMode === 'force_closed') {
+          btn.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-red-500 text-white transition cursor-pointer';
         } else {
-          badge.textContent = 'FORCE CLOSED';
-          badge.className = 'text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-red-950 text-red-400 border border-red-800';
+          btn.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-300 hover:bg-slate-800 transition cursor-pointer';
         }
-      }
+      });
 
     }
 
@@ -10190,6 +10411,7 @@
 
       // Send to backend API
       fetch(`${API_BASE_URL}?action=admin_update_now_playing&title=${encodeURIComponent(title)}&timeLeft=${encodeURIComponent(timeLeft)}&posterUrl=${encodeURIComponent(posterUrl)}`, { mode: 'no-cors' }).catch(() => {});
+      if (typeof renderAdminOverviewHub === 'function') renderAdminOverviewHub();
       showTheaterToast(`🎉 Now Playing updated to "${title}"!`);
       switchTab('screening');
     }
@@ -10293,6 +10515,17 @@
         if (studioToggleBtn) {
           studioToggleBtn.textContent = "🖼️ Twitch Trailer: OFF";
           studioToggleBtn.className = "px-2 py-0.5 rounded text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40 hover:bg-rose-500/30 transition cursor-pointer";
+        }
+      }
+
+      const hubToggleBtn = document.getElementById('hubTwitchTrailerToggleBtn');
+      if (hubToggleBtn) {
+        if (adminTwitchTrailerEnabled) {
+          hubToggleBtn.textContent = adminTwitchTrailerPreview ? "🎬 Preview: ON" : "🎬 Trailer: ON";
+          hubToggleBtn.className = "py-1.5 px-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-xs font-bold transition cursor-pointer truncate";
+        } else {
+          hubToggleBtn.textContent = "🖼️ Trailer: OFF";
+          hubToggleBtn.className = "py-1.5 px-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 text-xs font-bold transition cursor-pointer truncate";
         }
       }
 
@@ -10943,6 +11176,7 @@
       if (playIcon) playIcon.textContent = payload.isPlaying ? "⏸" : "▶";
       if (playText) playText.textContent = payload.isPlaying ? "Pause" : "Play";
       if (playStatusIcon) playStatusIcon.textContent = payload.isPlaying ? "▶" : "⏸";
+      if (typeof renderAdminOverviewHub === 'function') renderAdminOverviewHub();
     }
 
     function renderSpotifyLiveInactive() {
@@ -10977,6 +11211,7 @@
         currentSpotifyLivePayload = { isActive: false, isPlaying: false, updatedAt: Date.now() };
         broadcastSpotifyLiveState(currentSpotifyLivePayload);
       }
+      if (typeof renderAdminOverviewHub === 'function') renderAdminOverviewHub();
     }
 
     let _lastSpotifyRtdbSig = '';
@@ -11111,6 +11346,7 @@
       }
 
       broadcastSpotifyLiveState({ isActive: false, isPlaying: false });
+      if (typeof renderAdminOverviewHub === 'function') renderAdminOverviewHub();
       if (notify) showTheaterToast("👋 Disconnected Spotify account.");
     }
 
@@ -11322,6 +11558,7 @@
         badge.className = "text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-800";
       }
 
+      if (typeof renderAdminOverviewHub === 'function') renderAdminOverviewHub();
       showTheaterToast(`🎵 Spotify stream music updated to "${label}"!`);
     }
 
@@ -11373,74 +11610,275 @@
       }
     });
 
-    // 🎛️ Admin Section Navigation Filter
-    function setAdminSectionFilter(section) {
-      const valid = ['all', 'stage', 'reschedule', 'media', 'artwork', 'trailers', 'summary', 'requests', 'plex'];
-      const raw = valid.includes(section) ? section : 'all';
-      const isMediaSub = ['media', 'artwork', 'trailers', 'summary'].includes(raw);
-      const activeNavKey = isMediaSub ? 'media' : raw;
+    // 🎛️ Admin Section Navigation Filter & Hybrid Overview Hub
+    window.activeAdminSection = window.activeAdminSection || 'overview';
+    window.adminReschedAvailFilter = window.adminReschedAvailFilter || 'all';
 
-      ['all', 'stage', 'reschedule', 'media', 'requests', 'plex'].forEach(s => {
+    function setAdminSectionFilter(section) {
+      const valid = ['overview', 'all', 'stage', 'reschedule', 'broadcast', 'media', 'artwork', 'trailers', 'summary', 'requests', 'plex'];
+      const raw = valid.includes(section) ? section : 'overview';
+      const isMediaSub = ['media', 'artwork', 'trailers', 'summary'].includes(raw);
+      const activeNavKey = (raw === 'all') ? 'overview' : (isMediaSub ? 'media' : raw);
+      window.activeAdminSection = activeNavKey;
+
+      const navSections = ['overview', 'stage', 'reschedule', 'broadcast', 'media', 'requests', 'plex'];
+      const idleColorMap = {
+        reschedule: 'bg-slate-900/90 hover:bg-slate-800 text-emerald-300 border-emerald-500/30',
+        plex: 'bg-slate-900/90 hover:bg-slate-800 text-amber-300 border-amber-500/30'
+      };
+
+      navSections.forEach(s => {
         const btn = document.getElementById(`adminSecBtn-${s}`);
         if (!btn) return;
         if (s === activeNavKey) {
-          btn.className = "admin-sec-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-400 text-slate-950 shadow transition shrink-0 flex items-center gap-1.5";
+          btn.className = "admin-sec-btn px-3 py-2 rounded-xl text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-400/70 shadow-sm transition shrink-0 flex items-center justify-between gap-2 cursor-pointer";
         } else {
-          btn.className = "admin-sec-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition shrink-0 flex items-center gap-1.5";
+          const idleTheme = idleColorMap[s] || 'bg-slate-900/90 hover:bg-slate-800 text-slate-300 border-slate-800';
+          btn.className = `admin-sec-btn px-3 py-2 rounded-xl text-xs font-semibold border transition shrink-0 flex items-center justify-between gap-2 cursor-pointer ${idleTheme}`;
         }
       });
 
-      const stageEl = document.getElementById('adminSection-stage');
-      const reschedEl = document.getElementById('adminSection-reschedule');
-      const mediaEl = document.getElementById('adminSection-unified-media');
-      const reqEl = document.getElementById('adminSection-requests');
-      const plexEl = document.getElementById('adminSection-plex');
+      const sectionMap = {
+        overview: document.getElementById('adminSection-overview'),
+        stage: document.getElementById('adminSection-stage'),
+        reschedule: document.getElementById('adminSection-reschedule'),
+        broadcast: document.getElementById('adminSection-broadcast'),
+        media: document.getElementById('adminSection-unified-media'),
+        requests: document.getElementById('adminSection-requests'),
+        plex: document.getElementById('adminSection-plex')
+      };
 
-      if (raw === 'all') {
-        if (stageEl) stageEl.classList.remove('hidden');
-        if (reschedEl) reschedEl.classList.remove('hidden');
-        if (mediaEl) mediaEl.classList.remove('hidden');
-        if (reqEl) reqEl.classList.remove('hidden');
-        if (plexEl) plexEl.classList.remove('hidden');
+      Object.entries(sectionMap).forEach(([key, el]) => {
+        if (!el) return;
+        el.classList.toggle('hidden', key !== activeNavKey);
+      });
+
+      if (activeNavKey === 'overview') {
         renderAdminRescheduleList();
+        renderAdminOverviewHub();
+        if (typeof updateDoorAdminButtons === 'function') updateDoorAdminButtons();
+        if (typeof updateAdminTwitchTrailerUI === 'function') updateAdminTwitchTrailerUI();
         if (typeof renderPlexUsersList === 'function') renderPlexUsersList();
-      } else if (raw === 'stage') {
-        if (stageEl) stageEl.classList.remove('hidden');
-        if (reschedEl) reschedEl.classList.add('hidden');
-        if (mediaEl) mediaEl.classList.add('hidden');
-        if (reqEl) reqEl.classList.add('hidden');
-        if (plexEl) plexEl.classList.add('hidden');
-      } else if (raw === 'reschedule') {
-        if (stageEl) stageEl.classList.add('hidden');
-        if (reschedEl) reschedEl.classList.remove('hidden');
-        if (mediaEl) mediaEl.classList.add('hidden');
-        if (reqEl) reqEl.classList.add('hidden');
-        if (plexEl) plexEl.classList.add('hidden');
+      } else if (activeNavKey === 'stage') {
+        if (typeof updateDoorAdminButtons === 'function') updateDoorAdminButtons();
+        if (typeof previewAdminEnterButton === 'function') previewAdminEnterButton();
+      } else if (activeNavKey === 'reschedule') {
         renderAdminRescheduleList();
-      } else if (isMediaSub) {
-        if (stageEl) stageEl.classList.add('hidden');
-        if (reschedEl) reschedEl.classList.add('hidden');
-        if (mediaEl) mediaEl.classList.remove('hidden');
-        if (reqEl) reqEl.classList.add('hidden');
-        if (plexEl) plexEl.classList.add('hidden');
+      } else if (activeNavKey === 'broadcast') {
+        if (typeof updateAdminTwitchTrailerUI === 'function') updateAdminTwitchTrailerUI();
+        if (typeof applySeasonalTheme === 'function') applySeasonalTheme();
+      } else if (activeNavKey === 'media') {
         if (raw === 'artwork' || raw === 'trailers' || raw === 'summary') {
           switchMediaSubTab(raw);
         }
-      } else if (raw === 'requests') {
-        if (stageEl) stageEl.classList.add('hidden');
-        if (reschedEl) reschedEl.classList.add('hidden');
-        if (mediaEl) mediaEl.classList.add('hidden');
-        if (reqEl) reqEl.classList.remove('hidden');
-        if (plexEl) plexEl.classList.add('hidden');
-      } else if (raw === 'plex') {
-        if (stageEl) stageEl.classList.add('hidden');
-        if (reschedEl) reschedEl.classList.add('hidden');
-        if (mediaEl) mediaEl.classList.add('hidden');
-        if (reqEl) reqEl.classList.add('hidden');
-        if (plexEl) plexEl.classList.remove('hidden');
+      } else if (activeNavKey === 'plex') {
         if (typeof renderPlexUsersList === 'function') renderPlexUsersList();
       }
     }
+    window.setAdminSectionFilter = setAdminSectionFilter;
+
+    function openAdminMediaMovieByTitle(title) {
+      setAdminSectionFilter('media');
+      if (typeof selectMovieFromMediaStudio === 'function' && title) {
+        selectMovieFromMediaStudio(title);
+      }
+    }
+    window.openAdminMediaMovieByTitle = openAdminMediaMovieByTitle;
+
+    function openAdminMediaWithQuery() {
+      const q = (document.getElementById('hubMediaQuickSearch')?.value || '').trim();
+      setAdminSectionFilter('media');
+      if (!q) return;
+
+      const select = document.getElementById('adminMediaMovieSelect');
+      if (select) {
+        const lowerQ = q.toLowerCase();
+        for (let i = 0; i < select.options.length; i++) {
+          if (select.options[i].value.toLowerCase().includes(lowerQ)) {
+            select.selectedIndex = i;
+            if (typeof onAdminSelectMediaMovie === 'function') onAdminSelectMediaMovie();
+            break;
+          }
+        }
+      }
+      const searchInput = document.getElementById('adminMediaSearchTitleInput');
+      if (searchInput) {
+        searchInput.value = q;
+        searchInput.focus();
+      }
+    }
+    window.openAdminMediaWithQuery = openAdminMediaWithQuery;
+
+    function renderAdminOverviewHub() {
+      try {
+        const rawSched = (window.theaterScheduleCache && Array.isArray(window.theaterScheduleCache) && window.theaterScheduleCache.length > 0)
+          ? window.theaterScheduleCache
+          : (typeof sampleSchedule !== 'undefined' ? sampleSchedule : []);
+        const schedSource = (typeof mergeSeasonPlannerIntoScheduleList === 'function')
+          ? mergeSeasonPlannerIntoScheduleList(rawSched)
+          : rawSched;
+
+        const nowMs = Date.now();
+        const activeObj = (typeof getActiveOrNextMovie === 'function') ? getActiveOrNextMovie(nowMs) : null;
+        const tonightMovie = (activeObj && activeObj.movie)
+          ? activeObj.movie
+          : (schedSource.find(s => s && s.title && s.status !== 'CONCLUDED') || schedSource[0]);
+
+        const topTitle = document.getElementById('adminTopTonightTitle');
+        const topTime = document.getElementById('adminTopTonightTime');
+        const hubPoster = document.getElementById('hubTonightPoster');
+        const hubBadge = document.getElementById('hubTonightBadge');
+        const hubTitle = document.getElementById('hubTonightTitle');
+        const hubMeta = document.getElementById('hubTonightMeta');
+
+        if (tonightMovie && tonightMovie.title) {
+          const cleanT = String(tonightMovie.title).replace(/^🎬\s*/, '').trim();
+          const showTime = tonightMovie.startTime || tonightMovie.time || '7:00 PM';
+          const runtime = tonightMovie.runtime || '';
+          const dateLabel = tonightMovie.date || 'Tonight';
+          const poster = tonightMovie.posterUrl || (typeof getMovieArtworkUrl === 'function' ? getMovieArtworkUrl(cleanT) : '');
+          const isPostponed = tonightMovie.status === 'POSTPONED' || tonightMovie.rescheduled;
+
+          if (topTitle) topTitle.textContent = cleanT;
+          if (topTime) topTime.textContent = activeObj?.isLive ? 'LIVE NOW' : `TONIGHT ${showTime}`;
+          if (hubPoster && poster) hubPoster.src = poster;
+          if (hubBadge) {
+            if (isPostponed) {
+              hubBadge.textContent = 'POSTPONED • DOORS CLOSED';
+              hubBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-amber-500/20 text-amber-300 border border-amber-500/40 whitespace-nowrap';
+            } else if (activeObj?.isLive) {
+              hubBadge.textContent = '🔴 LIVE NOW';
+              hubBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-rose-500/25 text-rose-300 border border-rose-500/50 whitespace-nowrap';
+            } else {
+              const shortDate = dateLabel.replace(/^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),?\s*/i, m => m.slice(0, 3).toUpperCase() + ' ').replace(/,\s*20\d\d/, '').trim();
+              hubBadge.textContent = `${shortDate} • ${showTime}`;
+              hubBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-sky-500/20 text-sky-300 border border-sky-500/40 whitespace-nowrap';
+            }
+          }
+          if (hubTitle) hubTitle.textContent = cleanT + (tonightMovie.year ? ` (${tonightMovie.year})` : '');
+          if (hubMeta) hubMeta.textContent = [runtime, `${showTime} PT`].filter(Boolean).join(' • ');
+        } else {
+          if (topTitle) topTitle.textContent = 'Intermission / Off Night';
+          if (topTime) topTime.textContent = 'NO SHOW';
+          if (hubBadge) {
+            hubBadge.textContent = 'INTERMISSION';
+            hubBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-amber-500/20 text-amber-300 border border-amber-500/40';
+          }
+          if (hubTitle) hubTitle.textContent = 'No Scheduled Show Tonight';
+          if (hubMeta) hubMeta.textContent = 'Open 60-Day Planner to schedule next movie night';
+        }
+
+        // Schedule & Availability counts (upcoming items matching Season Planner)
+        const upcoming = schedSource.filter(s => s && s.title && s.status !== 'CONCLUDED' && (!s.endMs || Number(s.endMs) >= nowMs));
+        let readyCount = 0;
+        let checkCount = 0;
+        upcoming.forEach(item => {
+          const st = (typeof getMovieAvailabilityStatus === 'function') ? getMovieAvailabilityStatus(item).state : 'unchecked';
+          if (st === 'ready') readyCount++;
+          else checkCount++;
+        });
+
+        let openNights = 0;
+        if (typeof buildSmartSchedulerDaysList === 'function') {
+          openNights = buildSmartSchedulerDaysList(60).filter(d => d.status === 'movie_night_open').length;
+        }
+
+        const elSchedTotal = document.getElementById('hubSchedTotal');
+        const elSchedReady = document.getElementById('hubSchedReady');
+        const elSchedCheck = document.getElementById('hubSchedNeedsCheck');
+        const elSchedOpen = document.getElementById('hubSchedOpen');
+        if (elSchedTotal) elSchedTotal.textContent = String(upcoming.length);
+        if (elSchedReady) elSchedReady.textContent = String(readyCount);
+        if (elSchedCheck) elSchedCheck.textContent = String(checkCount);
+        if (elSchedOpen) elSchedOpen.textContent = String(openNights);
+
+        const topCheckBadge = document.getElementById('adminTopChecklistBadge');
+        const topCheckBtn = document.getElementById('btnAdminTopChecklist');
+        if (topCheckBadge) {
+          topCheckBadge.textContent = String(checkCount);
+          topCheckBadge.className = checkCount > 0
+            ? 'px-1.5 py-0.5 rounded-md text-[10px] font-mono font-black bg-amber-500/25 text-amber-300 border border-amber-500/40'
+            : 'px-1.5 py-0.5 rounded-md text-[10px] font-mono font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        }
+        if (topCheckBtn) {
+          topCheckBtn.className = checkCount > 0
+            ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-500/40 transition flex items-center gap-1.5 active:scale-95 cursor-pointer shrink-0'
+            : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-emerald-300 border border-emerald-500/40 transition flex items-center gap-1.5 active:scale-95 cursor-pointer shrink-0';
+        }
+
+        // Intermission summary
+        const interStatus = document.getElementById('hubIntermissionStatus');
+        if (interStatus) {
+          const customNote = (typeof customIntermissionAnnouncement !== 'undefined' && customIntermissionAnnouncement)
+            ? customIntermissionAnnouncement.trim()
+            : '';
+          if (customNote) {
+            interStatus.textContent = customNote.length > 28 ? `${customNote.slice(0, 28)}…` : customNote;
+            interStatus.className = 'font-bold text-amber-300';
+          } else {
+            interStatus.textContent = 'Auto Active';
+            interStatus.className = 'font-bold text-emerald-300';
+          }
+        }
+
+        // Spotify mini-bar status
+        const spotBar = document.getElementById('hubSpotifyStatusBar');
+        if (spotBar) {
+          const livePayload = (typeof currentSpotifyLivePayload !== 'undefined') ? currentSpotifyLivePayload : null;
+          let txt = '🎵 Spotify • Controls & Presets';
+          if (livePayload && livePayload.isActive && livePayload.trackTitle) {
+            txt = `🎵 ${livePayload.isPlaying ? 'Playing' : 'Paused'}: ${livePayload.trackTitle}`;
+          } else {
+            const presetName = (document.getElementById('adminSpotifyLabel')?.value || localStorage.getItem('brian_twitch_spotify_custom_name') || '').trim();
+            if (presetName) txt = `🎵 Preset: ${presetName}`;
+          }
+          const spanEl = spotBar.querySelector('span:first-child');
+          if (spanEl) spanEl.textContent = txt;
+        }
+
+        // Next 5 Posters inside Media Studio Tile
+        const posterStrip = document.getElementById('hubMediaPosterStrip');
+        if (posterStrip) {
+          const previewMovies = (upcoming.length > 0 ? upcoming : schedSource).slice(0, 5);
+          if (previewMovies.length === 0) {
+            posterStrip.innerHTML = '<div class="col-span-5 py-4 text-center text-[11px] text-slate-500 bg-slate-900/60 rounded-xl border border-slate-800">Open Studio to browse all movies</div>';
+          } else {
+            posterStrip.innerHTML = previewMovies.map(m => {
+              const t = String(m.title || 'Movie').replace(/^🎬\s*/, '').trim();
+              const safeT = escapeHtml(t).replace(/'/g, "\\'");
+              const p = m.posterUrl || (typeof getMovieArtworkUrl === 'function' ? getMovieArtworkUrl(t) : '');
+              return `
+                <button type="button" onclick="openAdminMediaMovieByTitle('${safeT}')" class="aspect-[2/3] rounded-lg overflow-hidden border border-slate-700 hover:border-sky-400 bg-black transition hover:scale-105 cursor-pointer shadow" title="Edit ${escapeHtml(t)}">
+                  <img src="${escapeHtml(p)}" alt="${escapeHtml(t)}" class="w-full h-full object-cover" onerror="this.src=getCinemaPlaceholder(this.alt);">
+                </button>
+              `;
+            }).join('');
+          }
+        }
+
+        // Requests & Plex VIP Counters + Sidebar Nav Badges
+        const reqLen = Array.isArray(communityRequests) ? communityRequests.length : 0;
+        const hubReqEl = document.getElementById('hubRequestsCount');
+        const navReqBadge = document.getElementById('adminNavRequestsBadge');
+        if (hubReqEl) hubReqEl.textContent = String(reqLen);
+        if (navReqBadge) navReqBadge.textContent = String(reqLen);
+
+        const plexList = Object.values((typeof plexUsersMap !== 'undefined' && plexUsersMap) ? plexUsersMap : {});
+        const plexActive = plexList.filter(u => u && (u.status === 'active' || u.status === 'invited')).length;
+        const plexPending = plexList.filter(u => u && u.status === 'pending').length;
+        const hubPlexAct = document.getElementById('hubPlexActiveCount');
+        const hubPlexPend = document.getElementById('hubPlexPendingCount');
+        const navPlexBadge = document.getElementById('adminNavPlexBadge');
+        if (hubPlexAct) hubPlexAct.textContent = String(plexActive);
+        if (hubPlexPend) hubPlexPend.textContent = String(plexPending);
+        if (navPlexBadge) navPlexBadge.textContent = plexPending > 0 ? `${plexPending}⏳` : String(plexActive);
+
+        if (typeof previewAdminEnterButton === 'function') previewAdminEnterButton();
+      } catch (e) {
+        console.warn('renderAdminOverviewHub warning:', e);
+      }
+    }
+    window.renderAdminOverviewHub = renderAdminOverviewHub;
 
     // 🗓️ Movie Rescheduling & Lineup Management Suite
     let currentRescheduleMovie = null;
@@ -11808,6 +12246,22 @@
       }
     }
 
+    function setAdminReschedAvailFilter(mode) {
+      window.adminReschedAvailFilter = mode || 'all';
+      ['all', 'ready', 'needs_check', 'awaiting_release'].forEach(k => {
+        const btn = document.getElementById(`adminReschedFilter-${k}`);
+        if (!btn) return;
+        if (k === window.adminReschedAvailFilter) {
+          btn.className = "px-2 py-1 rounded-lg bg-amber-400 text-slate-950 font-bold transition cursor-pointer";
+        } else {
+          const clr = k === 'ready' ? 'text-emerald-300' : (k === 'needs_check' ? 'text-amber-300' : (k === 'awaiting_release' ? 'text-sky-300' : 'text-slate-300'));
+          btn.className = `px-2 py-1 rounded-lg bg-slate-900 ${clr} border border-slate-800 hover:bg-slate-800 font-semibold transition cursor-pointer`;
+        }
+      });
+      renderAdminRescheduleList();
+    }
+    window.setAdminReschedAvailFilter = setAdminReschedAvailFilter;
+
     function renderAdminRescheduleList() {
       const listEl = document.getElementById('adminRescheduleList');
       const countBadge = document.getElementById('adminReschedCountBadge');
@@ -11818,8 +12272,6 @@
       const schedSource = (window.theaterScheduleCache && Array.isArray(window.theaterScheduleCache) && window.theaterScheduleCache.length > 0)
         ? window.theaterScheduleCache
         : (typeof sampleSchedule !== 'undefined' ? sampleSchedule : []);
-
-      if (countBadge) countBadge.textContent = `${schedSource.length} Titles`;
 
       // Update Tonight's summary card dynamically
       const activeObj = (typeof getActiveOrNextMovie === 'function') ? getActiveOrNextMovie() : null;
@@ -11848,46 +12300,95 @@
         intermissionBadge.textContent = customIntermissionAnnouncement ? "Custom Active" : "Automatic Active";
       }
 
-      listEl.innerHTML = schedSource.map(m => {
-        const title = m.title || "Untitled";
-        const safeTitle = escapeHtml(title).replace(/'/g, "\\'");
-        const dateKey = parseScheduleDateToPacificKey(m);
-        const poster = m.posterUrl || getMovieArtworkUrl(title);
-        const isPostponed = m.status === 'POSTPONED' || m.rescheduled;
-        const statusBadge = isPostponed 
-          ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">POSTPONED</span>`
-          : `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700">${escapeHtml(m.status || 'SCHEDULED')}</span>`;
+      const searchQ = (document.getElementById('adminReschedSearchInput')?.value || '').trim().toLowerCase();
+      const avFilter = window.adminReschedAvailFilter || 'all';
+      const filteredSched = schedSource.filter(m => {
+        if (!m || !m.title) return false;
+        if (searchQ && !String(m.title).toLowerCase().includes(searchQ) && !String(m.date || '').toLowerCase().includes(searchQ)) return false;
+        if (avFilter !== 'all' && typeof getMovieAvailabilityStatus === 'function') {
+          const av = getMovieAvailabilityStatus(m);
+          if (avFilter === 'ready' && av.state !== 'ready') return false;
+          if (avFilter === 'needs_check' && av.state === 'ready') return false;
+          if (avFilter === 'awaiting_release' && av.state !== 'awaiting_release') return false;
+        }
+        return true;
+      }).sort((a, b) => {
+        const aCon = String(a.status || '').toUpperCase() === 'CONCLUDED';
+        const bCon = String(b.status || '').toUpperCase() === 'CONCLUDED';
+        if (aCon !== bCon) return aCon ? 1 : -1;
+        return (Number(a.startMs) || 0) - (Number(b.startMs) || 0);
+      });
 
-        return `
-          <div class="p-3 rounded-xl bg-slate-900 border ${isPostponed ? 'border-amber-500/30' : 'border-slate-800'} flex items-center justify-between gap-3 hover:border-slate-700 transition">
-            <div class="flex items-center gap-3 min-w-0">
-              <img src="${escapeHtml(poster)}" alt="${escapeHtml(title)}" class="w-10 h-12 rounded object-cover border border-slate-700 shrink-0" onerror="this.src=getCinemaPlaceholder(this.alt);">
-              <div class="min-w-0">
-                <div class="flex items-center gap-2">
-                  <h5 class="text-xs sm:text-sm font-bold text-slate-100 truncate">${escapeHtml(title)}</h5>
-                  ${statusBadge}
+      if (countBadge) {
+        countBadge.textContent = (filteredSched.length === schedSource.length)
+          ? `${schedSource.length} Titles`
+          : `${filteredSched.length} of ${schedSource.length}`;
+      }
+
+      if (filteredSched.length === 0) {
+        listEl.innerHTML = `<div class="p-6 text-center text-xs text-slate-400 rounded-xl bg-slate-900/60 border border-dashed border-slate-800">No scheduled movies match the current filter.</div>`;
+      } else {
+        listEl.innerHTML = filteredSched.map(m => {
+          const title = m.title || "Untitled";
+          const safeTitle = escapeHtml(title).replace(/'/g, "\\'");
+          const dateKey = parseScheduleDateToPacificKey(m);
+          const poster = m.posterUrl || getMovieArtworkUrl(title);
+          const isPostponed = m.status === 'POSTPONED' || m.rescheduled;
+          const statusBadge = isPostponed 
+            ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 shrink-0">POSTPONED</span>`
+            : `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700 shrink-0">${escapeHtml(m.status || 'SCHEDULED')}</span>`;
+
+          let availPill = '';
+          if (typeof getMovieAvailabilityStatus === 'function' && String(m.status || '').toUpperCase() !== 'CONCLUDED') {
+            const av = getMovieAvailabilityStatus(m);
+            if (av.state === 'ready') {
+              const readyLbl = (av.source === 'plex' || av.plexMatched) ? '✅ On Plex' : '✅ Ready';
+              availPill = `<button type="button" onclick="cycleMovieAvailabilityStatus('${escapeHtml(av.key)}', '${av.state}', '${av.source}', '${safeTitle}')" class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 hover:bg-emerald-500/30 transition cursor-pointer shrink-0">${readyLbl}</button>`;
+            } else if (av.state === 'awaiting_release') {
+              const rdInfo = (typeof formatReleaseDateBadgeText === 'function') ? formatReleaseDateBadgeText(av.releaseDate) : { label: av.releaseDate };
+              const relLbl = `${av.isAfterShowtime ? '⛔' : '📅'} Drops ${rdInfo?.label || av.releaseDate}`;
+              availPill = `<button type="button" onclick="openAwaitingReleaseModal('${escapeHtml(av.key)}', '${safeTitle}', '${escapeHtml(dateKey)}', '${escapeHtml(m.year || '')}')" class="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/35 hover:bg-sky-500/30 transition cursor-pointer shrink-0">${escapeHtml(relLbl)}</button>`;
+            } else {
+              const chkLbl = av.state === 'missing' ? '❌ Missing' : (av.source === 'not_in_plex' ? '🔍 Not on Plex' : '⚠️ Check');
+              availPill = `<button type="button" onclick="cycleMovieAvailabilityStatus('${escapeHtml(av.key)}', '${av.state}', '${av.source}', '${safeTitle}')" class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/35 hover:bg-amber-500/30 transition cursor-pointer shrink-0">${chkLbl}</button>`;
+            }
+          }
+
+          return `
+            <div class="p-3 rounded-xl bg-slate-900 border ${isPostponed ? 'border-amber-500/30' : 'border-slate-800'} flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-slate-700 transition">
+              <div class="flex items-center gap-3 min-w-0">
+                <img src="${escapeHtml(poster)}" alt="${escapeHtml(title)}" class="w-10 h-12 rounded object-cover border border-slate-700 shrink-0" onerror="this.src=getCinemaPlaceholder(this.alt);">
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h5 class="text-xs sm:text-sm font-bold text-slate-100 truncate">${escapeHtml(title)}</h5>
+                    ${statusBadge}
+                    ${availPill}
+                  </div>
+                  <p class="text-[11px] text-slate-400 font-mono mt-0.5 truncate">${escapeHtml(m.date || '')} • ${escapeHtml(m.startTime || m.time || '7:00 PM')}</p>
                 </div>
-                <p class="text-[11px] text-slate-400 font-mono mt-0.5">${escapeHtml(m.date || '')} • ${escapeHtml(m.startTime || m.time || '7:00 PM')}</p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
+                <button type="button" onclick="openSwitchMovieModal('${safeTitle}')" class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 text-xs font-semibold transition flex items-center gap-1 active:scale-95 cursor-pointer" title="Switch Movie (TMDb Auto-fetch)">
+                  <span>🎬</span> Switch
+                </button>
+                <button type="button" onclick="openRescheduleMovieModal('${safeTitle}')" class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-semibold transition flex items-center gap-1 active:scale-95 cursor-pointer">
+                  <span>🗓️</span> Reschedule
+                </button>
+                <button type="button" onclick="removeMovieFromLiveSchedule('${safeTitle}', '${escapeHtml(dateKey)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-300 border border-rose-500/40 text-xs font-bold transition flex items-center gap-1 active:scale-95 cursor-pointer" title="Remove this movie from the live schedule">
+                  <span>🗑️</span> Remove
+                </button>
               </div>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" onclick="openSwitchMovieModal('${safeTitle}')" class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 text-xs font-semibold transition flex items-center gap-1 active:scale-95 cursor-pointer" title="Switch Movie (TMDb Auto-fetch)">
-                <span>🎬</span> Switch
-              </button>
-              <button type="button" onclick="openRescheduleMovieModal('${safeTitle}')" class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-semibold transition flex items-center gap-1 active:scale-95 cursor-pointer">
-                <span>🗓️</span> Reschedule
-              </button>
-              <button type="button" onclick="removeMovieFromLiveSchedule('${safeTitle}', '${escapeHtml(dateKey)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-300 border border-rose-500/40 text-xs font-bold transition flex items-center gap-1 active:scale-95 cursor-pointer" title="Remove this movie from the live schedule">
-                <span>🗑️</span> Remove
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
+          `;
+        }).join('');
+      }
 
-      // Also render the In-App Smart Movie Night Scheduler & Kevin 4 PM Shift Scanner
+      // Also keep Smart Movie Night Scheduler counters & Overview Hub synced
       if (typeof renderSmartMovieNightScheduler === 'function') {
         renderSmartMovieNightScheduler();
+      }
+      if (typeof renderAdminOverviewHub === 'function') {
+        renderAdminOverviewHub();
       }
     }
 
@@ -13386,9 +13887,6 @@
       // Always keep the Full-Calendar (+60 Days) Popup synchronized
       renderSchedulerCalendarPopup();
 
-      const grid = document.getElementById('smartSchedulerDaysGrid');
-      if (!grid) return;
-
       const allDays = buildSmartSchedulerDaysList(65);
       const openCount = allDays.filter(d => d.status === 'movie_night_open').length;
       const workCount = allDays.filter(d => d.status === 'working_night').length;
@@ -13400,6 +13898,9 @@
       if (openEl) openEl.textContent = String(openCount);
       if (workEl) workEl.textContent = String(workCount);
       if (bookedEl) bookedEl.textContent = String(bookedCount);
+
+      const grid = document.getElementById('smartSchedulerDaysGrid');
+      if (!grid || grid.classList.contains('hidden')) return;
 
       const filtered = allDays.filter(d => {
         if (smartSchedulerFilterMode === 'open') return d.status === 'movie_night_open';
@@ -14525,6 +15026,8 @@
       } catch(e) {}
       updateCountdown();
       renderSchedule();
+      if (typeof renderAdminRescheduleList === 'function') renderAdminRescheduleList();
+      if (typeof renderAdminOverviewHub === 'function') renderAdminOverviewHub();
       showTheaterToast(val ? "📢 Intermission announcement saved!" : "📢 Reset to automatic intermission notice.");
     }
 
@@ -14542,6 +15045,8 @@
       } catch(e) {}
       updateCountdown();
       renderSchedule();
+      if (typeof renderAdminRescheduleList === 'function') renderAdminRescheduleList();
+      if (typeof renderAdminOverviewHub === 'function') renderAdminOverviewHub();
       showTheaterToast("📢 Intermission announcement cleared.");
     }
 
@@ -22287,6 +22792,8 @@
       if (document.getElementById('schedulerCalendarPopupModal') && !document.getElementById('schedulerCalendarPopupModal').classList.contains('hidden') && typeof renderSchedulerCalendarPopup === 'function') {
         renderSchedulerCalendarPopup();
       }
+      if (typeof renderAdminRescheduleList === 'function') renderAdminRescheduleList();
+      if (typeof renderAdminOverviewHub === 'function') renderAdminOverviewHub();
       try {
         await fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/movieAvailabilityChecklist/${encodeURIComponent(key)}.json?auth=${FIREBASE_SECRET_KEY}`, {
           method: status ? 'PUT' : 'DELETE',
@@ -23113,6 +23620,7 @@
           </div>
         `).join('');
       }
+      if (typeof renderAdminOverviewHub === 'function') renderAdminOverviewHub();
     }
 
     function syncRequestsToVault() {
@@ -23298,6 +23806,7 @@
         if (pending > 0) pulseEl.classList.remove('hidden');
         else pulseEl.classList.add('hidden');
       }
+      if (typeof renderAdminOverviewHub === 'function') renderAdminOverviewHub();
     }
 
     function setPlexStatusFilter(status) {
