@@ -5012,7 +5012,7 @@
   <!-- 459+ Past Movies Catalog Data is dynamically hydrated asynchronously via ensurePastMoviesCatalogLoaded() without blocking initial render -->
 
   <script>
-    const APP_VERSION = "4.11.39";
+    const APP_VERSION = "4.11.40";
     window.APP_VERSION = APP_VERSION;
     var vaultMovies = [];
     var communityRequests = [];
@@ -6465,6 +6465,9 @@
 
     // App Store Style Release Notes for Brian's Theater
     const APP_STORE_RELEASES = {
+      "4.11.40": [
+        "Fixed calendar checkmark button not refreshing Season Planner grid."
+      ],
       "4.11.39": [
         "Fixed dark-mode calendar icon and picker on Release Date modal."
       ],
@@ -22281,6 +22284,9 @@
       if (document.getElementById('movieAvailabilityChecklistModal') && !document.getElementById('movieAvailabilityChecklistModal').classList.contains('hidden')) {
         renderMovieAvailabilityChecklistModal();
       }
+      if (document.getElementById('schedulerCalendarPopupModal') && !document.getElementById('schedulerCalendarPopupModal').classList.contains('hidden') && typeof renderSchedulerCalendarPopup === 'function') {
+        renderSchedulerCalendarPopup();
+      }
       try {
         await fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/movieAvailabilityChecklist/${encodeURIComponent(key)}.json?auth=${FIREBASE_SECRET_KEY}`, {
           method: status ? 'PUT' : 'DELETE',
@@ -22410,14 +22416,10 @@
     window.clearAwaitingReleaseStatus = clearAwaitingReleaseStatus;
 
     function cycleMovieAvailabilityStatus(key, currentState, currentSource, title = '') {
-      if (currentState === 'unchecked') {
+      if (currentState !== 'ready') {
         setMovieAvailabilityStatus(key, 'ready', title);
-      } else if (currentState === 'ready' && currentSource === 'plex') {
-        setMovieAvailabilityStatus(key, 'missing', title);
-      } else if (currentState === 'ready') {
-        setMovieAvailabilityStatus(key, 'missing', title);
       } else {
-        setMovieAvailabilityStatus(key, null, title);
+        setMovieAvailabilityStatus(key, 'missing', title);
       }
     }
     window.cycleMovieAvailabilityStatus = cycleMovieAvailabilityStatus;

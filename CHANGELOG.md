@@ -1,5 +1,8 @@
 # Changelog
 
+## [4.11.40] - 2026-11-30
+- Fixed calendar checkmark button not refreshing Season Planner grid.
+
 ## [4.11.39] - 2026-11-30
 - Fixed dark-mode calendar icon and picker on Release Date modal.
 
