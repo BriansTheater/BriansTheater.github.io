@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.11.42] - 2026-12-01
+- Filtered Admin Review Queue to show Pending requests only.
+- Added Pending, Scheduled, All pills and Clean Up button.
+- Enabled automatic Google Sheets removal for played requests.
+- Updated Admin Dismiss to permanently delete sheet rows.
+
 ## [4.11.41] - 2026-12-01
 - Redesigned Admin Studio with Hybrid Sidebar and Bento Hub.
 - Restored Close Tonight, Intermission, Festivals, and Lineup Rescheduler tools.

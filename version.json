@@ -1,10 +1,10 @@
 {
-  "version": "4.11.41",
+  "version": "4.11.42",
   "releaseDate": "2026-12-01",
-  "title": "Brian's Theater v4.11.41",
+  "title": "Brian's Theater v4.11.42",
   "forceReload": true,
   "notes": [
-    "Redesigned Admin Studio with Hybrid Sidebar and Bento Hub.",
-    "Restored Close Tonight, Intermission, Festivals, and Lineup Rescheduler tools."
+    "Filtered Admin Review Queue to show Pending requests only.",
+    "Added automatic played request cleanup and permanent row dismiss."
   ]
 }

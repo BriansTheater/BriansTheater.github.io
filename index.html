@@ -1748,7 +1748,7 @@
               <h2 class="text-sm sm:text-base font-bold text-slate-100 truncate">Brian's Admin Control Studio</h2>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <span id="adminAppVersionBadge" class="app-version-badge text-[11px] px-2 py-0.5 rounded-lg bg-slate-800 text-sky-400 font-mono font-bold border border-slate-700">v4.11.41</span>
+              <span id="adminAppVersionBadge" class="app-version-badge text-[11px] px-2 py-0.5 rounded-lg bg-slate-800 text-sky-400 font-mono font-bold border border-slate-700">v4.11.42</span>
               <span class="text-[11px] px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-300 font-semibold border border-emerald-500/30 flex items-center gap-1 whitespace-nowrap">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
                 <span>Live Synced</span>
@@ -2967,15 +2967,28 @@
         </div>
 
         <!-- 5. Review Queue -->
-        <div id="adminSection-requests" class="hidden p-5 rounded-2xl bg-slate-950 border border-slate-800 flex flex-col gap-3 admin-section min-w-0">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold text-amber-400 uppercase tracking-wider flex items-center gap-2">
-              <span>📥</span> Community Request Review Queue
-            </h3>
-            <span class="text-xs text-slate-400" id="adminQueueCount">Syncing from Google Sheet...</span>
+        <div id="adminSection-requests" class="hidden p-5 rounded-2xl bg-slate-950 border border-slate-800 flex flex-col gap-4 admin-section min-w-0">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-800 pb-3.5">
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <h3 class="text-sm font-bold text-amber-400 uppercase tracking-wider flex items-center gap-2">
+                <span>📥</span> Community Request Review Queue
+              </h3>
+              <span class="text-xs font-mono px-2.5 py-0.5 rounded-lg bg-slate-900 text-slate-300 border border-slate-800" id="adminQueueCount">Syncing from Google Sheet...</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-900 border border-slate-800 text-xs">
+                <button type="button" onclick="setAdminRequestFilter('pending')" id="adminReqFilter-pending" class="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-bold transition cursor-pointer">⏳ Pending (0)</button>
+                <button type="button" onclick="setAdminRequestFilter('scheduled')" id="adminReqFilter-scheduled" class="px-2.5 py-1 rounded-lg bg-transparent text-sky-300 hover:bg-slate-800 font-semibold transition cursor-pointer">📅 Scheduled (0)</button>
+                <button type="button" onclick="setAdminRequestFilter('all')" id="adminReqFilter-all" class="px-2.5 py-1 rounded-lg bg-transparent text-slate-300 hover:bg-slate-800 font-semibold transition cursor-pointer">👁️ All (0)</button>
+              </div>
+              <button type="button" id="btnAdminCleanupPlayedRequests" onclick="triggerCleanupPlayedRequests()" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 text-xs font-bold transition flex items-center gap-1.5 active:scale-95 cursor-pointer" title="Remove any already-played or concluded movies from the Google Sheet and queue">
+                <span>🧹</span> <span>Clean Up Played</span>
+              </button>
+            </div>
           </div>
 
-          <div class="flex flex-col gap-2 mt-2" id="adminRequestsQueueList"></div>
+          <div class="flex flex-col gap-2" id="adminRequestsQueueList"></div>
         </div>
 
         <!-- 6. 🍿 Plex VIP User Management Studio -->
@@ -3165,7 +3178,7 @@
           <span>•</span>
           <span>Virtual Cinema Experience</span>
           <span>•</span>
-          <span id="footerAppVersionBadge" class="app-version-badge font-mono text-slate-400 font-bold bg-slate-900 px-2 py-0.5 rounded border border-slate-800">v4.11.41</span>
+          <span id="footerAppVersionBadge" class="app-version-badge font-mono text-slate-400 font-bold bg-slate-900 px-2 py-0.5 rounded border border-slate-800">v4.11.42</span>
           <span>•</span>
           <button type="button" onclick="showAppUpdateToast({ isUpdateAvailable: false, isUserInitiated: true })" class="text-amber-400 hover:text-amber-300 font-semibold cursor-pointer underline underline-offset-2 flex items-center gap-1 transition">
             <span>✨</span> <span>What's New</span>
@@ -5165,7 +5178,7 @@
   <!-- 459+ Past Movies Catalog Data is dynamically hydrated asynchronously via ensurePastMoviesCatalogLoaded() without blocking initial render -->
 
   <script>
-    const APP_VERSION = "4.11.41";
+    const APP_VERSION = "4.11.42";
     window.APP_VERSION = APP_VERSION;
     var vaultMovies = [];
     var communityRequests = [];
@@ -6635,6 +6648,12 @@
 
     // App Store Style Release Notes for Brian's Theater
     const APP_STORE_RELEASES = {
+      "4.11.42": [
+        "Filtered Admin Review Queue to show Pending requests only.",
+        "Added Pending, Scheduled, All pills and Clean Up button.",
+        "Enabled automatic Google Sheets removal for played requests.",
+        "Updated Admin Dismiss to permanently delete sheet rows."
+      ],
       "4.11.41": [
         "Redesigned Admin Studio with Hybrid Sidebar and Bento Hub.",
         "Restored Close Tonight, Intermission, Festivals, and Lineup Rescheduler tools.",
@@ -11856,8 +11875,12 @@
           }
         }
 
-        // Requests & Plex VIP Counters + Sidebar Nav Badges
-        const reqLen = Array.isArray(communityRequests) ? communityRequests.length : 0;
+        // Requests & Plex VIP Counters + Sidebar Nav Badges (Pending-only count for Review Queue)
+        const reqLen = Array.isArray(communityRequests)
+          ? (typeof getRequestQueueState === 'function'
+            ? communityRequests.filter(r => r && r.title && getRequestQueueState(r) === 'pending').length
+            : communityRequests.filter(r => r && r.title && !r.scheduled && !r.watched && String(r.status || '').toLowerCase() !== 'scheduled' && String(r.status || '').toLowerCase() !== 'watched').length)
+          : 0;
         const hubReqEl = document.getElementById('hubRequestsCount');
         const navReqBadge = document.getElementById('adminNavRequestsBadge');
         if (hubReqEl) hubReqEl.textContent = String(reqLen);
@@ -14724,16 +14747,21 @@
           try { localStorage.setItem('brian_movie_summaries_map', JSON.stringify(customMovieSummaries)); } catch (e) {}
         }
 
-        // If this movie came from communityRequests, mark it as Scheduled
+        // If this movie came from communityRequests, mark it as Scheduled & sync cleanly
         if (typeof communityRequests !== 'undefined' && Array.isArray(communityRequests)) {
           const normT = meta.cleanTitle.toLowerCase().replace(/[^a-z0-9]/g, '');
+          let markedAnyReq = false;
           communityRequests.forEach(r => {
-            if (r && r.title && r.title.toLowerCase().replace(/[^a-z0-9]/g, '') === normT) {
+            if (r && r.title && r.title.toLowerCase().replace(/^🎬\s*/, '').replace(/[^a-z0-9]/g, '') === normT) {
               r.scheduled = true;
               r.status = 'Scheduled';
+              markedAnyReq = true;
             }
           });
-          if (typeof renderRequests === 'function') renderRequests();
+          if (markedAnyReq && typeof syncRequestsListToFirebase === 'function') {
+            syncRequestsListToFirebase();
+          }
+          if (typeof loadRequests === 'function') loadRequests();
         }
 
         // 3. Push to Firebase RTDB (officialSchedule, schedule, moviePosters, and smartSchedulerQueue for Google Calendar creation)
@@ -18240,9 +18268,16 @@
         mergePastMoviesIntoVault(data.pastMovies);
       }
 
-      // Sync live movie requests from Firebase
-      if (data.requests && Array.isArray(data.requests) && data.requests.length > 0) {
-        communityRequests = data.requests;
+      // Sync live movie requests from Firebase (handles both Array pushed by Sheet and Object entries)
+      if (data.requests) {
+        const reqArr = Array.isArray(data.requests)
+          ? data.requests.filter(Boolean)
+          : (typeof data.requests === 'object' ? Object.values(data.requests).filter(Boolean) : []);
+        if (reqArr.length > 0) {
+          communityRequests = reqArr;
+          loadRequests();
+        }
+      } else if (Array.isArray(communityRequests) && communityRequests.length > 0) {
         loadRequests();
       } else if ((!communityRequests || communityRequests.length === 0) && !window._requestsFallbackFetched) {
         window._requestsFallbackFetched = true;
@@ -23596,29 +23631,162 @@
       { title: "Return to silent hill", requester: "Brian", genre: "Horror", platform: "plex", status: "Scheduled", posterUrl: "https://image.tmdb.org/t/p/w780/mdw7bSnE11WpwWf3ViXtnavuqiT.jpg" }
     ];
 
+    window.adminRequestFilterMode = window.adminRequestFilterMode || 'pending';
+
+    function normalizeRequestTitleKey(t) {
+      return String(t || '')
+        .toLowerCase()
+        .replace(/^[🎬🎥📽️🍿✨\s]+/, '')
+        .replace(/\s*\(\d{4}\)/g, '')
+        .replace(/&/g, 'and')
+        .replace(/[^a-z0-9]/g, '');
+    }
+
+    function getRequestQueueState(req) {
+      if (!req) return 'pending';
+      const stLower = String(req.status || '').trim().toLowerCase();
+      if (req.watched === true || stLower === 'watched' || stLower === 'played' || stLower === 'concluded') {
+        return 'watched';
+      }
+
+      const normReq = normalizeRequestTitleKey(req.title);
+      if (normReq) {
+        try {
+          const baseSched = (Array.isArray(window.theaterScheduleCache) && window.theaterScheduleCache.length > 0)
+            ? window.theaterScheduleCache
+            : [];
+          const fullSched = (typeof mergeSeasonPlannerIntoScheduleList === 'function')
+            ? mergeSeasonPlannerIntoScheduleList(baseSched)
+            : baseSched;
+          const nowMs = Date.now();
+          let hasConcludedMatch = false;
+          let hasActiveSchedMatch = false;
+
+          fullSched.forEach(s => {
+            if (!s || !s.title) return;
+            if (normalizeRequestTitleKey(s.title) !== normReq) return;
+            const sStatus = String(s.status || '').toUpperCase();
+            const sEnd = Number(s.endMs || 0);
+            if (sStatus === 'CONCLUDED' || (sEnd > 0 && sEnd < nowMs)) {
+              hasConcludedMatch = true;
+            } else if (sStatus !== 'POSTPONED') {
+              hasActiveSchedMatch = true;
+            }
+          });
+
+          if (hasConcludedMatch && !hasActiveSchedMatch) return 'watched';
+          if (hasActiveSchedMatch) return 'scheduled';
+        } catch (e) {}
+      }
+
+      if (req.scheduled === true || stLower === 'scheduled') {
+        return 'scheduled';
+      }
+      return 'pending';
+    }
+    window.getRequestQueueState = getRequestQueueState;
+
+    function setAdminRequestFilter(mode) {
+      window.adminRequestFilterMode = ['pending', 'scheduled', 'all'].includes(mode) ? mode : 'pending';
+      loadRequests();
+    }
+    window.setAdminRequestFilter = setAdminRequestFilter;
+
+    function syncRequestsListToFirebase() {
+      try {
+        const cleanList = Array.isArray(communityRequests) ? communityRequests.filter(Boolean) : [];
+        return fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/requests.json?auth=${FIREBASE_SECRET_KEY}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(cleanList)
+        }).catch(() => {});
+      } catch (e) {
+        return Promise.resolve();
+      }
+    }
+    window.syncRequestsListToFirebase = syncRequestsListToFirebase;
+
     function loadRequests() {
       renderCommunityRequests(communityRequests);
 
       // Synchronize requests dynamically with Vault tab
       syncRequestsToVault();
 
+      const annotated = (Array.isArray(communityRequests) ? communityRequests : [])
+        .map((r, rawIdx) => ({ r, rawIdx, state: getRequestQueueState(r) }))
+        .filter(x => x.r && x.r.title);
+
+      const pendingCount = annotated.filter(x => x.state === 'pending').length;
+      const scheduledCount = annotated.filter(x => x.state === 'scheduled').length;
+      const watchedCount = annotated.filter(x => x.state === 'watched').length;
+
       const adminCount = document.getElementById('adminQueueCount');
-      if (adminCount) adminCount.textContent = `${communityRequests.length} Pending in Google Sheet`;
+      if (adminCount) {
+        const parts = [`${pendingCount} Pending`];
+        if (scheduledCount > 0) parts.push(`${scheduledCount} Scheduled`);
+        if (watchedCount > 0) parts.push(`${watchedCount} Played`);
+        adminCount.textContent = parts.join(' • ');
+      }
+
+      const mode = window.adminRequestFilterMode || 'pending';
+      const btnDefs = [
+        { key: 'pending', label: `⏳ Pending (${pendingCount})`, idleColor: 'text-amber-300' },
+        { key: 'scheduled', label: `📅 Scheduled (${scheduledCount})`, idleColor: 'text-sky-300' },
+        { key: 'all', label: `👁️ All (${annotated.length})`, idleColor: 'text-slate-300' }
+      ];
+      btnDefs.forEach(def => {
+        const btn = document.getElementById(`adminReqFilter-${def.key}`);
+        if (!btn) return;
+        btn.textContent = def.label;
+        if (mode === def.key) {
+          btn.className = "px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-bold transition cursor-pointer";
+        } else {
+          btn.className = `px-2.5 py-1 rounded-lg bg-transparent ${def.idleColor} hover:bg-slate-800 font-semibold transition cursor-pointer`;
+        }
+      });
+
+      const filtered = annotated.filter(x => {
+        if (mode === 'pending') return x.state === 'pending';
+        if (mode === 'scheduled') return x.state === 'scheduled';
+        return true;
+      });
 
       const adminList = document.getElementById('adminRequestsQueueList');
       if (adminList) {
-        adminList.innerHTML = communityRequests.map((r, idx) => `
-          <div class="p-3 rounded-lg bg-slate-900 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <div class="text-xs font-bold text-slate-100">${escapeHtml(r.title)}</div>
-              <div class="text-[11px] text-slate-400">Requested by ${escapeHtml(r.requester)} • ${escapeHtml(r.genre || 'Movie')}</div>
+        if (filtered.length === 0) {
+          const emptyMsg = mode === 'pending'
+            ? '🎉 All caught up! No pending requests awaiting review.'
+            : (mode === 'scheduled' ? 'No scheduled requests in queue right now.' : 'The community request queue is empty.');
+          adminList.innerHTML = `
+            <div class="p-6 text-center text-xs text-slate-400 rounded-xl bg-slate-900/60 border border-dashed border-slate-800">
+              ${emptyMsg}
             </div>
-            <div class="flex items-center gap-2">
-              <button onclick="adminScheduleMovieByIndex(${idx})" class="px-3 py-1 rounded bg-emerald-500 text-slate-950 text-xs font-bold transition hover:bg-emerald-400 cursor-pointer">Schedule</button>
-              <button onclick="adminDismissMovie(${idx})" class="px-3 py-1 rounded bg-slate-800 text-slate-400 text-xs font-semibold hover:bg-slate-700 cursor-pointer">Dismiss</button>
-            </div>
-          </div>
-        `).join('');
+          `;
+        } else {
+          adminList.innerHTML = filtered.map(({ r, rawIdx, state }) => {
+            const statusPill = state === 'scheduled'
+              ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/35 shrink-0">📅 Scheduled</span>`
+              : state === 'watched'
+                ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 shrink-0">✅ Played</span>`
+                : `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/35 shrink-0">⏳ Pending</span>`;
+
+            return `
+              <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <div class="text-xs font-bold text-slate-100">${escapeHtml(r.title)}</div>
+                    ${statusPill}
+                  </div>
+                  <div class="text-[11px] text-slate-400 mt-0.5">Requested by ${escapeHtml(r.requester || 'Guest')} • ${escapeHtml(r.platform || r.genre || 'Movie')}</div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  ${state === 'pending' ? `<button type="button" onclick="adminScheduleMovieByIndex(${rawIdx})" class="px-3 py-1 rounded-lg bg-emerald-500 text-slate-950 text-xs font-bold transition hover:bg-emerald-400 cursor-pointer">Schedule</button>` : ''}
+                  <button type="button" onclick="adminDismissMovie(${rawIdx})" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-rose-950/70 text-slate-300 hover:text-rose-300 border border-slate-700 hover:border-rose-500/40 text-xs font-semibold transition cursor-pointer">Dismiss</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
       }
       if (typeof renderAdminOverviewHub === 'function') renderAdminOverviewHub();
     }
@@ -23699,10 +23867,15 @@
       const item = communityRequests[idx];
       if (!item) return;
       const title = item.title;
-      fetch(`${API_BASE_URL}?action=admin_schedule_request&title=${encodeURIComponent(title)}`, { mode: 'no-cors' }).catch(() => {});
-      alert(`🎉 Added "${title}" to Quick Schedule!`);
+      item.scheduled = true;
       item.status = "Scheduled";
       loadRequests();
+      syncRequestsListToFirebase();
+      fetch(`${API_BASE_URL}?action=admin_schedule_request&title=${encodeURIComponent(title)}`, { mode: 'no-cors' }).catch(() => {});
+      if (typeof triggerBackendQueueSync === 'function') {
+        triggerBackendQueueSync('schedule_request', { title });
+      }
+      showTheaterToast(`🎉 Scheduled "${title}" and moved out of Pending queue!`);
     }
 
     function adminDismissMovie(idx) {
@@ -23712,13 +23885,46 @@
         return;
       }
       const item = communityRequests[idx];
-      if (item && item.id) {
-        fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/requests/${item.id}.json`, { method: 'DELETE' }).catch(() => {});
+      if (!item) return;
+      const title = item.title || '';
+      const rowNum = item.rowNum || 0;
+      if (item.id) {
+        fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/requests/${item.id}.json?auth=${FIREBASE_SECRET_KEY}`, { method: 'DELETE' }).catch(() => {});
       }
       communityRequests.splice(idx, 1);
       loadRequests();
-      showTheaterToast("🗑️ Request dismissed.");
+      syncRequestsListToFirebase();
+      if (typeof triggerBackendQueueSync === 'function') {
+        triggerBackendQueueSync('dismiss_request', { title, rowNum });
+      }
+      fetch(`${API_BASE_URL}?action=admin_dismiss_request&title=${encodeURIComponent(title)}&rowNum=${encodeURIComponent(String(rowNum))}`, { mode: 'no-cors' }).catch(() => {});
+      showTheaterToast(`🗑️ Dismissed "${title}" from queue & Google Sheet.`);
     }
+
+    function triggerCleanupPlayedRequests() {
+      if (!isAdmin) {
+        openAdminAuthModal();
+        showTheaterToast("🔒 Admin authentication required.");
+        return;
+      }
+      const beforeCount = Array.isArray(communityRequests) ? communityRequests.length : 0;
+      if (Array.isArray(communityRequests)) {
+        communityRequests = communityRequests.filter(r => r && getRequestQueueState(r) !== 'watched');
+      }
+      const removedLocal = Math.max(0, beforeCount - (communityRequests ? communityRequests.length : 0));
+      loadRequests();
+      if (removedLocal > 0) {
+        syncRequestsListToFirebase();
+      }
+      if (typeof triggerBackendQueueSync === 'function') {
+        triggerBackendQueueSync('cleanup_played_requests', {});
+      }
+      fetch(`${API_BASE_URL}?action=cleanup_played_requests`, { mode: 'no-cors' }).catch(() => {});
+      showTheaterToast(removedLocal > 0
+        ? `🧹 Removed ${removedLocal} played request(s) & synced Sheet cleanup!`
+        : `🧹 Synced Google Sheet cleanup for played/watched requests!`);
+    }
+    window.triggerCleanupPlayedRequests = triggerCleanupPlayedRequests;
 
     // =========================================================================
     // 🍿 PLEX VIP USER MANAGEMENT ENGINE & DATABASE SUITE (v4.9.150)
