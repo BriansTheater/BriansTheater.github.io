@@ -1,5 +1,10 @@
 # Changelog
 
+## [4.11.45] - 2026-12-02
+- Moved Site Theme controls into a dedicated Admin tab.
+- Added 1-click theme preset buttons for instant switching.
+- Kept Twitch and Audio focused on stream and Spotify.
+
 ## [4.11.44] - 2026-12-02
 - Added Double Feature and unlimited multi-movie night scheduling.
 - Added + Feature button with auto-chained showtime suggestions.

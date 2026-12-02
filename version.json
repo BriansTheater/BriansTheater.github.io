@@ -1,10 +1,10 @@
 {
-  "version": "4.11.44",
+  "version": "4.11.45",
   "releaseDate": "2026-12-02",
-  "title": "Brian's Theater v4.11.44",
+  "title": "Brian's Theater v4.11.45",
   "forceReload": true,
   "notes": [
-    "Added Double Feature and unlimited multi-movie night scheduling.",
-    "Added + Feature button with auto-chained showtimes and stacked cards."
+    "Moved Site Theme controls into a dedicated Admin tab.",
+    "Added 1-click theme preset buttons and cleaned Twitch Audio."
   ]
 }
