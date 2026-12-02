@@ -1748,7 +1748,7 @@
               <h2 class="text-sm sm:text-base font-bold text-slate-100 truncate">Brian's Admin Control Studio</h2>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <span id="adminAppVersionBadge" class="app-version-badge text-[11px] px-2 py-0.5 rounded-lg bg-slate-800 text-sky-400 font-mono font-bold border border-slate-700">v4.11.43</span>
+              <span id="adminAppVersionBadge" class="app-version-badge text-[11px] px-2 py-0.5 rounded-lg bg-slate-800 text-sky-400 font-mono font-bold border border-slate-700">v4.11.44</span>
               <span class="text-[11px] px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-300 font-semibold border border-emerald-500/30 flex items-center gap-1 whitespace-nowrap">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
                 <span>Live Synced</span>
@@ -3178,7 +3178,7 @@
           <span>•</span>
           <span>Virtual Cinema Experience</span>
           <span>•</span>
-          <span id="footerAppVersionBadge" class="app-version-badge font-mono text-slate-400 font-bold bg-slate-900 px-2 py-0.5 rounded border border-slate-800">v4.11.43</span>
+          <span id="footerAppVersionBadge" class="app-version-badge font-mono text-slate-400 font-bold bg-slate-900 px-2 py-0.5 rounded border border-slate-800">v4.11.44</span>
           <span>•</span>
           <button type="button" onclick="showAppUpdateToast({ isUpdateAvailable: false, isUserInitiated: true })" class="text-amber-400 hover:text-amber-300 font-semibold cursor-pointer underline underline-offset-2 flex items-center gap-1 transition">
             <span>✨</span> <span>What's New</span>
@@ -3584,7 +3584,7 @@
           </div>
           <div>
             <div class="flex items-center gap-2 flex-wrap">
-              <h3 class="text-base sm:text-lg font-extrabold text-slate-100">Schedule Open Movie Night</h3>
+              <h3 id="smartModalHeading" class="text-base sm:text-lg font-extrabold text-slate-100">Schedule Open Movie Night</h3>
               <span id="smartModalDateBadge" class="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Open Night</span>
             </div>
             <p class="text-xs text-slate-400 mt-0.5">Pick from Pending Movie Requests or search TMDb — auto-pulls poster, runtime, plot & trailer and saves directly to your schedule!</p>
@@ -3592,6 +3592,9 @@
         </div>
         <button type="button" onclick="closeSmartScheduleMovieModal()" class="text-slate-400 hover:text-white text-2xl p-1 leading-none rounded-lg hover:bg-slate-800/60 transition cursor-pointer" aria-label="Close">&times;</button>
       </div>
+
+      <!-- Existing Night Lineup Banner (for Double / Triple Features) -->
+      <div id="smartModalExistingLineupBanner" class="hidden flex-col gap-1.5 p-3 rounded-xl bg-violet-950/35 border border-violet-500/45 text-xs"></div>
 
       <!-- Date & Showtime Bar -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-xl bg-slate-950 border border-slate-800">
@@ -3602,12 +3605,26 @@
         <div>
           <label class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Showtime (Pacific Time)</label>
           <select id="smartModalStartTimeSelect" onchange="recalcSmartModalEndTime()" class="w-full mt-1 px-3 py-2 text-xs sm:text-sm rounded-lg bg-slate-900 border border-slate-700 text-slate-100 font-semibold focus:border-emerald-400 outline-none">
-            <option value="7:00 PM" selected>7:00 PM PT (Standard)</option>
+            <option value="12:00 PM">12:00 PM PT</option>
+            <option value="1:00 PM">1:00 PM PT</option>
+            <option value="2:00 PM">2:00 PM PT</option>
+            <option value="3:00 PM">3:00 PM PT</option>
+            <option value="4:00 PM">4:00 PM PT</option>
+            <option value="5:00 PM">5:00 PM PT</option>
+            <option value="5:30 PM">5:30 PM PT</option>
+            <option value="6:00 PM">6:00 PM PT</option>
             <option value="6:30 PM">6:30 PM PT</option>
+            <option value="7:00 PM" selected>7:00 PM PT (Standard)</option>
             <option value="7:30 PM">7:30 PM PT</option>
             <option value="8:00 PM">8:00 PM PT</option>
             <option value="8:30 PM">8:30 PM PT</option>
             <option value="9:00 PM">9:00 PM PT</option>
+            <option value="9:15 PM">9:15 PM PT (Double Feature)</option>
+            <option value="9:30 PM">9:30 PM PT</option>
+            <option value="10:00 PM">10:00 PM PT</option>
+            <option value="10:30 PM">10:30 PM PT</option>
+            <option value="11:00 PM">11:00 PM PT</option>
+            <option value="11:30 PM">11:30 PM PT</option>
           </select>
         </div>
       </div>
@@ -5178,7 +5195,7 @@
   <!-- 459+ Past Movies Catalog Data is dynamically hydrated asynchronously via ensurePastMoviesCatalogLoaded() without blocking initial render -->
 
   <script>
-    const APP_VERSION = "4.11.43";
+    const APP_VERSION = "4.11.44";
     window.APP_VERSION = APP_VERSION;
     var vaultMovies = [];
     var communityRequests = [];
@@ -6648,6 +6665,12 @@
 
     // App Store Style Release Notes for Brian's Theater
     const APP_STORE_RELEASES = {
+      "4.11.44": [
+        "Added Double Feature and unlimited multi-movie night scheduling.",
+        "Added + Feature button with auto-chained showtime suggestions.",
+        "Upgraded calendar cells with 2x Double and 3x Triple badges.",
+        "Updated Google Sheets backend to preserve multi-movie nights."
+      ],
       "4.11.43": [
         "Fixed 2026 Christmas Festival showing 2024 movies and badges.",
         "Separated 2026 December schedule entries from 2024 archive items."
@@ -12610,6 +12633,51 @@
       });
     }
 
+    function getVaultMoviesForDate(entry) {
+      if (!entry) return [];
+      const arr = Array.isArray(entry) ? entry : [entry];
+      return arr.filter(m => m && m.title && m.status !== 'POSTPONED');
+    }
+
+    function normalizeTitleKey(t) {
+      return String(t || '').replace(/^[🎬🎥📽️\s]+/, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    }
+
+    function computeNextFeatureStartTime(existingMovies, intermissionMins = 15) {
+      const list = Array.isArray(existingMovies) ? existingMovies : [];
+      if (list.length === 0) return '7:00 PM';
+      let latestMins = -1;
+      const parseTimeToMins = (str) => {
+        if (!str) return null;
+        const m = String(str).match(/(\d{1,2}):(\d{2})\s*(AM|PM)/i);
+        if (!m) return null;
+        let h = parseInt(m[1], 10);
+        const min = parseInt(m[2], 10);
+        const ap = m[3].toUpperCase();
+        if (ap === 'PM' && h < 12) h += 12;
+        if (ap === 'AM' && h === 12) h = 0;
+        return h * 60 + min;
+      };
+      list.forEach(item => {
+        if (!item) return;
+        let endM = parseTimeToMins(item.endTime);
+        if (endM === null && item.startTime) {
+          const sm = parseTimeToMins(item.startTime);
+          if (sm !== null) endM = sm + 120;
+        }
+        if (endM !== null && endM > latestMins) latestMins = endM;
+      });
+      if (latestMins < 0) return '9:15 PM';
+      let nextMins = latestMins + (intermissionMins || 15);
+      nextMins = Math.ceil(nextMins / 5) * 5;
+      nextMins = Math.min(23 * 60 + 45, nextMins);
+      const h24 = Math.floor(nextMins / 60);
+      const mm = nextMins % 60;
+      const ap = h24 >= 12 ? 'PM' : 'AM';
+      const h12 = h24 % 12 || 12;
+      return `${h12}:${String(mm).padStart(2, '0')} ${ap}`;
+    }
+
     function mergeSeasonPlannerIntoScheduleList(baseList) {
       const vaultMap = window.theaterSeasonPlannerMap || {};
       const deletedMap = window.theaterSeasonPlannerDeleted || {};
@@ -12621,25 +12689,38 @@
         const dk = parseScheduleDateToPacificKey(item) || (item.dateKey || '');
         if (dk && deletedMap[dk] && !vaultMap[dk]) return;
         if (dk) {
-          const prev = byDate.get(dk);
-          byDate.set(dk, normalizeVaultScheduleItem(dk, item, prev));
+          const list = byDate.get(dk) || [];
+          const nk = normalizeTitleKey(item.title);
+          const idx = list.findIndex(x => normalizeTitleKey(x.title) === nk);
+          const prev = idx >= 0 ? list[idx] : null;
+          const normItem = normalizeVaultScheduleItem(dk, item, prev);
+          if (idx >= 0) list[idx] = normItem;
+          else list.push(normItem);
+          byDate.set(dk, list);
         } else {
           unkeyed.push(Object.assign({}, item));
         }
       });
 
-      Object.entries(vaultMap).forEach(([dk, vm]) => {
-        if (!vm || !vm.title || vm.status === 'POSTPONED') return;
-        const prev = byDate.get(dk);
-        byDate.set(dk, normalizeVaultScheduleItem(dk, vm, prev));
+      Object.entries(vaultMap).forEach(([dk, rawEntry]) => {
+        const vList = getVaultMoviesForDate(rawEntry);
+        if (vList.length === 0) return;
+        const baseArr = byDate.get(dk) || [];
+        const mergedArr = vList.map(vm => {
+          const nk = normalizeTitleKey(vm.title);
+          const prev = baseArr.find(x => normalizeTitleKey(x.title) === nk) || null;
+          return normalizeVaultScheduleItem(dk, vm, prev);
+        });
+        byDate.set(dk, mergedArr);
       });
 
       return Array.from(byDate.values())
+        .flat()
         .concat(unkeyed)
         .sort((a, b) => (Number(a.startMs) || 0) - (Number(b.startMs) || 0));
     }
 
-    async function saveMovieToSeasonPlannerVault(dateKey, movieObj) {
+    async function saveMovieToSeasonPlannerVault(dateKey, movieObj, options = {}) {
       const dk = (dateKey && /^\d{4}-\d{2}-\d{2}$/.test(dateKey))
         ? dateKey
         : parseScheduleDateToPacificKey(movieObj);
@@ -12649,7 +12730,41 @@
       window.theaterSeasonPlannerDeleted = window.theaterSeasonPlannerDeleted || {};
       const normalized = normalizeVaultScheduleItem(dk, movieObj);
       normalized.savedAt = Date.now();
-      window.theaterSeasonPlannerMap[dk] = normalized;
+
+      const existing = getVaultMoviesForDate(window.theaterSeasonPlannerMap[dk]);
+      const mode = options.mode || 'replace';
+      const replaceNorm = normalizeTitleKey(options.replaceTitle || '');
+      const newNorm = normalizeTitleKey(normalized.title);
+      let nextList = [];
+
+      if (mode === 'add') {
+        nextList = existing.slice();
+        const sameIdx = nextList.findIndex(x => normalizeTitleKey(x.title) === newNorm);
+        if (sameIdx >= 0) nextList[sameIdx] = normalized;
+        else nextList.push(normalized);
+      } else if (replaceNorm) {
+        let found = false;
+        nextList = existing.map(x => {
+          if (!found && normalizeTitleKey(x.title) === replaceNorm) {
+            found = true;
+            return normalized;
+          }
+          return x;
+        });
+        if (!found) nextList.push(normalized);
+      } else if (existing.length > 1) {
+        const sameIdx = existing.findIndex(x => normalizeTitleKey(x.title) === newNorm);
+        nextList = existing.slice();
+        if (sameIdx >= 0) nextList[sameIdx] = normalized;
+        else nextList.push(normalized);
+      } else {
+        nextList = [normalized];
+      }
+
+      nextList.sort((a, b) => (Number(a.startMs) || 0) - (Number(b.startMs) || 0));
+      const storedValue = nextList.length === 1 ? nextList[0] : nextList;
+
+      window.theaterSeasonPlannerMap[dk] = storedValue;
       delete window.theaterSeasonPlannerDeleted[dk];
       window._lastLocalVaultWriteMs = Date.now();
       persistSeasonPlannerLocalCache();
@@ -12660,7 +12775,7 @@
           fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/seasonPlanner/moviesByDate/${dk}.json?auth=${FIREBASE_SECRET_KEY}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(normalized)
+            body: JSON.stringify(storedValue)
           }),
           fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/seasonPlanner/deletedDates/${dk}.json?auth=${FIREBASE_SECRET_KEY}`, {
             method: 'DELETE'
@@ -12679,15 +12794,47 @@
       return normalized;
     }
 
-    async function removeMovieFromSeasonPlannerVault(dateKey) {
+    async function removeMovieFromSeasonPlannerVault(dateKey, movieTitle = '') {
       if (!dateKey || !/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return;
       window.theaterSeasonPlannerMap = window.theaterSeasonPlannerMap || {};
       window.theaterSeasonPlannerDeleted = window.theaterSeasonPlannerDeleted || {};
+
+      const targetNorm = normalizeTitleKey(movieTitle);
+      const existing = getVaultMoviesForDate(window.theaterSeasonPlannerMap[dateKey]);
+      const remaining = targetNorm ? existing.filter(x => normalizeTitleKey(x.title) !== targetNorm) : [];
+
+      window._lastLocalVaultWriteMs = Date.now();
+      updateSeasonPlannerSaveStatus('saving');
+
+      if (remaining.length > 0) {
+        const storedValue = remaining.length === 1 ? remaining[0] : remaining;
+        window.theaterSeasonPlannerMap[dateKey] = storedValue;
+        delete window.theaterSeasonPlannerDeleted[dateKey];
+        persistSeasonPlannerLocalCache();
+        try {
+          await Promise.allSettled([
+            fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/seasonPlanner/moviesByDate/${dateKey}.json?auth=${FIREBASE_SECRET_KEY}`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(storedValue)
+            }),
+            fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/seasonPlanner/updatedAt.json?auth=${FIREBASE_SECRET_KEY}`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(Date.now())
+            })
+          ]);
+          updateSeasonPlannerSaveStatus('saved');
+        } catch (err) {
+          console.warn("removeMovieFromSeasonPlannerVault partial warning:", err);
+          updateSeasonPlannerSaveStatus('error');
+        }
+        return;
+      }
+
       delete window.theaterSeasonPlannerMap[dateKey];
       window.theaterSeasonPlannerDeleted[dateKey] = true;
-      window._lastLocalVaultWriteMs = Date.now();
       persistSeasonPlannerLocalCache();
-      updateSeasonPlannerSaveStatus('saving');
 
       try {
         await Promise.allSettled([
@@ -12740,13 +12887,24 @@
         window.theaterSeasonPlannerMap = window.theaterSeasonPlannerMap || {};
         window.theaterSeasonPlannerDeleted = window.theaterSeasonPlannerDeleted || {};
 
+        const groupedByDate = {};
         mergedList.forEach(item => {
           if (!item || !item.title || item.status === 'POSTPONED') return;
           const dk = parseScheduleDateToPacificKey(item) || item.dateKey || '';
           if (dk && /^\d{4}-\d{2}-\d{2}$/.test(dk)) {
-            window.theaterSeasonPlannerMap[dk] = normalizeVaultScheduleItem(dk, item, window.theaterSeasonPlannerMap[dk]);
-            delete window.theaterSeasonPlannerDeleted[dk];
+            if (!groupedByDate[dk]) groupedByDate[dk] = [];
+            const existingArr = getVaultMoviesForDate(window.theaterSeasonPlannerMap[dk]);
+            const prevMatch = existingArr.find(x => normalizeTitleKey(x.title) === normalizeTitleKey(item.title)) || null;
+            const normItem = normalizeVaultScheduleItem(dk, item, prevMatch);
+            const dupIdx = groupedByDate[dk].findIndex(x => normalizeTitleKey(x.title) === normalizeTitleKey(normItem.title));
+            if (dupIdx >= 0) groupedByDate[dk][dupIdx] = normItem;
+            else groupedByDate[dk].push(normItem);
           }
+        });
+        Object.entries(groupedByDate).forEach(([dk, arr]) => {
+          arr.sort((a, b) => (Number(a.startMs) || 0) - (Number(b.startMs) || 0));
+          window.theaterSeasonPlannerMap[dk] = arr.length === 1 ? arr[0] : arr;
+          delete window.theaterSeasonPlannerDeleted[dk];
         });
 
         window.theaterOfficialSchedule = mergedList;
@@ -12763,18 +12921,20 @@
         if (kevinScheduleScanCache && Array.isArray(kevinScheduleScanCache.days)) {
           kevinScheduleScanCache.days.forEach(d => {
             if (!d || !d.dateKey) return;
-            const m = window.theaterSeasonPlannerMap[d.dateKey];
-            if (m && m.title) {
+            const dayList = getVaultMoviesForDate(window.theaterSeasonPlannerMap[d.dateKey]);
+            if (dayList.length > 0) {
               d.status = 'movie_scheduled';
-              d.scheduledMovie = {
+              d.scheduledMovies = dayList.map(m => ({
                 title: m.title,
                 startTime: m.startTime || m.time || '7:00 PM',
                 endTime: m.endTime || '8:45 PM',
                 runtime: m.runtime || '1h 45m',
                 posterUrl: m.posterUrl || ''
-              };
+              }));
+              d.scheduledMovie = d.scheduledMovies[0];
             } else if (d.status === 'movie_scheduled' && window.theaterSeasonPlannerDeleted[d.dateKey]) {
               d.scheduledMovie = null;
+              d.scheduledMovies = [];
               d.status = d.isWorkingNight ? 'working_night' : 'movie_night_open';
             }
           });
@@ -12837,18 +12997,30 @@
         if (!item || !item.title || item.status === 'POSTPONED') return;
         const dKey = parseScheduleDateToPacificKey(item);
         if (dKey) {
-          scheduledMap[dKey] = item;
+          if (!scheduledMap[dKey]) scheduledMap[dKey] = [];
+          const nk = normalizeTitleKey(item.title);
+          const idx = scheduledMap[dKey].findIndex(x => normalizeTitleKey(x.title) === nk);
+          if (idx >= 0) scheduledMap[dKey][idx] = item;
+          else scheduledMap[dKey].push(item);
         }
       });
 
       // Authoritative overlay from Season Planner Cloud Vault
       if (window.theaterSeasonPlannerMap) {
-        Object.entries(window.theaterSeasonPlannerMap).forEach(([dk, vm]) => {
-          if (vm && vm.title && vm.status !== 'POSTPONED') {
-            scheduledMap[dk] = normalizeVaultScheduleItem(dk, vm, scheduledMap[dk]);
-          }
+        Object.entries(window.theaterSeasonPlannerMap).forEach(([dk, rawEntry]) => {
+          const vList = getVaultMoviesForDate(rawEntry);
+          if (vList.length === 0) return;
+          const prevArr = scheduledMap[dk] || [];
+          scheduledMap[dk] = vList.map(vm => {
+            const prevMatch = prevArr.find(x => normalizeTitleKey(x.title) === normalizeTitleKey(vm.title)) || null;
+            return normalizeVaultScheduleItem(dk, vm, prevMatch);
+          });
         });
       }
+
+      Object.keys(scheduledMap).forEach(dk => {
+        scheduledMap[dk].sort((a, b) => (Number(a.startMs) || 0) - (Number(b.startMs) || 0));
+      });
 
       const kevinDaysMap = {};
       if (kevinScheduleScanCache && Array.isArray(kevinScheduleScanCache.days)) {
@@ -12897,7 +13069,9 @@
         shiftLabel = (dayOfWeek === 4) ? '4:00 PM – 11:00 PM' : '4:00 PM – 10:30 PM';
       }
 
-      const scheduledMovie = scheduledMap[dateKey] || null;
+      const scheduledMovies = Array.isArray(scheduledMap[dateKey]) ? scheduledMap[dateKey] : (scheduledMap[dateKey] ? [scheduledMap[dateKey]] : []);
+      const scheduledMovie = scheduledMovies[0] || null;
+      const featureCount = scheduledMovies.length;
       const hasConflict = !!(scheduledMovie && scheduledMovie.title && isWorkingNight);
 
       let status = 'movie_night_open';
@@ -12921,6 +13095,8 @@
         isWorkingNight,
         shiftLabel,
         scheduledMovie,
+        scheduledMovies,
+        featureCount,
         hasConflict
       };
     }
@@ -13434,7 +13610,8 @@
           `;
 
           if (day.status === 'movie_scheduled' && day.scheduledMovie) {
-            const m = day.scheduledMovie;
+            const dayMovies = (Array.isArray(day.scheduledMovies) && day.scheduledMovies.length > 0) ? day.scheduledMovies : [day.scheduledMovie];
+            const m = dayMovies[0];
             const mTitle = m.title || 'Scheduled Movie';
             const mPoster = m.posterUrl || (typeof getMovieArtworkUrl === 'function' ? getMovieArtworkUrl(mTitle) : '');
             const mStart = m.startTime || m.time || '7:00 PM';
@@ -13458,19 +13635,47 @@
               availPillHtml = `<span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-amber-500/20 text-amber-300 border border-amber-500/40">⚠️ Check</span>`;
             }
 
+            const multiBadgeHtml = dayMovies.length >= 2
+              ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-violet-500/25 text-violet-200 border border-violet-400/50 shadow-sm" title="${dayMovies.length} movies scheduled on this night">🎬 ${dayMovies.length === 2 ? '2x Double' : (dayMovies.length === 3 ? '3x Triple' : `${dayMovies.length}x Marathon`)}</span>`
+              : '';
+
             const statusBadge = (day.hasConflict)
               ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-rose-500/30 text-rose-300 border border-rose-500/60 animate-pulse" title="Shift Conflict: Kevin has a 4:00 PM shift!">⚠️ Shift</span>'
               : availPillHtml;
 
+            const extraFeaturesHtml = dayMovies.slice(1).map((fm, fIdx) => {
+              const fmTitle = fm.title || 'Feature';
+              const fmPoster = fm.posterUrl || (typeof getMovieArtworkUrl === 'function' ? getMovieArtworkUrl(fmTitle) : '');
+              const fmStart = fm.startTime || fm.time || '9:15 PM';
+              const fmEnd = fm.endTime || '11:15 PM';
+              const safeFmTitle = escapeHtml(fmTitle).replace(/'/g, "\\'");
+              return `
+                <div class="flex items-center gap-1.5 p-1 rounded-lg bg-slate-950/75 border border-violet-500/35 mt-1">
+                  <img src="${escapeHtml(fmPoster)}" alt="${escapeHtml(fmTitle)}" class="w-5 h-7 rounded object-cover border border-violet-400/40 bg-black shrink-0 pointer-events-none" onerror="this.src=getCinemaPlaceholder(this.alt);">
+                  <div class="min-w-0 flex-1">
+                    <div class="text-[10px] font-bold text-violet-100 truncate" title="${escapeHtml(fmTitle)}"><span class="text-violet-400 font-black">#${fIdx + 2}</span> ${escapeHtml(fmTitle)}</div>
+                    <div class="text-[9px] font-mono text-amber-300/90 truncate">${escapeHtml(fmStart)} – ${escapeHtml(fmEnd)}</div>
+                  </div>
+                  <div class="flex items-center gap-0.5 shrink-0">
+                    <button type="button" onclick="event.stopPropagation(); openSmartScheduleMovieModal('${day.dateKey}', '${safeFmTitle}', { mode: 'replace', replaceTitle: '${safeFmTitle}' })" class="p-0.5 rounded bg-sky-500/20 hover:bg-sky-500/35 text-sky-300 text-[9px] cursor-pointer" title="Edit feature #${fIdx + 2}">✏️</button>
+                    <button type="button" onclick="event.stopPropagation(); clearSmartScheduledMovieNight('${day.dateKey}', '${safeFmTitle}')" class="p-0.5 rounded bg-rose-500/20 hover:bg-rose-500/35 text-rose-300 text-[9px] cursor-pointer" title="Remove feature #${fIdx + 2}">🗑️</button>
+                  </div>
+                </div>
+              `;
+            }).join('');
+
             const cellBorderClass = hasAnyConflict
               ? 'border-rose-500/85 bg-rose-950/40 shadow-rose-950/50'
-              : (!mSpec.isPublished ? 'border-amber-500/60 hover:border-amber-400' : 'border-sky-500/60 hover:border-sky-400');
+              : (dayMovies.length >= 2
+                  ? 'border-violet-500/75 hover:border-violet-400 bg-slate-900/95'
+                  : (!mSpec.isPublished ? 'border-amber-500/60 hover:border-amber-400' : 'border-sky-500/60 hover:border-sky-400'));
 
             return `
               <div data-cal-date="${day.dateKey}" data-cal-status="movie_scheduled" onclick="handleCalendarCellClick('${day.dateKey}', event)" draggable="true" ondragstart="handleCalendarMovieDragStart(event, '${day.dateKey}', '${safeTitle}')" ondragend="handleCalendarMovieDragEnd(event)" ondragover="handleCalendarDayDragOver(event)" ondragenter="handleCalendarDayDragEnter(event)" ondragleave="handleCalendarDayDragLeave(event)" ondrop="handleCalendarDayDrop(event, '${day.dateKey}')" class="sched-cal-cell min-h-[110px] md:min-h-[118px] p-2 rounded-xl bg-slate-900/95 border-2 ${cellBorderClass} flex flex-col justify-between gap-1.5 shadow-lg transition cursor-grab active:cursor-grabbing hover:scale-[1.01] group ${dimClass}">
-                <div class="flex items-center justify-between gap-1">
+                <div class="flex items-center justify-between gap-1 flex-wrap">
                   ${dateHeaderLeft}
-                  <div class="flex items-center gap-1">
+                  <div class="flex items-center gap-1 flex-wrap justify-end">
+                    ${multiBadgeHtml}
                     <button type="button" onclick="event.stopPropagation(); startCalendarMovieMoveSelection('${day.dateKey}', '${safeTitle}', event);" class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/25 hover:bg-amber-400 text-amber-200 hover:text-slate-950 border border-amber-500/50 flex items-center gap-0.5 cursor-pointer transition select-none active:scale-95 shadow-sm" title="Click to move to any date, or drag this card">
                       <span>⠿</span> <span>Move</span>
                     </button>
@@ -13478,19 +13683,25 @@
                   </div>
                 </div>
 
-                <div class="flex items-center gap-2 my-0.5">
-                  <img src="${escapeHtml(mPoster)}" alt="${escapeHtml(mTitle)}" class="w-8 h-12 rounded object-cover ${hasAnyConflict ? 'border border-rose-400/60' : (!mSpec.isPublished ? 'border border-amber-400/40' : 'border border-sky-400/40')} bg-black shrink-0 pointer-events-none" onerror="this.src=getCinemaPlaceholder(this.alt);">
-                  <div class="min-w-0 flex-1">
-                    <div class="text-xs font-black text-white truncate" title="${escapeHtml(mTitle)}">${escapeHtml(mTitle)}</div>
-                    <div class="text-[10px] font-mono text-amber-300 truncate">${escapeHtml(mStart)} – ${escapeHtml(mEnd)}</div>
-                    ${day.hasConflict ? `<div class="text-[9px] font-bold text-rose-400 mt-0.5">⚠️ Kevin Works (4 PM)</div>` : ''}
-                    ${hasReleaseConflict ? `<div class="text-[9px] font-bold text-rose-300 mt-0.5">⛔ Releases After Showtime</div>` : ''}
+                <div class="flex flex-col my-0.5">
+                  <div class="flex items-center gap-2">
+                    <img src="${escapeHtml(mPoster)}" alt="${escapeHtml(mTitle)}" class="w-8 h-12 rounded object-cover ${hasAnyConflict ? 'border border-rose-400/60' : (!mSpec.isPublished ? 'border border-amber-400/40' : 'border border-sky-400/40')} bg-black shrink-0 pointer-events-none" onerror="this.src=getCinemaPlaceholder(this.alt);">
+                    <div class="min-w-0 flex-1">
+                      <div class="text-xs font-black text-white truncate" title="${escapeHtml(mTitle)}">${dayMovies.length >= 2 ? '<span class="text-sky-400 font-black">#1</span> ' : ''}${escapeHtml(mTitle)}</div>
+                      <div class="text-[10px] font-mono text-amber-300 truncate">${escapeHtml(mStart)} – ${escapeHtml(mEnd)}</div>
+                      ${day.hasConflict ? `<div class="text-[9px] font-bold text-rose-400 mt-0.5">⚠️ Kevin Works (4 PM)</div>` : ''}
+                      ${hasReleaseConflict ? `<div class="text-[9px] font-bold text-rose-300 mt-0.5">⛔ Releases After Showtime</div>` : ''}
+                    </div>
                   </div>
+                  ${extraFeaturesHtml}
                 </div>
 
                 <div class="flex items-center justify-between gap-1 pt-1 border-t border-slate-800/80">
-                  <button type="button" onclick="event.stopPropagation(); openSmartScheduleMovieModal('${day.dateKey}', '${safeTitle}')" class="flex-1 py-0.5 px-1.5 rounded ${!mSpec.isPublished ? 'bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-500/40' : 'bg-sky-500/20 hover:bg-sky-500/35 text-sky-300 border border-sky-500/40'} text-[10px] font-bold transition cursor-pointer">
+                  <button type="button" onclick="event.stopPropagation(); openSmartScheduleMovieModal('${day.dateKey}', '${safeTitle}', { mode: 'replace', replaceTitle: '${safeTitle}' })" class="flex-1 py-0.5 px-1.5 rounded ${!mSpec.isPublished ? 'bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-500/40' : 'bg-sky-500/20 hover:bg-sky-500/35 text-sky-300 border border-sky-500/40'} text-[10px] font-bold transition cursor-pointer">
                     ✏️ Change
+                  </button>
+                  <button type="button" onclick="event.stopPropagation(); openSmartScheduleMovieModal('${day.dateKey}', '', { mode: 'add' })" class="py-0.5 px-1.5 rounded bg-violet-500/20 hover:bg-violet-500/35 text-violet-200 border border-violet-400/40 text-[10px] font-bold transition cursor-pointer" title="Add another feature (Double / Triple Feature)">
+                    + Feature
                   </button>
                   <button type="button" onclick="event.stopPropagation(); cycleMovieAvailabilityStatus('${escapeHtml(av.key)}', '${av.state}', '${av.source}', '${safeTitle}')" class="py-0.5 px-1.5 rounded bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/35 text-[10px] font-bold transition cursor-pointer" title="Toggle Ready / Missing">
                     ✅
@@ -14144,7 +14355,10 @@
     }
     window.updateSmartModalSaveLabels = updateSmartModalSaveLabels;
 
-    function openSmartScheduleMovieModal(dateKey, existingTitle = '') {
+    let smartModalMode = 'add';
+    let smartModalReplaceTitle = '';
+
+    function openSmartScheduleMovieModal(dateKey, existingTitle = '', options = {}) {
       if (calendarActiveMoveSelection) {
         const sourceKey = calendarActiveMoveSelection.sourceDateKey;
         const moveTitle = calendarActiveMoveSelection.movieTitle;
@@ -14165,7 +14379,19 @@
       smartModalSelectedDateKey = dateKey || todayKey;
       smartModalSelectedMetadata = null;
 
+      const dayData = (typeof getSchedulerDayDataForDateKey === 'function')
+        ? getSchedulerDayDataForDateKey(smartModalSelectedDateKey)
+        : null;
+      const existingMovies = (dayData && Array.isArray(dayData.scheduledMovies))
+        ? dayData.scheduledMovies
+        : (dayData && dayData.scheduledMovie ? [dayData.scheduledMovie] : []);
+
+      smartModalMode = (options && options.mode) || (existingTitle ? 'replace' : 'add');
+      smartModalReplaceTitle = (options && options.replaceTitle) || existingTitle || '';
+
       const modal = document.getElementById('smartScheduleMovieModal');
+      const headingEl = document.getElementById('smartModalHeading');
+      const lineupBanner = document.getElementById('smartModalExistingLineupBanner');
       const dateInput = document.getElementById('smartModalDateInput');
       const dateBadge = document.getElementById('smartModalDateBadge');
       const startTimeSel = document.getElementById('smartModalStartTimeSelect');
@@ -14175,7 +14401,63 @@
       const confirmBtn = document.getElementById('btnConfirmSmartSchedule');
 
       if (dateInput) dateInput.value = smartModalSelectedDateKey;
-      if (startTimeSel) startTimeSel.value = '7:00 PM';
+
+      let defaultStartTime = '7:00 PM';
+      if (smartModalMode === 'replace' && smartModalReplaceTitle) {
+        const matched = existingMovies.find(m => normalizeTitleKey(m.title) === normalizeTitleKey(smartModalReplaceTitle));
+        if (matched && (matched.startTime || matched.time)) {
+          defaultStartTime = matched.startTime || matched.time;
+        }
+      } else if (smartModalMode === 'add' && existingMovies.length > 0) {
+        defaultStartTime = computeNextFeatureStartTime(existingMovies, 15);
+      }
+
+      if (startTimeSel) {
+        const hasOpt = Array.from(startTimeSel.options).some(o => o.value === defaultStartTime);
+        if (!hasOpt && defaultStartTime) {
+          const opt = document.createElement('option');
+          opt.value = defaultStartTime;
+          opt.textContent = `${defaultStartTime} PT (Auto)`;
+          startTimeSel.appendChild(opt);
+        }
+        startTimeSel.value = defaultStartTime;
+      }
+
+      if (headingEl) {
+        if (smartModalMode === 'add' && existingMovies.length > 0) {
+          const featNum = existingMovies.length + 1;
+          headingEl.textContent = `Add Feature #${featNum} (${existingMovies.length === 1 ? 'Double Feature' : 'Marathon'})`;
+        } else if (smartModalMode === 'replace' && existingTitle) {
+          headingEl.textContent = `Change Scheduled Feature`;
+        } else {
+          headingEl.textContent = `Schedule Open Movie Night`;
+        }
+      }
+
+      if (lineupBanner) {
+        if (existingMovies.length > 0 && smartModalMode === 'add') {
+          lineupBanner.innerHTML = `
+            <div class="flex items-center justify-between gap-2 text-violet-200 font-bold">
+              <span>🎬 Existing Lineup on ${escapeHtml(smartModalSelectedDateKey)} (${existingMovies.length} ${existingMovies.length === 1 ? 'Movie' : 'Movies'}):</span>
+              <span class="text-[10px] font-mono text-amber-300">Auto-chaining after last feature + 15m</span>
+            </div>
+            <div class="flex flex-col gap-1 mt-0.5">
+              ${existingMovies.map((em, i) => `
+                <div class="flex items-center justify-between gap-2 px-2 py-1 rounded bg-slate-900/80 border border-violet-500/30 text-[11px]">
+                  <span class="font-bold text-white truncate"><span class="text-violet-400">#${i + 1}</span> ${escapeHtml(em.title)}</span>
+                  <span class="font-mono text-amber-300 shrink-0">${escapeHtml(em.startTime || em.time || '7:00 PM')} – ${escapeHtml(em.endTime || '9:00 PM')}</span>
+                </div>
+              `).join('')}
+            </div>
+          `;
+          lineupBanner.classList.remove('hidden');
+          lineupBanner.classList.add('flex');
+        } else {
+          lineupBanner.classList.add('hidden');
+          lineupBanner.classList.remove('flex');
+          lineupBanner.innerHTML = '';
+        }
+      }
 
       try {
         const dObj = new Date(smartModalSelectedDateKey + 'T12:00:00');
@@ -14683,7 +14965,7 @@
         // 1. Fetch live officialSchedule from Firebase first so existing future schedule entries are NEVER lost or stomped!
         let baseLiveList = [];
         try {
-          const liveRes = await fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/officialSchedule.json?auth=${FIREBASE_SECRET_KEY}`);
+          const liveRes = await fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/officialSchedule.json`);
           if (liveRes.ok) {
             const liveData = await liveRes.json();
             if (Array.isArray(liveData) && liveData.length > 0) {
@@ -14694,14 +14976,13 @@
           console.warn("Live schedule pre-fetch warning:", fetchErr);
         }
 
-        // Build comprehensive union map of current schedule items across server and client
+        // Build comprehensive union map of current schedule items across server and client (keyed by dateKey + title so multiple features per date never collide)
         const schedMap = new Map();
         const normSchedTitle = s => (s && s.title ? String(s.title).toLowerCase().replace(/^[🎬🎥📽️\s]+/, '').replace(/[^a-z0-9]/g, '') : '');
         const getSchedItemKey = s => {
           const dk = parseScheduleDateToPacificKey(s) || (s && s.dateKey) || '';
-          const tm = (s && (s.startTime || s.time)) ? String(s.startTime || s.time).trim().toLowerCase() : '';
           const tt = normSchedTitle(s);
-          return dk ? `${dk}_${tm || tt}` : tt;
+          return dk ? `${dk}_${tt}` : tt;
         };
 
         const candidates = [
@@ -14715,27 +14996,28 @@
           if (k) schedMap.set(k, s);
         });
 
-        // Set or replace the movie scheduled for rawDateKey
-        let replaced = false;
-        for (const [k, v] of schedMap.entries()) {
-          const vDateKey = parseScheduleDateToPacificKey(v) || (v && v.dateKey) || '';
-          if (vDateKey === rawDateKey) {
-            schedMap.delete(k);
-            schedMap.set(getSchedItemKey(newScheduleEntry), newScheduleEntry);
-            replaced = true;
-            break;
+        // Only remove the replaced title on rawDateKey when editing an existing feature; preserve all other features on that night
+        const replaceNorm = normalizeTitleKey(smartModalReplaceTitle || '');
+        if (smartModalMode === 'replace' && replaceNorm) {
+          for (const [k, v] of schedMap.entries()) {
+            const vDateKey = parseScheduleDateToPacificKey(v) || (v && v.dateKey) || '';
+            if (vDateKey === rawDateKey && normSchedTitle(v) === replaceNorm) {
+              schedMap.delete(k);
+              break;
+            }
           }
         }
-        if (!replaced) {
-          schedMap.set(getSchedItemKey(newScheduleEntry), newScheduleEntry);
-        }
+        schedMap.set(getSchedItemKey(newScheduleEntry), newScheduleEntry);
+
+        // Persist permanently into Season Planner Cloud Vault first so mergeSeasonPlannerIntoScheduleList sees all features on rawDateKey
+        await saveMovieToSeasonPlannerVault(rawDateKey, newScheduleEntry, {
+          mode: smartModalMode,
+          replaceTitle: smartModalReplaceTitle
+        });
 
         const schedSource = mergeSeasonPlannerIntoScheduleList(Array.from(schedMap.values()));
         window.theaterScheduleCache = schedSource;
         window.theaterOfficialSchedule = schedSource;
-
-        // Persist permanently into Season Planner Cloud Vault first
-        await saveMovieToSeasonPlannerVault(rawDateKey, newScheduleEntry);
 
         // 2. Save artwork, trailer, and summary maps locally
         if (typeof customMovieImages !== 'undefined' && meta.posterUrl) {
@@ -14814,10 +15096,12 @@
 
         // 4. Queued in smartSchedulerQueue above for @HEAD execution without legacy @200 overwrite
 
-        // 5. Re-render Schedule, Countdown, and Admin Smart Scheduler Grid
+        // 5. Re-render Schedule, Countdown, and Admin Smart Scheduler Grid & Popup
         renderSchedule(schedSource);
         updateCountdown();
         renderAdminRescheduleList();
+        if (typeof renderSmartMovieNightScheduler === 'function') renderSmartMovieNightScheduler();
+        if (typeof renderSchedulerCalendarPopup === 'function') renderSchedulerCalendarPopup();
         closeSmartScheduleMovieModal();
 
         showTheaterToast(isTargetPublished
@@ -14846,7 +15130,7 @@
       // Fetch live officialSchedule from Firebase first so other scheduled movies are NEVER stomped!
       let baseLiveList = [];
       try {
-        const liveRes = await fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/officialSchedule.json?auth=${FIREBASE_SECRET_KEY}`);
+        const liveRes = await fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/officialSchedule.json`);
         if (liveRes.ok) {
           const liveData = await liveRes.json();
           if (Array.isArray(liveData) && liveData.length > 0) {
@@ -14861,9 +15145,8 @@
       const normSchedTitle = s => (s && s.title ? String(s.title).toLowerCase().replace(/^[🎬🎥📽️\s]+/, '').replace(/[^a-z0-9]/g, '') : '');
       const getSchedItemKey = s => {
         const dk = parseScheduleDateToPacificKey(s) || (s && s.dateKey) || '';
-        const tm = (s && (s.startTime || s.time)) ? String(s.startTime || s.time).trim().toLowerCase() : '';
         const tt = normSchedTitle(s);
-        return dk ? `${dk}_${tm || tt}` : tt;
+        return dk ? `${dk}_${tt}` : tt;
       };
 
       const candidates = [
@@ -14890,7 +15173,7 @@
         const matchByTitle = normTargetTitle && normS === normTargetTitle;
 
         if (cleanDateKey && normTargetTitle) {
-          if (matchByDate || matchByTitle) {
+          if (matchByDate && matchByTitle) {
             if (!resolvedDateKey && sKey) resolvedDateKey = sKey;
             return false;
           }
@@ -14916,27 +15199,38 @@
         delete customMovieReschedules[cleanTitle];
       }
 
+      if (resolvedDateKey) {
+        await removeMovieFromSeasonPlannerVault(resolvedDateKey, cleanTitle);
+      } else if (normTargetTitle && window.theaterSeasonPlannerMap) {
+        for (const [vk, vm] of Object.entries(window.theaterSeasonPlannerMap)) {
+          const vList = getVaultMoviesForDate(vm);
+          if (vList.some(item => item && item.title && normalizeTitleKey(item.title) === normTargetTitle)) {
+            await removeMovieFromSeasonPlannerVault(vk, cleanTitle);
+          }
+        }
+      }
+
       if (kevinScheduleScanCache && Array.isArray(kevinScheduleScanCache.days)) {
         kevinScheduleScanCache.days.forEach(d => {
           if (!d) return;
-          const dMovieTitle = d.scheduledMovie && d.scheduledMovie.title
-            ? d.scheduledMovie.title.toString().toLowerCase().replace(/[^a-z0-9]/g, '')
-            : '';
-          if ((resolvedDateKey && d.dateKey === resolvedDateKey) || (normTargetTitle && dMovieTitle === normTargetTitle)) {
-            d.scheduledMovie = null;
-            d.status = d.isWorkingNight ? 'working_night' : 'movie_night_open';
+          if (resolvedDateKey && d.dateKey === resolvedDateKey) {
+            const remList = getVaultMoviesForDate(window.theaterSeasonPlannerMap && window.theaterSeasonPlannerMap[d.dateKey]);
+            d.scheduledMovies = remList;
+            d.scheduledMovie = remList[0] || null;
+            if (remList.length === 0) {
+              d.status = d.isWorkingNight ? 'working_night' : 'movie_night_open';
+            }
+          } else {
+            const dMovieTitle = d.scheduledMovie && d.scheduledMovie.title
+              ? d.scheduledMovie.title.toString().toLowerCase().replace(/[^a-z0-9]/g, '')
+              : '';
+            if (normTargetTitle && dMovieTitle === normTargetTitle) {
+              d.scheduledMovie = null;
+              d.scheduledMovies = [];
+              d.status = d.isWorkingNight ? 'working_night' : 'movie_night_open';
+            }
           }
         });
-      }
-
-      if (resolvedDateKey) {
-        await removeMovieFromSeasonPlannerVault(resolvedDateKey);
-      } else if (normTargetTitle && window.theaterSeasonPlannerMap) {
-        for (const [vk, vm] of Object.entries(window.theaterSeasonPlannerMap)) {
-          if (vm && vm.title && vm.title.toLowerCase().replace(/[^a-z0-9]/g, '') === normTargetTitle) {
-            await removeMovieFromSeasonPlannerVault(vk);
-          }
-        }
       }
 
       const finalFiltered = mergeSeasonPlannerIntoScheduleList(filtered);

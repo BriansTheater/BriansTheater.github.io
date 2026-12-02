@@ -1,10 +1,10 @@
 {
-  "version": "4.11.43",
-  "releaseDate": "2026-12-01",
-  "title": "Brian's Theater v4.11.43",
+  "version": "4.11.44",
+  "releaseDate": "2026-12-02",
+  "title": "Brian's Theater v4.11.44",
   "forceReload": true,
   "notes": [
-    "Fixed 2026 Christmas Festival showing 2024 movies and badges.",
-    "Separated 2026 December schedule entries from 2024 archive items."
+    "Added Double Feature and unlimited multi-movie night scheduling.",
+    "Added + Feature button with auto-chained showtimes and stacked cards."
   ]
 }

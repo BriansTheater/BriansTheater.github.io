@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.11.44] - 2026-12-02
+- Added Double Feature and unlimited multi-movie night scheduling.
+- Added + Feature button with auto-chained showtime suggestions.
+- Upgraded calendar cells with 2x Double and 3x Triple badges.
+- Updated Google Sheets backend to preserve multi-movie nights.
+
 ## [4.11.43] - 2026-12-01
 - Fixed 2026 Christmas Festival showing 2024 movies and badges.
 - Separated 2026 December schedule entries from 2024 archive items.
