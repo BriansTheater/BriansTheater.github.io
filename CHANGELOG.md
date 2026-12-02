@@ -1,5 +1,9 @@
 # Changelog
 
+## [4.11.43] - 2026-12-01
+- Fixed 2026 Christmas Festival showing 2024 movies and badges.
+- Separated 2026 December schedule entries from 2024 archive items.
+
 ## [4.11.42] - 2026-12-01
 - Filtered Admin Review Queue to show Pending requests only.
 - Added Pending, Scheduled, All pills and Clean Up button.
