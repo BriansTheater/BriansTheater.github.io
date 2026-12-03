@@ -1748,7 +1748,7 @@
               <h2 class="text-sm sm:text-base font-bold text-slate-100 truncate">Brian's Admin Control Studio</h2>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <span id="adminAppVersionBadge" class="app-version-badge text-[11px] px-2 py-0.5 rounded-lg bg-slate-800 text-sky-400 font-mono font-bold border border-slate-700">v4.11.45</span>
+              <span id="adminAppVersionBadge" class="app-version-badge text-[11px] px-2 py-0.5 rounded-lg bg-slate-800 text-sky-400 font-mono font-bold border border-slate-700">v4.11.46</span>
               <span class="text-[11px] px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-300 font-semibold border border-emerald-500/30 flex items-center gap-1 whitespace-nowrap">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
                 <span>Live Synced</span>
@@ -3220,7 +3220,7 @@
           <span>•</span>
           <span>Virtual Cinema Experience</span>
           <span>•</span>
-          <span id="footerAppVersionBadge" class="app-version-badge font-mono text-slate-400 font-bold bg-slate-900 px-2 py-0.5 rounded border border-slate-800">v4.11.45</span>
+          <span id="footerAppVersionBadge" class="app-version-badge font-mono text-slate-400 font-bold bg-slate-900 px-2 py-0.5 rounded border border-slate-800">v4.11.46</span>
           <span>•</span>
           <button type="button" onclick="showAppUpdateToast({ isUpdateAvailable: false, isUserInitiated: true })" class="text-amber-400 hover:text-amber-300 font-semibold cursor-pointer underline underline-offset-2 flex items-center gap-1 transition">
             <span>✨</span> <span>What's New</span>
@@ -3684,6 +3684,19 @@
         </div>
       </div>
 
+      <!-- 1-Click Annual Classics Shelf (Watched Every Year) -->
+      <div id="smartModalAnnualClassicsSection" class="hidden flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <label class="text-xs font-bold text-yellow-300 uppercase tracking-wider flex items-center gap-1.5">
+            <span>⭐</span> <span>Annual Classics (Watched Every Year):</span>
+          </label>
+          <span id="smartModalAnnualClassicsCount" class="text-[10px] font-mono text-slate-400">0 Classics</span>
+        </div>
+        <div id="smartModalAnnualClassicsList" class="flex items-center gap-2 overflow-x-auto pb-1.5 pt-0.5 custom-scrollbar">
+          <!-- Populated dynamically from getAnnualClassicsList() -->
+        </div>
+      </div>
+
       <!-- Live TMDb Movie / TV Search -->
       <div class="flex flex-col gap-1.5 relative">
         <label class="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center justify-between">
@@ -3848,6 +3861,9 @@
 
     </div>
   </div>
+
+  <!-- ⚙️ FLOATING CALENDAR CELL OPTIONS POPOVER MENU (v4.11.46) -->
+  <div id="calendarCellOptionsMenu" class="hidden fixed z-[70] w-56 p-1.5 rounded-xl bg-slate-950/95 backdrop-blur-md border border-amber-400/50 shadow-2xl flex-col gap-1 text-xs text-slate-200"></div>
 
   <!-- AUTH MODAL -->
   <div id="authModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4 transition-opacity duration-200" onclick="handleAuthModalBackdrop(event)">
@@ -5237,7 +5253,7 @@
   <!-- 459+ Past Movies Catalog Data is dynamically hydrated asynchronously via ensurePastMoviesCatalogLoaded() without blocking initial render -->
 
   <script>
-    const APP_VERSION = "4.11.45";
+    const APP_VERSION = "4.11.46";
     window.APP_VERSION = APP_VERSION;
     var vaultMovies = [];
     var communityRequests = [];
@@ -6707,6 +6723,11 @@
 
     // App Store Style Release Notes for Brian's Theater
     const APP_STORE_RELEASES = {
+      "4.11.46": [
+        "Slimmed calendar boxes with floating Gear options menu.",
+        "Fixed 2026 Christmas Festival chronological order and Polar Express date.",
+        "Added Annual Classics shelf, repeat-year badges, and Vault consolidation."
+      ],
       "4.11.45": [
         "Moved Site Theme controls into a dedicated Admin tab.",
         "Added 1-click theme preset buttons for instant switching.",
@@ -13726,9 +13747,6 @@
                   ${dateHeaderLeft}
                   <div class="flex items-center gap-1 flex-wrap justify-end">
                     ${multiBadgeHtml}
-                    <button type="button" onclick="event.stopPropagation(); startCalendarMovieMoveSelection('${day.dateKey}', '${safeTitle}', event);" class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/25 hover:bg-amber-400 text-amber-200 hover:text-slate-950 border border-amber-500/50 flex items-center gap-0.5 cursor-pointer transition select-none active:scale-95 shadow-sm" title="Click to move to any date, or drag this card">
-                      <span>⠿</span> <span>Move</span>
-                    </button>
                     ${statusBadge}
                   </div>
                 </div>
@@ -13746,21 +13764,12 @@
                   ${extraFeaturesHtml}
                 </div>
 
-                <div class="flex items-center justify-between gap-1 pt-1 border-t border-slate-800/80">
-                  <button type="button" onclick="event.stopPropagation(); openSmartScheduleMovieModal('${day.dateKey}', '${safeTitle}', { mode: 'replace', replaceTitle: '${safeTitle}' })" class="flex-1 py-0.5 px-1.5 rounded ${!mSpec.isPublished ? 'bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-500/40' : 'bg-sky-500/20 hover:bg-sky-500/35 text-sky-300 border border-sky-500/40'} text-[10px] font-bold transition cursor-pointer">
-                    ✏️ Change
-                  </button>
-                  <button type="button" onclick="event.stopPropagation(); openSmartScheduleMovieModal('${day.dateKey}', '', { mode: 'add' })" class="py-0.5 px-1.5 rounded bg-violet-500/20 hover:bg-violet-500/35 text-violet-200 border border-violet-400/40 text-[10px] font-bold transition cursor-pointer" title="Add another feature (Double / Triple Feature)">
+                <div class="flex items-center justify-between gap-1.5 pt-1 border-t border-slate-800/80">
+                  <button type="button" onclick="event.stopPropagation(); openSmartScheduleMovieModal('${day.dateKey}', '', { mode: 'add' })" class="flex-1 min-w-0 py-1 px-1.5 rounded bg-violet-500/20 hover:bg-violet-500/35 text-violet-200 border border-violet-400/40 text-[10px] font-bold transition cursor-pointer truncate" title="Add another feature (Double / Triple Feature)">
                     + Feature
                   </button>
-                  <button type="button" onclick="event.stopPropagation(); cycleMovieAvailabilityStatus('${escapeHtml(av.key)}', '${av.state}', '${av.source}', '${safeTitle}')" class="py-0.5 px-1.5 rounded bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/35 text-[10px] font-bold transition cursor-pointer" title="Toggle Ready / Missing">
-                    ✅
-                  </button>
-                  <button type="button" onclick="event.stopPropagation(); openAwaitingReleaseModal('${escapeHtml(av.key)}', '${safeTitle}', '${escapeHtml(day.dateKey)}', '${escapeHtml(m.year || '')}')" class="py-0.5 px-1.5 rounded bg-sky-500/15 hover:bg-sky-500/30 text-sky-300 border border-sky-500/35 text-[10px] font-bold transition cursor-pointer" title="Set Release Date & Note">
-                    📅
-                  </button>
-                  <button type="button" onclick="event.stopPropagation(); clearSmartScheduledMovieNight('${day.dateKey}', '${safeTitle}')" class="py-0.5 px-1.5 rounded bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 text-[10px] font-bold transition cursor-pointer" title="Clear movie">
-                    🗑️
+                  <button type="button" onclick="event.stopPropagation(); openCalendarCellOptionsMenu(event, '${day.dateKey}', '${safeTitle}', '${escapeHtml(av.key)}', '${av.state}', '${av.source}', '${escapeHtml(m.year || '')}')" class="shrink-0 py-1 px-2 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-amber-300 border border-slate-700 hover:border-amber-400/60 text-[11px] font-bold transition cursor-pointer" title="Movie Options">
+                    ⚙️
                   </button>
                 </div>
               </div>
@@ -14405,6 +14414,216 @@
     }
     window.updateSmartModalSaveLabels = updateSmartModalSaveLabels;
 
+    window.theaterAnnualClassics = (function() {
+      try {
+        const raw = localStorage.getItem('brian_annual_classics');
+        if (raw) return JSON.parse(raw) || {};
+      } catch (e) {}
+      return {};
+    })();
+
+    function canonicalAnnualTitleKey(title) {
+      return normalizeTitleKey(String(title || '').replace(/^[🎬🎥📽️\s]+/, '').replace(/^the\s+/i, ''));
+    }
+
+    function getAnnualRepeatYearsForTitle(title) {
+      const nk = canonicalAnnualTitleKey(title);
+      if (!nk || typeof vaultMovies === 'undefined' || !Array.isArray(vaultMovies)) return [];
+      const years = new Set();
+      vaultMovies.forEach(v => {
+        if (!v || !v.title) return;
+        if (canonicalAnnualTitleKey(v.title) !== nk) return;
+        const yr = (typeof getMovieScreeningYear === 'function') ? getMovieScreeningYear(v) : '';
+        if (yr && /^(20\d{2})$/.test(yr)) years.add(yr);
+      });
+      return Array.from(years).sort();
+    }
+
+    function isAnnualClassicTitle(title) {
+      const nk = normalizeTitleKey(title);
+      const ck = canonicalAnnualTitleKey(title);
+      if (!nk) return false;
+      if (window.theaterAnnualClassics && (window.theaterAnnualClassics[nk] || window.theaterAnnualClassics[ck])) return true;
+      return getAnnualRepeatYearsForTitle(title).length >= 2;
+    }
+
+    function getAnnualClassicsList() {
+      const byNorm = new Map();
+      if (typeof vaultMovies !== 'undefined' && Array.isArray(vaultMovies)) {
+        vaultMovies.forEach(v => {
+          if (!v || !v.title) return;
+          const clean = String(v.title).replace(/^🎬\s*/, '').trim();
+          const nk = canonicalAnnualTitleKey(clean);
+          if (!nk) return;
+          const yr = (typeof getMovieScreeningYear === 'function') ? getMovieScreeningYear(v) : '';
+          const rec = byNorm.get(nk) || { title: clean, posterUrl: v.posterUrl || v.imageUrl || '', years: new Set() };
+          if (clean.length > rec.title.length) rec.title = clean;
+          if (!rec.posterUrl && (v.posterUrl || v.imageUrl)) rec.posterUrl = v.posterUrl || v.imageUrl;
+          if (yr && /^(20\d{2})$/.test(yr)) rec.years.add(yr);
+          byNorm.set(nk, rec);
+        });
+      }
+      if (window.theaterAnnualClassics) {
+        Object.entries(window.theaterAnnualClassics).forEach(([nk, val]) => {
+          if (!val) return;
+          const titleStr = typeof val === 'string' ? val : (val.title || '');
+          if (!titleStr) return;
+          const ck = canonicalAnnualTitleKey(titleStr) || nk;
+          if (!byNorm.has(ck)) {
+            byNorm.set(ck, {
+              title: titleStr,
+              posterUrl: (val && val.posterUrl) || (typeof getMovieArtworkUrl === 'function' ? getMovieArtworkUrl(titleStr) : ''),
+              years: new Set()
+            });
+          }
+        });
+      }
+      const result = [];
+      byNorm.forEach((rec, nk) => {
+        const rawNk = normalizeTitleKey(rec.title);
+        const starred = Boolean(window.theaterAnnualClassics && (window.theaterAnnualClassics[nk] || window.theaterAnnualClassics[rawNk]));
+        const yrs = Array.from(rec.years).sort();
+        if (starred || yrs.length >= 2) {
+          result.push({ title: rec.title, posterUrl: rec.posterUrl, years: yrs, starred });
+        }
+      });
+      return result.sort((a, b) => (b.years.length - a.years.length) || a.title.localeCompare(b.title));
+    }
+
+    async function toggleAnnualClassic(title) {
+      const clean = String(title || '').replace(/^🎬\s*/, '').trim();
+      const nk = normalizeTitleKey(clean);
+      if (!nk) return;
+      window.theaterAnnualClassics = window.theaterAnnualClassics || {};
+      const nextVal = !window.theaterAnnualClassics[nk];
+      if (nextVal) {
+        window.theaterAnnualClassics[nk] = {
+          title: clean,
+          posterUrl: (typeof getMovieArtworkUrl === 'function' ? getMovieArtworkUrl(clean) : ''),
+          updatedAt: Date.now()
+        };
+      } else {
+        delete window.theaterAnnualClassics[nk];
+      }
+      try { localStorage.setItem('brian_annual_classics', JSON.stringify(window.theaterAnnualClassics)); } catch (e) {}
+      if (typeof renderVault === 'function') renderVault();
+      if (typeof renderSmartModalAnnualClassics === 'function') renderSmartModalAnnualClassics();
+      showTheaterToast(nextVal
+        ? `⭐ Marked "${clean}" as an Annual Classic (Watched Every Year)!`
+        : `Removed "${clean}" from Annual Classics.`);
+      try {
+        await fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/annualClassics/${encodeURIComponent(nk)}.json?auth=${FIREBASE_SECRET_KEY}`, {
+          method: nextVal ? 'PUT' : 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: nextVal ? JSON.stringify(window.theaterAnnualClassics[nk]) : undefined
+        });
+      } catch (e) {}
+    }
+    window.toggleAnnualClassic = toggleAnnualClassic;
+
+    function renderSmartModalAnnualClassics() {
+      const section = document.getElementById('smartModalAnnualClassicsSection');
+      const container = document.getElementById('smartModalAnnualClassicsList');
+      const countEl = document.getElementById('smartModalAnnualClassicsCount');
+      if (!section || !container) return;
+      const list = getAnnualClassicsList();
+      if (list.length === 0) {
+        section.classList.add('hidden');
+        section.classList.remove('flex');
+        return;
+      }
+      section.classList.remove('hidden');
+      section.classList.add('flex');
+      if (countEl) countEl.textContent = `${list.length} Classic${list.length === 1 ? '' : 's'}`;
+      container.innerHTML = list.slice(0, 20).map(c => {
+        const safeT = escapeHtml(c.title).replace(/'/g, "\\'");
+        const yrHint = c.years.length > 0 ? c.years.join('•') : 'Annual';
+        const poster = c.posterUrl || (typeof getMovieArtworkUrl === 'function' ? getMovieArtworkUrl(c.title) : '');
+        return `
+          <button type="button" onclick="pickMovieForSmartModalByTitle('${safeT}')" class="shrink-0 flex items-center gap-2 p-1.5 pr-2.5 rounded-xl bg-amber-950/35 hover:bg-amber-900/50 border border-amber-500/40 hover:border-amber-400 transition cursor-pointer group active:scale-95" title="Schedule ${escapeHtml(c.title)} (${escapeHtml(yrHint)})">
+            <img src="${escapeHtml(poster)}" alt="${escapeHtml(c.title)}" class="w-7 h-10 rounded object-cover border border-amber-500/40 bg-black shrink-0" onerror="this.src=getCinemaPlaceholder(this.alt);">
+            <div class="text-left min-w-0 max-w-[130px]">
+              <div class="text-[11px] font-bold text-amber-100 group-hover:text-white truncate">⭐ ${escapeHtml(c.title)}</div>
+              <div class="text-[9px] font-mono text-amber-300/90 truncate">🔁 ${escapeHtml(yrHint)}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function closeCalendarCellOptionsMenu() {
+      const menu = document.getElementById('calendarCellOptionsMenu');
+      if (menu) {
+        menu.classList.add('hidden');
+        menu.classList.remove('flex');
+        menu.innerHTML = '';
+      }
+    }
+    window.closeCalendarCellOptionsMenu = closeCalendarCellOptionsMenu;
+
+    function openCalendarCellOptionsMenu(ev, dateKey, title, availKey, availState, availSource, movieYear) {
+      const menu = document.getElementById('calendarCellOptionsMenu');
+      if (!menu) return;
+      if (ev && ev.stopPropagation) ev.stopPropagation();
+
+      const safeTitle = escapeHtml(title || '').replace(/'/g, "\\'");
+      const safeAvailKey = escapeHtml(availKey || '').replace(/'/g, "\\'");
+      const safeYear = escapeHtml(movieYear || '').replace(/'/g, "\\'");
+      const isClassic = isAnnualClassicTitle(title);
+
+      menu.innerHTML = `
+        <div class="px-2 py-1 border-b border-slate-800 text-[10px] font-mono text-amber-300 truncate">${escapeHtml(title || dateKey)}</div>
+        <button type="button" onclick="closeCalendarCellOptionsMenu(); openSmartScheduleMovieModal('${dateKey}', '${safeTitle}', { mode: 'replace', replaceTitle: '${safeTitle}' })" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-800 text-sky-300 font-semibold flex items-center gap-2 cursor-pointer">
+          <span>✏️</span> <span>Change Movie</span>
+        </button>
+        <button type="button" onclick="closeCalendarCellOptionsMenu(); openSmartScheduleMovieModal('${dateKey}', '', { mode: 'add' })" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-800 text-violet-300 font-semibold flex items-center gap-2 cursor-pointer">
+          <span>➕</span> <span>Add Feature (Double)</span>
+        </button>
+        <button type="button" onclick="closeCalendarCellOptionsMenu(); startCalendarMovieMoveSelection('${dateKey}', '${safeTitle}', event)" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-800 text-amber-300 font-semibold flex items-center gap-2 cursor-pointer">
+          <span>⠿</span> <span>Move to Another Date</span>
+        </button>
+        <button type="button" onclick="closeCalendarCellOptionsMenu(); cycleMovieAvailabilityStatus('${safeAvailKey}', '${availState}', '${availSource}', '${safeTitle}')" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-800 text-emerald-300 font-semibold flex items-center gap-2 cursor-pointer">
+          <span>✅</span> <span>Toggle Ready / Missing</span>
+        </button>
+        <button type="button" onclick="closeCalendarCellOptionsMenu(); openAwaitingReleaseModal('${safeAvailKey}', '${safeTitle}', '${dateKey}', '${safeYear}')" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-800 text-sky-200 font-semibold flex items-center gap-2 cursor-pointer">
+          <span>📅</span> <span>Set Release Date &amp; Note</span>
+        </button>
+        <button type="button" onclick="closeCalendarCellOptionsMenu(); toggleAnnualClassic('${safeTitle}')" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-amber-950/60 text-yellow-300 font-semibold flex items-center gap-2 cursor-pointer">
+          <span>⭐</span> <span>${isClassic ? 'Unmark Annual Classic' : 'Mark Annual Classic'}</span>
+        </button>
+        <div class="border-t border-slate-800 my-0.5"></div>
+        <button type="button" onclick="closeCalendarCellOptionsMenu(); clearSmartScheduledMovieNight('${dateKey}', '${safeTitle}')" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-rose-950/70 text-rose-300 font-semibold flex items-center gap-2 cursor-pointer">
+          <span>🗑️</span> <span>Remove Movie</span>
+        </button>
+      `;
+
+      menu.classList.remove('hidden');
+      menu.classList.add('flex');
+
+      const rect = ev && ev.currentTarget ? ev.currentTarget.getBoundingClientRect() : { right: 200, bottom: 200, left: 100, top: 100 };
+      const mw = 224;
+      const mh = menu.offsetHeight || 270;
+      let left = Math.min(rect.right - mw, window.innerWidth - mw - 12);
+      if (left < 12) left = 12;
+      let top = rect.bottom + 6;
+      if (top + mh > window.innerHeight - 12) {
+        top = Math.max(12, rect.top - mh - 6);
+      }
+      menu.style.left = `${left}px`;
+      menu.style.top = `${top}px`;
+    }
+    window.openCalendarCellOptionsMenu = openCalendarCellOptionsMenu;
+
+    document.addEventListener('click', (e) => {
+      const menu = document.getElementById('calendarCellOptionsMenu');
+      if (menu && !menu.classList.contains('hidden') && !menu.contains(e.target)) {
+        closeCalendarCellOptionsMenu();
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeCalendarCellOptionsMenu();
+    });
+
     let smartModalMode = 'add';
     let smartModalReplaceTitle = '';
 
@@ -14526,6 +14745,7 @@
       if (confirmBtn) confirmBtn.disabled = true;
 
       renderSmartModalPendingRequests();
+      if (typeof renderSmartModalAnnualClassics === 'function') renderSmartModalAnnualClassics();
       updateSmartModalSaveLabels(smartModalSelectedDateKey);
 
       if (modal) modal.classList.remove('hidden');
@@ -18378,6 +18598,12 @@
         try { localStorage.setItem('brian_published_months', JSON.stringify(window.theaterPublishedMonths)); } catch(e) {}
       }
 
+      // Synchronize Annual Classics (Watched Every Year) from Firebase RTDB
+      if (data.annualClassics && typeof data.annualClassics === 'object') {
+        window.theaterAnnualClassics = Object.assign({}, window.theaterAnnualClassics || {}, data.annualClassics);
+        try { localStorage.setItem('brian_annual_classics', JSON.stringify(window.theaterAnnualClassics)); } catch(e) {}
+      }
+
       // Synchronize Annual Holiday Festivals (Halloween / Christmas) from Firebase RTDB
       if (data.annualFestivals && typeof data.annualFestivals === 'object') {
         window.theaterAnnualFestivals = Object.assign({}, window.theaterAnnualFestivals || {}, data.annualFestivals);
@@ -21469,9 +21695,9 @@
 
       siblings.sort((a, b) => {
         if (typeof a.marathonOrder === 'number' && typeof b.marathonOrder === 'number') return a.marathonOrder - b.marathonOrder;
-        const dateA = new Date(a.watchDate || a.date || '1/1/2000').getTime();
-        const dateB = new Date(b.watchDate || b.date || '1/1/2000').getTime();
-        if (dateA !== dateB) return dateA - dateB;
+        const tsA = Number(a.startMs) || new Date(a.watchDate || a.date || '1/1/2000').getTime();
+        const tsB = Number(b.startMs) || new Date(b.watchDate || b.date || '1/1/2000').getTime();
+        if (tsA !== tsB) return tsA - tsB;
         return (a.startTime || '').localeCompare(b.startTime || '');
       });
 
@@ -21803,14 +22029,34 @@
         return title.includes(q) || genre.includes(q) || year.includes(q) || overview.includes(q) || requester.includes(q) || col.includes(q) || (Boolean(normQ) && (normTitle.includes(normQ) || normOverview.includes(normQ)));
       });
 
+      // Collapse duplicate repeat-annual screenings into 1 clean card in All-Vault view
+      if (!activeVaultCollectionFilter && activeVaultYearFilter === 'all' && !activeVaultHolidayFilter) {
+        const seenByTitle = new Map();
+        currentFilteredVault.forEach(m => {
+          const nk = (typeof canonicalAnnualTitleKey === 'function') ? canonicalAnnualTitleKey(m.title) : normalizeTitleKey(m.title);
+          if (!nk) return;
+          const prev = seenByTitle.get(nk);
+          if (!prev) {
+            seenByTitle.set(nk, m);
+          } else {
+            const yrPrev = parseInt(getMovieScreeningYear(prev) || '0', 10);
+            const yrCur = parseInt(getMovieScreeningYear(m) || '0', 10);
+            if (yrCur > yrPrev || (yrCur === yrPrev && m.isScheduled && !prev.isScheduled)) {
+              seenByTitle.set(nk, m);
+            }
+          }
+        });
+        currentFilteredVault = Array.from(seenByTitle.values());
+      }
+
       if (activeVaultCollectionFilter) {
         currentFilteredVault.sort((a, b) => {
           const ordA = a.marathonOrder || 999;
           const ordB = b.marathonOrder || 999;
           if (ordA !== ordB) return ordA - ordB;
-          const dateA = new Date(a.watchDate || a.date || '1/1/2000').getTime();
-          const dateB = new Date(b.watchDate || b.date || '1/1/2000').getTime();
-          return dateA - dateB;
+          const tsA = Number(a.startMs) || new Date(a.watchDate || a.date || '1/1/2000').getTime();
+          const tsB = Number(b.startMs) || new Date(b.watchDate || b.date || '1/1/2000').getTime();
+          return tsA - tsB;
         });
       } else if (activeVaultHolidayFilter === 'marathon') {
         currentFilteredVault.sort((a, b) => {
@@ -21956,9 +22202,20 @@
               <img src="${escapeHtml(posterUrl)}" alt="${escapeHtml(cleanTitle)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null; this.src=getCinemaPlaceholder(this.alt);">
               <div class="absolute inset-0 bg-gradient-to-b from-slate-950/80 via-transparent to-slate-950/95 pointer-events-none"></div>
               
-              <!-- Top-Left Tag Badge: Marathon Sub-Card, Parent Hub, or TV Indicator -->
+              <!-- Top-Left Tag Badge: Marathon Sub-Card, Parent Hub, TV, or Annual Classic Indicator -->
               <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5 flex-wrap">
                 ${(m.marathonCollection || isShocktoberCol || isElmStreetSaga) ? `<button type="button" onclick="filterVaultToCollection('${escapeHtml((isElmStreetSaga ? 'A Nightmare on Elm Street Saga' : (isShocktoberCol ? (colYear === '2025' ? '2025 Shocktoberfest' : '2026 Shocktoberfest') : m.marathonCollection)) || (marathonGroup && marathonGroup.collectionName) || '2026 Shocktoberfest')}')" title="Filter to this Collection" class="px-2 py-0.5 rounded-lg ${colBtnClass} font-extrabold text-[10px] flex items-center gap-1 shadow-md transition cursor-pointer active:scale-95">${colIcon} ${colPrefix} • Film ${colBadgeInfo.order} of ${colBadgeInfo.total} ↗</button>` : (isMarathon ? `<button type="button" onclick="filterVaultToCollection('2025 Shocktoberfest')" title="Explore Marathon Sub-Cards" class="px-2 py-0.5 rounded-lg bg-gradient-to-r from-orange-950 to-amber-950 text-orange-300 hover:text-white border border-orange-700/80 hover:border-orange-400 font-extrabold text-[10px] flex items-center gap-1 shadow-md transition cursor-pointer active:scale-95">🎃 Shocktoberfest Hub • ${marathonInfo.count} Films ↗</button>` : (marathonGroup && marathonGroup.priority <= 5 ? `<button type="button" onclick="filterVaultToCollection('${escapeHtml(marathonGroup.collectionName)}')" title="Filter to ${escapeHtml(marathonGroup.name)}" class="px-2 py-0.5 rounded-lg ${marathonGroup.key === 'shocktober_2026' || marathonGroup.key === 'shocktober_2025' ? 'bg-gradient-to-r from-orange-950 via-amber-950 to-orange-950 text-orange-300 hover:text-white border border-orange-600/80 hover:border-orange-400' : 'bg-gradient-to-r from-amber-950 to-orange-950 text-amber-300 hover:text-white border border-amber-700/80 hover:border-amber-400'} font-extrabold text-[10px] flex items-center gap-1 shadow-md transition cursor-pointer active:scale-95">${marathonGroup.icon} ${escapeHtml(marathonGroup.badgeText)} ↗</button>` : ''))}
+                ${(() => {
+                  const annYrs = (typeof getAnnualRepeatYearsForTitle === 'function') ? getAnnualRepeatYearsForTitle(cleanTitle) : [];
+                  const isAnn = (typeof isAnnualClassicTitle === 'function') ? isAnnualClassicTitle(cleanTitle) : false;
+                  if (annYrs.length >= 2) {
+                    return `<span class="px-2 py-0.5 rounded-lg bg-amber-950/90 text-amber-200 border border-amber-400/60 font-extrabold text-[10px] shadow-md" title="Screened in ${annYrs.join(', ')}">🔁 Annual • ${annYrs.join(' • ')}</span>`;
+                  }
+                  if (isAnn) {
+                    return `<span class="px-2 py-0.5 rounded-lg bg-amber-950/90 text-amber-200 border border-amber-400/60 font-extrabold text-[10px] shadow-md" title="Marked as Annual Classic">⭐ Annual Classic</span>`;
+                  }
+                  return '';
+                })()}
                 ${isTv ? `<span class="px-2 py-0.5 rounded-lg bg-purple-950/90 text-purple-300 border border-purple-700 font-bold text-[10px]">📺 TV</span>` : ''}
               </div>
 
@@ -22700,9 +22957,10 @@
           // If both have different non-empty watch dates, check if separate annual screenings or collections
           const vDate = v.watchDate || v.date || '';
           if (vDate && watchDate && vDate !== watchDate) {
-            const vYear = (vDate.match(/\/(\d{4})$/) || [null, ''])[1];
-            const mYear = (watchDate.match(/\/(\d{4})$/) || [null, ''])[1];
+            const vYear = v.screeningYear ? String(v.screeningYear) : ((vDate.match(/\b((?:19|20)\d{2})\b/) || [null, ''])[1]);
+            const mYear = m.screeningYear ? String(m.screeningYear) : ((watchDate.match(/\b((?:19|20)\d{2})\b/) || [null, ''])[1]);
             if (vYear && mYear && vYear !== mYear) return false;
+            if (v.isScheduled && !v.isConcluded && mYear && (!vYear || vYear !== mYear)) return false;
             if (v.marathonCollection && m.marathonCollection && v.marathonCollection !== m.marathonCollection) return false;
           }
           return true;

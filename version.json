@@ -1,10 +1,10 @@
 {
-  "version": "4.11.45",
+  "version": "4.11.46",
   "releaseDate": "2026-12-02",
-  "title": "Brian's Theater v4.11.45",
+  "title": "Brian's Theater v4.11.46",
   "forceReload": true,
   "notes": [
-    "Moved Site Theme controls into a dedicated Admin tab.",
-    "Added 1-click theme preset buttons and cleaned Twitch Audio."
+    "Slimmed calendar boxes with floating Gear options menu.",
+    "Added Annual Classics shelf, Vault consolidation, and fixed 2026 order."
   ]
 }

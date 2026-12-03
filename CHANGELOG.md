@@ -1,5 +1,10 @@
 # Changelog
 
+## [4.11.46] - 2026-12-02
+- Slimmed calendar boxes with floating Gear options menu.
+- Fixed 2026 Christmas Festival chronological order and Polar Express date.
+- Added Annual Classics shelf, repeat-year badges, and Vault consolidation.
+
 ## [4.11.45] - 2026-12-02
 - Moved Site Theme controls into a dedicated Admin tab.
 - Added 1-click theme preset buttons for instant switching.
