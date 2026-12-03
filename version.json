@@ -1,10 +1,9 @@
 {
-  "version": "4.11.47",
+  "version": "4.11.48",
   "releaseDate": "2026-12-02",
-  "title": "Brian's Theater v4.11.47",
+  "title": "Brian's Theater v4.11.48",
   "forceReload": true,
   "notes": [
-    "Replaced rigid showtime dropdown with exact-minute time picker.",
-    "Added Right After (0m), +5m, +10m, and +15m quick-chain buttons."
+    "Synchronized version number across page title, badges, and service worker."
   ]
 }

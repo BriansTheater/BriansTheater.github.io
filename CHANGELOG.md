@@ -1,5 +1,8 @@
 # Changelog
 
+## [4.11.48] - 2026-12-02
+- Synchronized version number across title, badges, and service worker.
+
 ## [4.11.47] - 2026-12-02
 - Replaced rigid showtime dropdown with exact-minute time picker.
 - Added Right After, +5m, +10m, and +15m quick-chain buttons.
