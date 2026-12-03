@@ -1,10 +1,10 @@
 {
-  "version": "4.11.46",
+  "version": "4.11.47",
   "releaseDate": "2026-12-02",
-  "title": "Brian's Theater v4.11.46",
+  "title": "Brian's Theater v4.11.47",
   "forceReload": true,
   "notes": [
-    "Slimmed calendar boxes with floating Gear options menu.",
-    "Added Annual Classics shelf, Vault consolidation, and fixed 2026 order."
+    "Replaced rigid showtime dropdown with exact-minute time picker.",
+    "Added Right After (0m), +5m, +10m, and +15m quick-chain buttons."
   ]
 }

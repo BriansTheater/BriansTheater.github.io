@@ -1748,7 +1748,7 @@
               <h2 class="text-sm sm:text-base font-bold text-slate-100 truncate">Brian's Admin Control Studio</h2>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <span id="adminAppVersionBadge" class="app-version-badge text-[11px] px-2 py-0.5 rounded-lg bg-slate-800 text-sky-400 font-mono font-bold border border-slate-700">v4.11.46</span>
+              <span id="adminAppVersionBadge" class="app-version-badge text-[11px] px-2 py-0.5 rounded-lg bg-slate-800 text-sky-400 font-mono font-bold border border-slate-700">v4.11.47</span>
               <span class="text-[11px] px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-300 font-semibold border border-emerald-500/30 flex items-center gap-1 whitespace-nowrap">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
                 <span>Live Synced</span>
@@ -3220,7 +3220,7 @@
           <span>•</span>
           <span>Virtual Cinema Experience</span>
           <span>•</span>
-          <span id="footerAppVersionBadge" class="app-version-badge font-mono text-slate-400 font-bold bg-slate-900 px-2 py-0.5 rounded border border-slate-800">v4.11.46</span>
+          <span id="footerAppVersionBadge" class="app-version-badge font-mono text-slate-400 font-bold bg-slate-900 px-2 py-0.5 rounded border border-slate-800">v4.11.47</span>
           <span>•</span>
           <button type="button" onclick="showAppUpdateToast({ isUpdateAvailable: false, isUserInitiated: true })" class="text-amber-400 hover:text-amber-300 font-semibold cursor-pointer underline underline-offset-2 flex items-center gap-1 transition">
             <span>✨</span> <span>What's New</span>
@@ -3645,29 +3645,9 @@
           <input type="date" id="smartModalDateInput" onchange="updateSmartModalSaveLabels(this.value)" class="w-full mt-1 px-3 py-2 text-xs sm:text-sm rounded-lg bg-slate-900 border border-slate-700 text-slate-100 font-mono focus:border-emerald-400 outline-none">
         </div>
         <div>
-          <label class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Showtime (Pacific Time)</label>
-          <select id="smartModalStartTimeSelect" onchange="recalcSmartModalEndTime()" class="w-full mt-1 px-3 py-2 text-xs sm:text-sm rounded-lg bg-slate-900 border border-slate-700 text-slate-100 font-semibold focus:border-emerald-400 outline-none">
-            <option value="12:00 PM">12:00 PM PT</option>
-            <option value="1:00 PM">1:00 PM PT</option>
-            <option value="2:00 PM">2:00 PM PT</option>
-            <option value="3:00 PM">3:00 PM PT</option>
-            <option value="4:00 PM">4:00 PM PT</option>
-            <option value="5:00 PM">5:00 PM PT</option>
-            <option value="5:30 PM">5:30 PM PT</option>
-            <option value="6:00 PM">6:00 PM PT</option>
-            <option value="6:30 PM">6:30 PM PT</option>
-            <option value="7:00 PM" selected>7:00 PM PT (Standard)</option>
-            <option value="7:30 PM">7:30 PM PT</option>
-            <option value="8:00 PM">8:00 PM PT</option>
-            <option value="8:30 PM">8:30 PM PT</option>
-            <option value="9:00 PM">9:00 PM PT</option>
-            <option value="9:15 PM">9:15 PM PT (Double Feature)</option>
-            <option value="9:30 PM">9:30 PM PT</option>
-            <option value="10:00 PM">10:00 PM PT</option>
-            <option value="10:30 PM">10:30 PM PT</option>
-            <option value="11:00 PM">11:00 PM PT</option>
-            <option value="11:30 PM">11:30 PM PT</option>
-          </select>
+          <label for="smartModalStartTimeSelect" class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Showtime (Pacific Time)</label>
+          <input type="time" id="smartModalStartTimeSelect" value="19:00" onchange="recalcSmartModalEndTime()" oninput="recalcSmartModalEndTime()" class="w-full mt-1 px-3 py-2 text-xs sm:text-sm rounded-lg bg-slate-900 border border-slate-700 text-slate-100 font-mono font-semibold focus:border-emerald-400 outline-none [color-scheme:dark]">
+          <div id="smartModalChainTimeBar" class="hidden flex-wrap items-center gap-1 mt-1.5"></div>
         </div>
       </div>
 
@@ -5253,7 +5233,7 @@
   <!-- 459+ Past Movies Catalog Data is dynamically hydrated asynchronously via ensurePastMoviesCatalogLoaded() without blocking initial render -->
 
   <script>
-    const APP_VERSION = "4.11.46";
+    const APP_VERSION = "4.11.47";
     window.APP_VERSION = APP_VERSION;
     var vaultMovies = [];
     var communityRequests = [];
@@ -6723,6 +6703,10 @@
 
     // App Store Style Release Notes for Brian's Theater
     const APP_STORE_RELEASES = {
+      "4.11.47": [
+        "Replaced rigid showtime dropdown with exact-minute time picker.",
+        "Added Right After, +5m, +10m, and +15m quick-chain buttons."
+      ],
       "4.11.46": [
         "Slimmed calendar boxes with floating Gear options menu.",
         "Fixed 2026 Christmas Festival chronological order and Polar Express date.",
@@ -12714,7 +12698,51 @@
       return String(t || '').replace(/^[🎬🎥📽️\s]+/, '').toLowerCase().replace(/[^a-z0-9]/g, '');
     }
 
-    function computeNextFeatureStartTime(existingMovies, intermissionMins = 15) {
+    function to24HourTimeValue(str) {
+      if (!str) return '19:00';
+      const s = String(str).trim();
+      const m12 = s.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+      if (m12) {
+        let h = parseInt(m12[1], 10);
+        const min = parseInt(m12[2], 10);
+        const ap = m12[3].toUpperCase();
+        if (ap === 'PM' && h < 12) h += 12;
+        if (ap === 'AM' && h === 12) h = 0;
+        return `${String(h).padStart(2, '0')}:${String(min).padStart(2, '0')}`;
+      }
+      const m24 = s.match(/^(\d{1,2}):(\d{2})$/);
+      if (m24) {
+        return `${String(Math.min(23, parseInt(m24[1], 10))).padStart(2, '0')}:${m24[2]}`;
+      }
+      return '19:00';
+    }
+
+    function from24HourTimeValue(str) {
+      if (!str) return '7:00 PM';
+      const s = String(str).trim();
+      if (/am|pm/i.test(s)) return s;
+      const m = s.match(/^(\d{1,2}):(\d{2})$/);
+      if (!m) return '7:00 PM';
+      const h24 = parseInt(m[1], 10);
+      const min = m[2];
+      const ap = h24 >= 12 ? 'PM' : 'AM';
+      const h12 = h24 % 12 || 12;
+      return `${h12}:${min} ${ap}`;
+    }
+
+    function getSmartModalStartTime12h() {
+      const el = document.getElementById('smartModalStartTimeSelect');
+      return from24HourTimeValue((el && el.value) ? el.value : '19:00');
+    }
+
+    function setSmartModalStartTime(time12h) {
+      const el = document.getElementById('smartModalStartTimeSelect');
+      if (el) el.value = to24HourTimeValue(time12h);
+      if (typeof recalcSmartModalEndTime === 'function') recalcSmartModalEndTime();
+    }
+    window.setSmartModalStartTime = setSmartModalStartTime;
+
+    function computeNextFeatureStartTime(existingMovies, intermissionMins = 0) {
       const list = Array.isArray(existingMovies) ? existingMovies : [];
       if (list.length === 0) return '7:00 PM';
       let latestMins = -1;
@@ -12738,10 +12766,9 @@
         }
         if (endM !== null && endM > latestMins) latestMins = endM;
       });
-      if (latestMins < 0) return '9:15 PM';
-      let nextMins = latestMins + (intermissionMins || 15);
-      nextMins = Math.ceil(nextMins / 5) * 5;
-      nextMins = Math.min(23 * 60 + 45, nextMins);
+      if (latestMins < 0) return '9:00 PM';
+      let nextMins = latestMins + (Number(intermissionMins) || 0);
+      nextMins = Math.min(23 * 60 + 55, nextMins);
       const h24 = Math.floor(nextMins / 60);
       const mm = nextMins % 60;
       const ap = h24 >= 12 ? 'PM' : 'AM';
@@ -14678,18 +14705,33 @@
           defaultStartTime = matched.startTime || matched.time;
         }
       } else if (smartModalMode === 'add' && existingMovies.length > 0) {
-        defaultStartTime = computeNextFeatureStartTime(existingMovies, 15);
+        defaultStartTime = computeNextFeatureStartTime(existingMovies, 0);
       }
 
       if (startTimeSel) {
-        const hasOpt = Array.from(startTimeSel.options).some(o => o.value === defaultStartTime);
-        if (!hasOpt && defaultStartTime) {
-          const opt = document.createElement('option');
-          opt.value = defaultStartTime;
-          opt.textContent = `${defaultStartTime} PT (Auto)`;
-          startTimeSel.appendChild(opt);
+        startTimeSel.value = to24HourTimeValue(defaultStartTime);
+      }
+
+      const chainBar = document.getElementById('smartModalChainTimeBar');
+      if (chainBar) {
+        if (smartModalMode === 'add' && existingMovies.length > 0) {
+          const t0 = computeNextFeatureStartTime(existingMovies, 0);
+          const t5 = computeNextFeatureStartTime(existingMovies, 5);
+          const t10 = computeNextFeatureStartTime(existingMovies, 10);
+          const t15 = computeNextFeatureStartTime(existingMovies, 15);
+          chainBar.innerHTML = `
+            <button type="button" onclick="setSmartModalStartTime('${t0}')" class="px-2 py-0.5 rounded bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 border border-emerald-500/45 text-[10px] font-bold transition cursor-pointer">▶ Right After (${t0})</button>
+            <button type="button" onclick="setSmartModalStartTime('${t5}')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[10px] font-semibold transition cursor-pointer">+5m (${t5})</button>
+            <button type="button" onclick="setSmartModalStartTime('${t10}')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[10px] font-semibold transition cursor-pointer">+10m (${t10})</button>
+            <button type="button" onclick="setSmartModalStartTime('${t15}')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[10px] font-semibold transition cursor-pointer">+15m (${t15})</button>
+          `;
+          chainBar.classList.remove('hidden');
+          chainBar.classList.add('flex');
+        } else {
+          chainBar.classList.add('hidden');
+          chainBar.classList.remove('flex');
+          chainBar.innerHTML = '';
         }
-        startTimeSel.value = defaultStartTime;
       }
 
       if (headingEl) {
@@ -14708,7 +14750,7 @@
           lineupBanner.innerHTML = `
             <div class="flex items-center justify-between gap-2 text-violet-200 font-bold">
               <span>🎬 Existing Lineup on ${escapeHtml(smartModalSelectedDateKey)} (${existingMovies.length} ${existingMovies.length === 1 ? 'Movie' : 'Movies'}):</span>
-              <span class="text-[10px] font-mono text-amber-300">Auto-chaining after last feature + 15m</span>
+              <span class="text-[10px] font-mono text-emerald-300">Starts right after last feature (0m–15m options)</span>
             </div>
             <div class="flex flex-col gap-1 mt-0.5">
               ${existingMovies.map((em, i) => `
@@ -15055,7 +15097,7 @@
 
     function recalcSmartModalEndTime() {
       if (!smartModalSelectedMetadata) return;
-      const startTimeStr = document.getElementById('smartModalStartTimeSelect')?.value || '7:00 PM';
+      const startTimeStr = getSmartModalStartTime12h();
       const endTimeStr = calculateEndTimeFromStartAndRuntime(startTimeStr, smartModalSelectedMetadata.runtimeMinutes);
       smartModalSelectedMetadata.calcEndTimeStr = endTimeStr;
       const endEl = document.getElementById('smartModalPreviewEndTime');
@@ -15063,7 +15105,7 @@
     }
 
     function applySmartModalMetadata(meta) {
-      const startTimeStr = document.getElementById('smartModalStartTimeSelect')?.value || '7:00 PM';
+      const startTimeStr = getSmartModalStartTime12h();
       meta.calcEndTimeStr = calculateEndTimeFromStartAndRuntime(startTimeStr, meta.runtimeMinutes);
       smartModalSelectedMetadata = meta;
 
@@ -15174,7 +15216,7 @@
       }
 
       const rawDateKey = document.getElementById('smartModalDateInput')?.value || smartModalSelectedDateKey;
-      const startTimeStr = document.getElementById('smartModalStartTimeSelect')?.value || '7:00 PM';
+      const startTimeStr = getSmartModalStartTime12h();
       const meta = smartModalSelectedMetadata;
       const endTimeStr = calculateEndTimeFromStartAndRuntime(startTimeStr, meta.runtimeMinutes);
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## [4.11.47] - 2026-12-02
+- Replaced rigid showtime dropdown with exact-minute time picker.
+- Added Right After, +5m, +10m, and +15m quick-chain buttons.
+
 ## [4.11.46] - 2026-12-02
 - Slimmed calendar boxes with floating Gear options menu.
 - Fixed 2026 Christmas Festival chronological order and Polar Express date.
