@@ -1,5 +1,9 @@
 # Changelog
 
+## [4.11.52] - 2026-12-03
+- Fixed smartphone poster sync so Studio changes show immediately.
+- Fixed saving custom posters for titles with periods.
+
 ## [4.11.51] - 2026-12-03
 - Fixed Upcoming Lineup Gallery clicks on apostrophe titles.
 - Switched Report Card streaks to consecutive movies watched.
