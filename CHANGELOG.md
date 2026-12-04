@@ -1,5 +1,9 @@
 # Changelog
 
+## [4.11.51] - 2026-12-03
+- Fixed Upcoming Lineup Gallery clicks on apostrophe titles.
+- Switched Report Card streaks to consecutive movies watched.
+
 ## [4.11.50] - 2026-12-03
 - Added Theater Attendance Report Card under the Other tab.
 - Added selectable VS comparisons, streak counters, and member tracking.

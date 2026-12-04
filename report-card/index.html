@@ -260,6 +260,7 @@
     };
 
     let state = { totalMovies: 175, updatedAt: 0, members: {} };
+    let screeningDates = [];
     let vsLeftId = "dwarf";
     let vsRightId = "soul";
     let cardUi = {
@@ -305,30 +306,40 @@
       const missedRate = (missedCount / total) * 100;
       const grade = getLetterGrade(rate);
 
-      // Streak Counter: Days clean since most recent incident (and days since last miss)
+      // Streak Counter: Consecutive movies watched without missing (and on-time streak)
       const sortedDesc = [...logs].filter(l => l && l.date).sort((a, b) => b.date.localeCompare(a.date));
-      const todayMs = new Date(new Date().toISOString().slice(0, 10) + "T00:00:00Z").getTime();
-      const daysSince = (iso) => {
-        if (!iso) return null;
-        const ms = new Date(iso + "T00:00:00Z").getTime();
-        if (isNaN(ms)) return null;
-        return Math.max(0, Math.round((todayMs - ms) / 86400000));
-      };
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const screeningSet = new Set(screeningDates.filter(d => d <= todayIso));
+      Object.values(state.members || {}).forEach(m => {
+        const mLogs = Array.isArray(m?.logs) ? m.logs : Object.values(m?.logs || {});
+        mLogs.forEach(l => {
+          if (l && l.date && /^\d{4}-\d{2}-\d{2}$/.test(l.date) && l.date <= todayIso) {
+            screeningSet.add(l.date);
+          }
+        });
+      });
+      const allScreenings = [...screeningSet].sort();
       const lastIncident = sortedDesc[0] || null;
       const lastMiss = sortedDesc.find(l => l.missed) || null;
-      const cleanDays = lastIncident ? daysSince(lastIncident.date) : null;
-      const noMissDays = lastMiss ? daysSince(lastMiss.date) : null;
+      const lastMissDate = lastMiss ? lastMiss.date : null;
+      const watchedStreak = !lastMiss
+        ? attendedCount
+        : Math.min(attendedCount, allScreenings.filter(d => d > lastMiss.date && d <= todayIso).length);
+      const onTimeStreak = !lastIncident
+        ? attendedCount
+        : Math.min(attendedCount, allScreenings.filter(d => d > lastIncident.date && d <= todayIso).length);
 
       // Fun Cinema Award Badges
       const badges = [];
       if (rate >= 95) badges.push({ icon: "⭐", label: "Honor Roll", cls: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30" });
       else if (rate >= 90) badges.push({ icon: "🎟️", label: "VIP Regular", cls: "bg-sky-500/15 text-sky-300 border-sky-500/30" });
-      if (cleanDays === null || cleanDays >= 14) badges.push({ icon: "🔥", label: cleanDays === null ? "Perfect Record" : `${cleanDays}d Clean Streak`, cls: "bg-amber-500/15 text-amber-300 border-amber-500/30" });
+      if (!lastMiss && attendedCount >= 5) badges.push({ icon: "🔥", label: "Perfect Attendance", cls: "bg-amber-500/15 text-amber-300 border-amber-500/30" });
+      else if (watchedStreak >= 5) badges.push({ icon: "🔥", label: `${watchedStreak}-Movie Streak`, cls: "bg-amber-500/15 text-amber-300 border-amber-500/30" });
       if (lateCount >= 10) badges.push({ icon: "⏰", label: "Fashionably Late", cls: "bg-orange-500/15 text-orange-300 border-orange-500/30" });
       if (missedCount >= 30) badges.push({ icon: "👻", label: "Ghost Mode", cls: "bg-rose-500/15 text-rose-300 border-rose-500/30" });
       if (logs.some(l => /2nd showing/i.test(l.notes || ""))) badges.push({ icon: "🎬", label: "2nd Showing Save", cls: "bg-violet-500/15 text-violet-300 border-violet-500/30" });
 
-      return { logs: sortedDesc, total, lateCount, missedCount, attendedCount, rate, lateRate, missedRate, grade, cleanDays, noMissDays, badges };
+      return { logs: sortedDesc, total, lateCount, missedCount, attendedCount, rate, lateRate, missedRate, grade, watchedStreak, onTimeStreak, lastMissDate, badges };
     }
 
     function updateAdminUI() {
@@ -370,14 +381,13 @@
         const m = membersMap[id];
         const st = computeMemberStats(m);
         const isSelected = id === vsLeftId || id === vsRightId;
-        const streakTxt = st.cleanDays === null ? "Clean" : `${st.cleanDays}d`;
         return `
           <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-2xl border text-xs font-bold transition ${isSelected ? "bg-slate-900 border-amber-400/50 text-white shadow" : "bg-slate-950/70 border-slate-800 text-slate-300"}">
-            <button type="button" class="roster-pick-btn flex items-center gap-1.5" data-id="${esc(id)}">
+            <button type="button" class="roster-pick-btn flex items-center gap-1.5" data-id="${esc(id)}" title="${st.watchedStreak} consecutive movies watched">
               <span>${esc(m.avatar || "🎬")}</span>
               <span>${esc(m.name)}</span>
               <span class="px-1.5 py-0.5 rounded-md border text-[10px] font-black ${st.grade.badge}">${st.grade.letter} · ${st.rate.toFixed(1)}%</span>
-              <span class="text-[10px] text-amber-300 font-mono">🔥${streakTxt}</span>
+              <span class="text-[10px] text-amber-300 font-mono">🔥 ${st.watchedStreak} mov</span>
             </button>
             ${isAdmin ? `<button type="button" class="roster-edit-btn text-slate-400 hover:text-white text-[11px] pl-1 border-l border-slate-800" data-edit-member="${esc(id)}" title="Edit member">✏️</button>` : ""}
           </div>
@@ -425,9 +435,9 @@
 
       document.getElementById("vsCompareBar").innerHTML = `
         <div class="flex items-center justify-between gap-2 text-xs font-extrabold flex-wrap">
-          <span class="${thL.text}">${esc(mL.avatar || "🎬")} ${esc(mL.name)}: ${sL.rate.toFixed(2)}% (🔥 ${sL.cleanDays === null ? "All Clear" : sL.cleanDays + "d streak"})</span>
+          <span class="${thL.text}">${esc(mL.avatar || "🎬")} ${esc(mL.name)}: ${sL.rate.toFixed(2)}% (🔥 ${sL.watchedStreak} ${sL.watchedStreak === 1 ? "movie" : "movies"})</span>
           <span class="px-2.5 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30">${esc(leaderTxt)}</span>
-          <span class="${thR.text}">${esc(mR.avatar || "🎬")} ${esc(mR.name)}: ${sR.rate.toFixed(2)}% (🔥 ${sR.cleanDays === null ? "All Clear" : sR.cleanDays + "d streak"})</span>
+          <span class="${thR.text}">${esc(mR.avatar || "🎬")} ${esc(mR.name)}: ${sR.rate.toFixed(2)}% (🔥 ${sR.watchedStreak} ${sR.watchedStreak === 1 ? "movie" : "movies"})</span>
         </div>
         <div class="h-3 w-full rounded-full bg-slate-900 overflow-hidden flex border border-slate-800">
           <div class="h-full ${thL.bar} transition-all duration-500" style="width:${leftPctWidth}%"></div>
@@ -455,8 +465,10 @@
         return true;
       });
 
-      const streakMain = stats.cleanDays === null ? "All Clear" : `${stats.cleanDays}d`;
-      const streakSub = stats.noMissDays === null ? "0 misses logged" : `${stats.noMissDays}d since last miss`;
+      const streakMain = `${stats.watchedStreak} ${stats.watchedStreak === 1 ? "Movie" : "Movies"}`;
+      const streakSub = !stats.lastMissDate
+        ? "0 misses logged"
+        : (stats.watchedStreak === 0 ? `Missed ${stats.lastMissDate}` : `${stats.onTimeStreak} on-time · miss ${stats.lastMissDate}`);
 
       container.innerHTML = `
         <div class="flex items-start justify-between gap-3">
@@ -485,7 +497,7 @@
             <div class="text-[10px] text-slate-500">${stats.attendedCount} / ${stats.total}</div>
           </div>
           <div class="rounded-2xl bg-slate-950/80 border border-amber-500/25 p-3">
-            <div class="text-[10px] font-bold uppercase tracking-wider text-amber-300/90">🔥 Streak</div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-amber-300/90">🔥 Watch Streak</div>
             <div class="text-lg font-black text-amber-300 font-mono">${streakMain}</div>
             <div class="text-[10px] text-slate-400 truncate">${streakSub}</div>
           </div>
@@ -697,6 +709,39 @@
       }
     }
 
+    async function loadScreeningDates() {
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const dateSet = new Set();
+      try {
+        const [schedRes, plannerRes] = await Promise.allSettled([
+          fetch(`${RTDB_BASE}/officialSchedule.json?auth=${FIREBASE_SECRET_KEY}`),
+          fetch(`${RTDB_BASE}/seasonPlanner/moviesByDate.json?auth=${FIREBASE_SECRET_KEY}`)
+        ]);
+        if (schedRes.status === "fulfilled" && schedRes.value.ok) {
+          const schedData = await schedRes.value.json();
+          const items = Array.isArray(schedData) ? schedData : Object.values(schedData || {});
+          items.forEach(item => {
+            if (!item || !item.dateKey) return;
+            if (/^\d{4}-\d{2}-\d{2}$/.test(item.dateKey) && item.dateKey <= todayIso && item.status !== "POSTPONED" && item.status !== "CANCELLED") {
+              dateSet.add(item.dateKey);
+            }
+          });
+        }
+        if (plannerRes.status === "fulfilled" && plannerRes.value.ok) {
+          const plannerData = await plannerRes.value.json();
+          if (plannerData && typeof plannerData === "object") {
+            Object.keys(plannerData).forEach(k => {
+              if (/^\d{4}-\d{2}-\d{2}$/.test(k) && k <= todayIso) {
+                dateSet.add(k);
+              }
+            });
+          }
+        }
+        screeningDates = [...dateSet].sort();
+        renderAll();
+      } catch (_) {}
+    }
+
     async function loadVaultTitles() {
       try {
         const res = await fetch(`${RTDB_BASE}/vault.json?auth=${FIREBASE_SECRET_KEY}&shallow=true`);
@@ -841,6 +886,7 @@
 
     initFirebaseAuth();
     loadInitialData().then(loadVaultTitles);
+    loadScreeningDates();
   </script>
 </body>
 </html>

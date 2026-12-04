@@ -4,7 +4,7 @@
   <base target="_top">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Brian's Theater v4.11.50 — Virtual Cinema</title>
+  <title>Brian's Theater v4.11.51 — Virtual Cinema</title>
   
   <!-- High-Priority Resource Preconnects for Accelerated Network Delivery -->
   <link rel="preconnect" href="https://image.tmdb.org" crossorigin>
@@ -1781,7 +1781,7 @@
               <h2 class="text-sm sm:text-base font-bold text-slate-100 truncate">Brian's Admin Control Studio</h2>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <span id="adminAppVersionBadge" class="app-version-badge text-[11px] px-2 py-0.5 rounded-lg bg-slate-800 text-sky-400 font-mono font-bold border border-slate-700">v4.11.50</span>
+              <span id="adminAppVersionBadge" class="app-version-badge text-[11px] px-2 py-0.5 rounded-lg bg-slate-800 text-sky-400 font-mono font-bold border border-slate-700">v4.11.51</span>
               <span class="text-[11px] px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-300 font-semibold border border-emerald-500/30 flex items-center gap-1 whitespace-nowrap">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
                 <span>Live Synced</span>
@@ -3253,7 +3253,7 @@
           <span>•</span>
           <span>Virtual Cinema Experience</span>
           <span>•</span>
-          <span id="footerAppVersionBadge" class="app-version-badge font-mono text-slate-400 font-bold bg-slate-900 px-2 py-0.5 rounded border border-slate-800">v4.11.50</span>
+          <span id="footerAppVersionBadge" class="app-version-badge font-mono text-slate-400 font-bold bg-slate-900 px-2 py-0.5 rounded border border-slate-800">v4.11.51</span>
           <span>•</span>
           <button type="button" onclick="showAppUpdateToast({ isUpdateAvailable: false, isUserInitiated: true })" class="text-amber-400 hover:text-amber-300 font-semibold cursor-pointer underline underline-offset-2 flex items-center gap-1 transition">
             <span>✨</span> <span>What's New</span>
@@ -3428,7 +3428,7 @@
           <span>🔄</span> <span>Update</span>
         </button>
       </div>
-      <span id="sidebarAppVersionBadge" class="app-version-badge px-2 py-0.5 rounded-md bg-slate-900 text-sky-400 border border-slate-800">v4.11.50</span>
+      <span id="sidebarAppVersionBadge" class="app-version-badge px-2 py-0.5 rounded-md bg-slate-900 text-sky-400 border border-slate-800">v4.11.51</span>
     </div>
   </aside>
 
@@ -5002,7 +5002,7 @@
           <div>
             <div class="flex items-center gap-2">
               <h3 id="updateToastTitle" class="text-base sm:text-lg font-black text-slate-100">Update Alerts</h3>
-              <span id="updateToastBadge" class="app-version-badge text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/40">v4.11.50</span>
+              <span id="updateToastBadge" class="app-version-badge text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/40">v4.11.51</span>
             </div>
             <p id="updateToastSubtitle" class="text-xs text-slate-400 mt-0.5">Summary of latest updates:</p>
           </div>
@@ -5266,7 +5266,7 @@
   <!-- 459+ Past Movies Catalog Data is dynamically hydrated asynchronously via ensurePastMoviesCatalogLoaded() without blocking initial render -->
 
   <script>
-    const APP_VERSION = "4.11.50";
+    const APP_VERSION = "4.11.51";
     window.APP_VERSION = APP_VERSION;
     var vaultMovies = [];
     var communityRequests = [];
@@ -6736,6 +6736,10 @@
 
     // App Store Style Release Notes for Brian's Theater
     const APP_STORE_RELEASES = {
+      "4.11.51": [
+        "Fixed Upcoming Lineup Gallery clicks on apostrophe titles.",
+        "Switched Report Card streaks to consecutive movies watched."
+      ],
       "4.11.50": [
         "Added Theater Attendance Report Card under the Other tab.",
         "Added selectable VS comparisons, streak counters, and member tracking."
@@ -16749,14 +16753,14 @@
           : (isPostponed ? 'border-amber-500/40 bg-slate-900' : 'border-slate-800 bg-slate-900 hover:border-amber-400/80');
 
         const clickHandler = adminGalleryBulkSelectMode
-          ? `toggleAdminGalleryItemSelection('${escapeHtml(cleanTitle)}', event)`
-          : `selectMovieFromMediaStudio('${escapeHtml(cleanTitle)}', 'artwork')`;
+          ? `toggleAdminGalleryItemSelection(this.dataset.title, event)`
+          : `selectMovieFromMediaStudio(this.dataset.title, 'artwork')`;
 
         return `
-          <div onclick="${clickHandler}" class="cursor-pointer group/art p-2 rounded-xl border ${cardBorderClass} transition flex flex-col gap-1.5 shadow-md relative select-none">
+          <div data-title="${escapeHtml(cleanTitle)}" onclick="${clickHandler}" class="cursor-pointer group/art p-2 rounded-xl border ${cardBorderClass} transition flex flex-col gap-1.5 shadow-md relative select-none">
             ${adminGalleryBulkSelectMode ? `
               <div class="absolute top-3 left-3 z-20 flex items-center justify-center">
-                <input type="checkbox" ${isSelected ? 'checked' : ''} onclick="event.stopPropagation(); toggleAdminGalleryItemSelection('${escapeHtml(cleanTitle)}', event);" class="w-4 h-4 rounded text-amber-500 focus:ring-amber-400 bg-slate-950 border-2 border-amber-400 cursor-pointer shadow-md">
+                <input type="checkbox" data-title="${escapeHtml(cleanTitle)}" ${isSelected ? 'checked' : ''} onclick="event.stopPropagation(); toggleAdminGalleryItemSelection(this.dataset.title, event);" class="w-4 h-4 rounded text-amber-500 focus:ring-amber-400 bg-slate-950 border-2 border-amber-400 cursor-pointer shadow-md">
               </div>
             ` : ''}
             <div class="relative w-full aspect-[16/10] rounded-lg overflow-hidden bg-black border ${isSelected ? 'border-amber-400/60' : 'border-slate-800'}">
@@ -17025,7 +17029,7 @@
         return `
           <label class="flex items-center justify-between p-2 rounded-xl bg-slate-900/60 border ${isChecked ? 'border-amber-500/60 bg-amber-950/20' : 'border-slate-800'} hover:border-slate-700 cursor-pointer transition select-none">
             <div class="flex items-center gap-2.5 min-w-0">
-              <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleBulkModalTitleCheckbox('${escapeHtml(t)}', this.checked)" class="w-4 h-4 rounded text-amber-500 focus:ring-amber-400 bg-slate-950 border-slate-700 cursor-pointer shrink-0">
+              <input type="checkbox" data-title="${escapeHtml(t)}" ${isChecked ? 'checked' : ''} onchange="toggleBulkModalTitleCheckbox(this.dataset.title, this.checked)" class="w-4 h-4 rounded text-amber-500 focus:ring-amber-400 bg-slate-950 border-slate-700 cursor-pointer shrink-0">
               <img src="${escapeHtml(art)}" class="w-7 h-9 rounded object-cover bg-black border border-slate-800 shrink-0" onerror="this.src=getCinemaPlaceholder(this.alt);">
               <span class="text-xs font-semibold ${isChecked ? 'text-amber-300 font-bold' : 'text-slate-200'} truncate" title="${escapeHtml(t)}">${escapeHtml(t)}</span>
             </div>

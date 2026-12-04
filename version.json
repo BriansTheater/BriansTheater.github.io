@@ -1,10 +1,10 @@
 {
-  "version": "4.11.50",
+  "version": "4.11.51",
   "releaseDate": "2026-12-03",
-  "title": "Brian's Theater v4.11.50",
+  "title": "Brian's Theater v4.11.51",
   "forceReload": true,
   "notes": [
-    "Added Theater Attendance Report Card under the Other tab.",
-    "Added selectable VS comparisons, streak counters, and member tracking."
+    "Fixed Upcoming Lineup Gallery clicks on apostrophe titles.",
+    "Switched Report Card streaks to consecutive movies watched."
   ]
 }
