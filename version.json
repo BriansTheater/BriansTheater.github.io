@@ -1,9 +1,10 @@
 {
-  "version": "4.11.48",
-  "releaseDate": "2026-12-02",
-  "title": "Brian's Theater v4.11.48",
+  "version": "4.11.49",
+  "releaseDate": "2026-12-03",
+  "title": "Brian's Theater v4.11.49",
   "forceReload": true,
   "notes": [
-    "Synchronized version number across page title, badges, and service worker."
+    "Synced app, package, and overlay versions to v4.11.49.",
+    "Removed unused legacy HTML demos and workspace clutter."
   ]
 }

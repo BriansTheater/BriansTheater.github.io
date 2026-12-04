@@ -1,5 +1,9 @@
 # Changelog
 
+## [4.11.49] - 2026-12-03
+- Synced app, package, and overlay versions to v4.11.49.
+- Removed unused legacy HTML demos and workspace clutter.
+
 ## [4.11.48] - 2026-12-02
 - Synchronized version number across title, badges, and service worker.
 
