@@ -1,10 +1,10 @@
 {
-  "version": "4.11.49",
+  "version": "4.11.50",
   "releaseDate": "2026-12-03",
-  "title": "Brian's Theater v4.11.49",
+  "title": "Brian's Theater v4.11.50",
   "forceReload": true,
   "notes": [
-    "Synced app, package, and overlay versions to v4.11.49.",
-    "Removed unused legacy HTML demos and workspace clutter."
+    "Added Theater Attendance Report Card under the Other tab.",
+    "Added selectable VS comparisons, streak counters, and member tracking."
   ]
 }

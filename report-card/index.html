@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Theater Attendance Report Card — Brian's Theater</title>
+  <link rel="icon" type="image/png" href="../icons/icon-192.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <style>
+    body {
+      background: radial-gradient(circle at top left, rgba(16,185,129,0.08), transparent 38%),
+                  radial-gradient(circle at top right, rgba(244,63,94,0.08), transparent 38%),
+                  #070b14;
+      color: #f1f5f9;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .glass-card {
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.92) 0%, rgba(9, 13, 24, 0.96) 100%);
+      backdrop-filter: blur(16px);
+    }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); border-radius: 999px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.3); border-radius: 999px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.55); }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-amber-400/30 selection:text-amber-200 overflow-x-hidden">
+  <div id="toastBox" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-5 sm:py-7 flex flex-col gap-5">
+    <!-- Top Header -->
+    <header class="glass-card rounded-3xl border border-slate-800/90 p-4 sm:p-6 shadow-2xl flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div class="flex flex-col gap-2">
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <a href="../" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-xs font-bold text-slate-300 transition">
+            <span>&larr;</span>
+            <span>Back to Brian's Theater</span>
+          </a>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-amber-400/15 text-amber-300 border border-amber-400/30">
+            <span>🎓</span>
+            <span>Live Attendance &amp; Punctuality</span>
+          </span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white flex items-center gap-2.5">
+          <span>🎬 Theater Attendance Report Card</span>
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-400">
+          Compare attendance grades, punctuality streaks, and screening logs head-to-head across any tracked viewers.
+        </p>
+      </div>
+
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-slate-950/80 border border-slate-800 text-xs font-bold text-slate-200">
+          <span class="text-slate-400">Total Screenings:</span>
+          <span id="hdrTotalMovies" class="font-mono text-amber-300 text-sm font-black">175</span>
+          <button id="btnBumpTotalMovies" type="button" title="Add +1 screening" class="hidden admin-only ml-1 px-2 py-0.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-300 border border-emerald-500/40 text-[11px] font-black transition">+1</button>
+          <button id="btnEditTotalMovies" type="button" title="Edit total screenings" class="hidden admin-only px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[11px] font-bold transition">Edit</button>
+        </div>
+
+        <button id="btnOpenLogModal" type="button" class="hidden admin-only px-4 py-2.5 rounded-2xl font-black text-xs sm:text-sm bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 hover:from-amber-400 hover:to-rose-400 text-slate-950 shadow-lg shadow-amber-500/20 transition flex items-center gap-1.5">
+          <span>+</span>
+          <span>Log Late / Missed</span>
+        </button>
+
+        <button id="btnOpenMemberModal" type="button" class="hidden admin-only px-3.5 py-2.5 rounded-2xl font-bold text-xs sm:text-sm bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/40 transition flex items-center gap-1.5">
+          <span>+</span>
+          <span>Add Member</span>
+        </button>
+
+        <button id="btnAdminAuth" type="button" class="px-3.5 py-2.5 rounded-2xl font-bold text-xs bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-slate-700 transition">
+          🔐 Admin Sign-In
+        </button>
+      </div>
+    </header>
+
+    <!-- User-Selectable VS Arena Bar + Quick Roster -->
+    <section class="glass-card rounded-3xl border border-slate-800/90 p-4 sm:p-5 shadow-xl flex flex-col gap-4">
+      <!-- All-Members Roster Strip -->
+      <div class="flex items-center justify-between gap-3 flex-wrap">
+        <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Tracked Viewers Roster</span>
+        <span id="liveSyncBadge" class="text-[11px] font-mono text-emerald-400/90">● Live Synced</span>
+      </div>
+      <div id="memberRosterStrip" class="flex items-center gap-2 flex-wrap"></div>
+
+      <!-- Selectors + VS Tug-of-War Bar -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center pt-2 border-t border-slate-800/80">
+        <div class="lg:col-span-4 flex items-center gap-2">
+          <label for="vsSelectLeft" class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 shrink-0">Left:</label>
+          <select id="vsSelectLeft" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/60"></select>
+        </div>
+
+        <div class="lg:col-span-4 flex items-center justify-center gap-2">
+          <button id="btnSwapVs" type="button" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-extrabold text-amber-300 transition flex items-center gap-1.5 shadow">
+            <span>⇄</span>
+            <span>Swap VS</span>
+          </button>
+        </div>
+
+        <div class="lg:col-span-4 flex items-center gap-2">
+          <label for="vsSelectRight" class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 shrink-0">Right:</label>
+          <select id="vsSelectRight" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-rose-500/60"></select>
+        </div>
+      </div>
+
+      <div id="vsCompareBar" class="rounded-2xl bg-slate-950/80 border border-slate-800/90 p-3.5 flex flex-col gap-2"></div>
+    </section>
+
+    <!-- Side-by-Side VS Report Cards -->
+    <section class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+      <article id="vsCardLeft" class="glass-card rounded-3xl border border-emerald-500/30 p-4 sm:p-6 shadow-2xl flex flex-col gap-4"></article>
+      <article id="vsCardRight" class="glass-card rounded-3xl border border-rose-500/30 p-4 sm:p-6 shadow-2xl flex flex-col gap-4"></article>
+    </section>
+
+    <!-- Monthly Trends Head-to-Head Chart -->
+    <section id="monthlyTrendsCard" class="glass-card rounded-3xl border border-slate-800/90 p-4 sm:p-6 shadow-xl flex flex-col gap-4"></section>
+  </main>
+
+  <!-- Modal: Add / Edit Incident -->
+  <div id="rcIncidentModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card w-full max-w-lg rounded-3xl border border-slate-700/80 p-5 sm:p-6 shadow-2xl flex flex-col gap-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h2 id="rcIncidentModalTitle" class="text-lg font-black text-white">Log Late / Missed Screening</h2>
+        <button id="btnCloseIncidentModal" type="button" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
+      </div>
+      <form id="rcIncidentForm" class="flex flex-col gap-3.5">
+        <input type="hidden" id="incEditId" />
+        <input type="hidden" id="incOrigMemberId" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Member</label>
+            <select id="incMemberSelect" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm font-bold text-white"></select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Screening Date</label>
+            <input id="incDateInput" type="date" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm font-bold text-white" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Movie Title</label>
+          <input id="incTitleInput" type="text" list="vaultMovieTitlesList" required placeholder="Start typing movie title..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm font-bold text-white" />
+          <datalist id="vaultMovieTitlesList"></datalist>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 cursor-pointer">
+            <input id="incLateCheck" type="checkbox" class="w-4 h-4 accent-amber-400" />
+            <span class="text-sm font-bold text-amber-300">⏰ Late</span>
+          </label>
+          <label class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 cursor-pointer">
+            <input id="incMissedCheck" type="checkbox" class="w-4 h-4 accent-rose-500" />
+            <span class="text-sm font-bold text-rose-300">👻 Missed</span>
+          </label>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Arrival Time (optional)</label>
+          <div class="flex items-center gap-2">
+            <input id="incArrivalInput" type="text" placeholder="e.g. 7:04:10 PM" class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm font-bold text-white" />
+            <button id="btnStampNow" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-amber-300">⏱️ Now</button>
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Notes</label>
+          <textarea id="incNotesInput" rows="2" placeholder="Optional context (e.g. showed up for 2nd showing)..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-200"></textarea>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
+          <button id="btnCancelIncidentModal" type="button" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-300">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-xs font-black text-slate-950 shadow-lg">Save Entry</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add / Edit Member -->
+  <div id="rcMemberModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card w-full max-w-md rounded-3xl border border-slate-700/80 p-5 sm:p-6 shadow-2xl flex flex-col gap-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h2 id="rcMemberModalTitle" class="text-lg font-black text-white">Add Tracked Member</h2>
+        <button id="btnCloseMemberModal" type="button" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
+      </div>
+      <form id="rcMemberForm" class="flex flex-col gap-3.5">
+        <input type="hidden" id="memEditId" />
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Display Name</label>
+          <input id="memNameInput" type="text" required placeholder="e.g. Kevin" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm font-bold text-white" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Avatar Emoji</label>
+            <input id="memAvatarInput" type="text" maxlength="4" value="🎬" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm font-bold text-white text-center" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Card Accent</label>
+            <select id="memAccentSelect" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm font-bold text-white">
+              <option value="emerald">Emerald</option>
+              <option value="rose">Crimson / Rose</option>
+              <option value="sky">Sky Blue</option>
+              <option value="amber">Gold / Amber</option>
+              <option value="violet">Violet</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Joined at Screening # (Offset)</label>
+          <input id="memJoinedOffsetInput" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm font-bold text-white" />
+          <p class="text-[11px] text-slate-400 mt-1">0 = tracked from screening #1. Set to current Total Screenings for brand-new members so they start at 100%.</p>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800">
+          <button id="btnDeleteMember" type="button" class="hidden px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-xs font-bold text-rose-300">Delete</button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button id="btnCancelMemberModal" type="button" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-300">Cancel</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-cyan-400 hover:from-sky-400 hover:to-cyan-300 text-xs font-black text-slate-950 shadow-lg">Save Member</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Edit Total Screenings -->
+  <div id="rcTotalModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card w-full max-w-sm rounded-3xl border border-slate-700/80 p-5 shadow-2xl flex flex-col gap-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h2 class="text-base font-black text-white">Edit Total Screenings</h2>
+        <button id="btnCloseTotalModal" type="button" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
+      </div>
+      <form id="rcTotalForm" class="flex flex-col gap-3">
+        <input id="totMoviesInput" type="number" min="1" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-base font-mono font-black text-amber-300" />
+        <div class="flex items-center justify-end gap-2">
+          <button id="btnCancelTotalModal" type="button" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-300">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-xs font-black text-slate-950">Update</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const FIREBASE_SECRET_KEY = "VHTpghPbEcnrEoLsspt9h2XwXh63r6pPchCLEymd";
+    const RTDB_BASE = "https://brianstheater-default-rtdb.firebaseio.com/theaterSync";
+    const AUTHORIZED_ADMIN_EMAILS = [
+      "briandivacox@gmail.com",
+      "brian@brianstheater.com",
+      "brian.diva.cox@gmail.com"
+    ];
+    const firebaseConfig = {
+      apiKey: ["AIzaSyBUESvJyHY", "UrVX13AyzHjiryFr5-GI95cU"].join(""),
+      authDomain: "brianstheater.firebaseapp.com",
+      projectId: "brianstheater",
+      storageBucket: "brianstheater.firebasestorage.app",
+      messagingSenderId: "165832035971",
+      appId: "1:165832035971:web:f1363499a1aed843e455b6",
+      measurementId: "G-8MTTLR7R5N"
+    };
+
+    const ACCENT_THEMES = {
+      emerald: { border: "border-emerald-500/35", ring: "ring-emerald-400/50", grad: "from-emerald-500 to-teal-400", text: "text-emerald-300", bar: "bg-emerald-400" },
+      rose:    { border: "border-rose-500/35",    ring: "ring-rose-400/50",    grad: "from-rose-500 to-orange-500",  text: "text-rose-300",    bar: "bg-rose-500" },
+      sky:     { border: "border-sky-500/35",     ring: "ring-sky-400/50",     grad: "from-sky-500 to-cyan-400",     text: "text-sky-300",     bar: "bg-sky-400" },
+      amber:   { border: "border-amber-500/35",   ring: "ring-amber-400/50",   grad: "from-amber-400 to-orange-500", text: "text-amber-300",   bar: "bg-amber-400" },
+      violet:  { border: "border-violet-500/35",  ring: "ring-violet-400/50",  grad: "from-violet-500 to-fuchsia-500", text: "text-violet-300", bar: "bg-violet-400" }
+    };
+
+    let state = { totalMovies: 175, updatedAt: 0, members: {} };
+    let vsLeftId = "dwarf";
+    let vsRightId = "soul";
+    let cardUi = {
+      left:  { filter: "all", search: "" },
+      right: { filter: "all", search: "" }
+    };
+    let chartYear = "2026";
+    let isAdmin = false;
+    let authInstance = null;
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    }
+
+    function showToast(msg, tone = "info") {
+      const box = document.getElementById("toastBox");
+      const el = document.createElement("div");
+      const cls = tone === "error"
+        ? "bg-rose-950/95 border-rose-500/50 text-rose-200"
+        : (tone === "success" ? "bg-emerald-950/95 border-emerald-500/50 text-emerald-200" : "bg-slate-900/95 border-slate-700 text-slate-200");
+      el.className = `px-4 py-2.5 rounded-2xl border text-xs font-bold shadow-2xl transition-all ${cls}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => { el.style.opacity = "0"; setTimeout(() => el.remove(), 300); }, 3200);
+    }
+
+    function getLetterGrade(pct) {
+      if (pct >= 95) return { letter: "A", badge: "bg-emerald-500/20 text-emerald-300 border-emerald-400/50" };
+      if (pct >= 90) return { letter: "B", badge: "bg-sky-500/20 text-sky-300 border-sky-400/50" };
+      if (pct >= 85) return { letter: "C", badge: "bg-amber-500/20 text-amber-300 border-amber-400/50" };
+      if (pct >= 80) return { letter: "D", badge: "bg-orange-500/20 text-orange-300 border-orange-400/50" };
+      return { letter: "F", badge: "bg-rose-500/20 text-rose-300 border-rose-500/50" };
+    }
+
+    function computeMemberStats(member) {
+      const logs = Array.isArray(member?.logs) ? member.logs : Object.values(member?.logs || {});
+      const total = Math.max(1, Number(state.totalMovies || 175) - Number(member?.joinedAtTotal || 0));
+      const lateCount = logs.filter(l => l && l.late).length;
+      const missedCount = logs.filter(l => l && l.missed).length;
+      const attendedCount = Math.max(0, total - missedCount);
+      const rate = (attendedCount / total) * 100;
+      const lateRate = (lateCount / total) * 100;
+      const missedRate = (missedCount / total) * 100;
+      const grade = getLetterGrade(rate);
+
+      // Streak Counter: Days clean since most recent incident (and days since last miss)
+      const sortedDesc = [...logs].filter(l => l && l.date).sort((a, b) => b.date.localeCompare(a.date));
+      const todayMs = new Date(new Date().toISOString().slice(0, 10) + "T00:00:00Z").getTime();
+      const daysSince = (iso) => {
+        if (!iso) return null;
+        const ms = new Date(iso + "T00:00:00Z").getTime();
+        if (isNaN(ms)) return null;
+        return Math.max(0, Math.round((todayMs - ms) / 86400000));
+      };
+      const lastIncident = sortedDesc[0] || null;
+      const lastMiss = sortedDesc.find(l => l.missed) || null;
+      const cleanDays = lastIncident ? daysSince(lastIncident.date) : null;
+      const noMissDays = lastMiss ? daysSince(lastMiss.date) : null;
+
+      // Fun Cinema Award Badges
+      const badges = [];
+      if (rate >= 95) badges.push({ icon: "⭐", label: "Honor Roll", cls: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30" });
+      else if (rate >= 90) badges.push({ icon: "🎟️", label: "VIP Regular", cls: "bg-sky-500/15 text-sky-300 border-sky-500/30" });
+      if (cleanDays === null || cleanDays >= 14) badges.push({ icon: "🔥", label: cleanDays === null ? "Perfect Record" : `${cleanDays}d Clean Streak`, cls: "bg-amber-500/15 text-amber-300 border-amber-500/30" });
+      if (lateCount >= 10) badges.push({ icon: "⏰", label: "Fashionably Late", cls: "bg-orange-500/15 text-orange-300 border-orange-500/30" });
+      if (missedCount >= 30) badges.push({ icon: "👻", label: "Ghost Mode", cls: "bg-rose-500/15 text-rose-300 border-rose-500/30" });
+      if (logs.some(l => /2nd showing/i.test(l.notes || ""))) badges.push({ icon: "🎬", label: "2nd Showing Save", cls: "bg-violet-500/15 text-violet-300 border-violet-500/30" });
+
+      return { logs: sortedDesc, total, lateCount, missedCount, attendedCount, rate, lateRate, missedRate, grade, cleanDays, noMissDays, badges };
+    }
+
+    function updateAdminUI() {
+      document.querySelectorAll(".admin-only").forEach(el => {
+        el.classList.toggle("hidden", !isAdmin);
+      });
+      const authBtn = document.getElementById("btnAdminAuth");
+      if (authBtn) {
+        authBtn.textContent = isAdmin ? "🔓 Admin Active" : "🔐 Admin Sign-In";
+        authBtn.className = isAdmin
+          ? "px-3.5 py-2.5 rounded-2xl font-bold text-xs bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 transition"
+          : "px-3.5 py-2.5 rounded-2xl font-bold text-xs bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-slate-700 transition";
+      }
+    }
+
+    async function saveStateToFirebase() {
+      state.updatedAt = Date.now();
+      const res = await fetch(`${RTDB_BASE}/attendanceReportCard.json?auth=${FIREBASE_SECRET_KEY}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(state)
+      });
+      if (!res.ok) throw new Error(`Firebase save failed (${res.status})`);
+    }
+
+    function renderAll() {
+      const membersMap = state.members || {};
+      const memberIds = Object.keys(membersMap);
+      if (memberIds.length === 0) return;
+
+      if (!membersMap[vsLeftId]) vsLeftId = memberIds[0];
+      if (!membersMap[vsRightId]) vsRightId = memberIds[1] || memberIds[0];
+
+      document.getElementById("hdrTotalMovies").textContent = String(state.totalMovies || 175);
+
+      // Roster Strip
+      const rosterEl = document.getElementById("memberRosterStrip");
+      rosterEl.innerHTML = memberIds.map(id => {
+        const m = membersMap[id];
+        const st = computeMemberStats(m);
+        const isSelected = id === vsLeftId || id === vsRightId;
+        const streakTxt = st.cleanDays === null ? "Clean" : `${st.cleanDays}d`;
+        return `
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-2xl border text-xs font-bold transition ${isSelected ? "bg-slate-900 border-amber-400/50 text-white shadow" : "bg-slate-950/70 border-slate-800 text-slate-300"}">
+            <button type="button" class="roster-pick-btn flex items-center gap-1.5" data-id="${esc(id)}">
+              <span>${esc(m.avatar || "🎬")}</span>
+              <span>${esc(m.name)}</span>
+              <span class="px-1.5 py-0.5 rounded-md border text-[10px] font-black ${st.grade.badge}">${st.grade.letter} · ${st.rate.toFixed(1)}%</span>
+              <span class="text-[10px] text-amber-300 font-mono">🔥${streakTxt}</span>
+            </button>
+            ${isAdmin ? `<button type="button" class="roster-edit-btn text-slate-400 hover:text-white text-[11px] pl-1 border-l border-slate-800" data-edit-member="${esc(id)}" title="Edit member">✏️</button>` : ""}
+          </div>
+        `;
+      }).join("");
+
+      rosterEl.querySelectorAll(".roster-pick-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-id");
+          if (id !== vsLeftId && id !== vsRightId) {
+            vsRightId = id;
+            renderAll();
+          }
+        });
+      });
+      rosterEl.querySelectorAll(".roster-edit-btn").forEach(btn => {
+        btn.addEventListener("click", () => openMemberModal(btn.getAttribute("data-edit-member")));
+      });
+
+      // Dropdowns
+      const fillSelect = (selId, selected) => {
+        const sel = document.getElementById(selId);
+        sel.innerHTML = memberIds.map(id => {
+          const m = membersMap[id];
+          const st = computeMemberStats(m);
+          return `<option value="${esc(id)}" ${id === selected ? "selected" : ""}>${esc(m.avatar || "🎬")} ${esc(m.name)} (${st.rate.toFixed(2)}% · Grade ${st.grade.letter})</option>`;
+        }).join("");
+      };
+      fillSelect("vsSelectLeft", vsLeftId);
+      fillSelect("vsSelectRight", vsRightId);
+
+      // VS Comparison Bar
+      const mL = membersMap[vsLeftId];
+      const mR = membersMap[vsRightId];
+      const sL = computeMemberStats(mL);
+      const sR = computeMemberStats(mR);
+      const thL = ACCENT_THEMES[mL.accent] || ACCENT_THEMES.emerald;
+      const thR = ACCENT_THEMES[mR.accent] || ACCENT_THEMES.rose;
+      const diff = Math.abs(sL.rate - sR.rate).toFixed(2);
+      const leaderTxt = sL.rate === sR.rate
+        ? "🤝 Deadlocked Tie!"
+        : (sL.rate > sR.rate ? `👑 ${mL.name} leads by +${diff}%` : `👑 ${mR.name} leads by +${diff}%`);
+      const sumRates = Math.max(1, sL.rate + sR.rate);
+      const leftPctWidth = ((sL.rate / sumRates) * 100).toFixed(1);
+
+      document.getElementById("vsCompareBar").innerHTML = `
+        <div class="flex items-center justify-between gap-2 text-xs font-extrabold flex-wrap">
+          <span class="${thL.text}">${esc(mL.avatar || "🎬")} ${esc(mL.name)}: ${sL.rate.toFixed(2)}% (🔥 ${sL.cleanDays === null ? "All Clear" : sL.cleanDays + "d streak"})</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30">${esc(leaderTxt)}</span>
+          <span class="${thR.text}">${esc(mR.avatar || "🎬")} ${esc(mR.name)}: ${sR.rate.toFixed(2)}% (🔥 ${sR.cleanDays === null ? "All Clear" : sR.cleanDays + "d streak"})</span>
+        </div>
+        <div class="h-3 w-full rounded-full bg-slate-900 overflow-hidden flex border border-slate-800">
+          <div class="h-full ${thL.bar} transition-all duration-500" style="width:${leftPctWidth}%"></div>
+          <div class="h-full ${thR.bar} flex-1 transition-all duration-500"></div>
+        </div>
+      `;
+
+      // Render Both Report Cards
+      renderSideCard("vsCardLeft", "left", mL, sL, thL);
+      renderSideCard("vsCardRight", "right", mR, sR, thR);
+      renderMonthlyChart(mL, sL, thL, mR, sR, thR);
+      updateAdminUI();
+    }
+
+    function renderSideCard(elId, sideKey, member, stats, theme) {
+      const container = document.getElementById(elId);
+      container.className = `glass-card rounded-3xl border ${theme.border} p-4 sm:p-6 shadow-2xl flex flex-col gap-4`;
+
+      const ui = cardUi[sideKey];
+      const q = (ui.search || "").trim().toLowerCase();
+      const filteredLogs = stats.logs.filter(l => {
+        if (ui.filter === "late" && !l.late) return false;
+        if (ui.filter === "missed" && !l.missed) return false;
+        if (q && !(`${l.title} ${l.notes || ""} ${l.date}`.toLowerCase().includes(q))) return false;
+        return true;
+      });
+
+      const streakMain = stats.cleanDays === null ? "All Clear" : `${stats.cleanDays}d`;
+      const streakSub = stats.noMissDays === null ? "0 misses logged" : `${stats.noMissDays}d since last miss`;
+
+      container.innerHTML = `
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${theme.grad} flex items-center justify-center text-2xl shadow-lg text-slate-950 font-black shrink-0">
+              ${esc(member.avatar || "🎬")}
+            </div>
+            <div>
+              <h2 class="text-lg sm:text-xl font-black text-white flex items-center gap-2">
+                <span>${esc(member.name)}'s Report Card</span>
+              </h2>
+              <p class="text-xs text-slate-400">${stats.attendedCount} attended out of ${stats.total} screenings</p>
+            </div>
+          </div>
+          <div class="px-3.5 py-1.5 rounded-2xl border ${stats.grade.badge} flex flex-col items-center leading-tight shrink-0">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider opacity-80">Grade</span>
+            <span class="text-2xl font-black">${stats.grade.letter}</span>
+          </div>
+        </div>
+
+        <!-- 4 KPI Tiles -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="rounded-2xl bg-slate-950/80 border border-slate-800/90 p-3">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Attendance</div>
+            <div class="text-lg font-black ${theme.text} font-mono">${stats.rate.toFixed(2)}%</div>
+            <div class="text-[10px] text-slate-500">${stats.attendedCount} / ${stats.total}</div>
+          </div>
+          <div class="rounded-2xl bg-slate-950/80 border border-amber-500/25 p-3">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-amber-300/90">🔥 Streak</div>
+            <div class="text-lg font-black text-amber-300 font-mono">${streakMain}</div>
+            <div class="text-[10px] text-slate-400 truncate">${streakSub}</div>
+          </div>
+          <div class="rounded-2xl bg-slate-950/80 border border-slate-800/90 p-3">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">⏰ Late</div>
+            <div class="text-lg font-black text-amber-200 font-mono">${stats.lateCount}</div>
+            <div class="text-[10px] text-slate-500">${stats.lateRate.toFixed(2)}%</div>
+          </div>
+          <div class="rounded-2xl bg-slate-950/80 border border-slate-800/90 p-3">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">👻 Missed</div>
+            <div class="text-lg font-black text-rose-300 font-mono">${stats.missedCount}</div>
+            <div class="text-[10px] text-slate-500">${stats.missedRate.toFixed(2)}%</div>
+          </div>
+        </div>
+
+        <!-- Award Badges -->
+        ${stats.badges.length ? `
+          <div class="flex flex-wrap gap-1.5">
+            ${stats.badges.map(b => `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border text-[11px] font-bold ${b.cls}"><span>${b.icon}</span><span>${esc(b.label)}</span></span>`).join("")}
+          </div>
+        ` : ""}
+
+        <!-- Filter & Search -->
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2 pt-1">
+          <div class="flex items-center gap-1.5">
+            ${["all", "late", "missed"].map(fk => {
+              const active = ui.filter === fk;
+              const lbl = fk === "all" ? `All (${stats.logs.length})` : (fk === "late" ? `⏰ Late (${stats.lateCount})` : `👻 Missed (${stats.missedCount})`);
+              return `<button type="button" data-side="${sideKey}" data-filter="${fk}" class="rc-filter-btn px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold border transition ${active ? "bg-amber-400/20 text-amber-300 border-amber-400/40" : "bg-slate-950 text-slate-400 border-slate-800 hover:text-white"}">${lbl}</button>`;
+            }).join("")}
+          </div>
+          <input type="text" data-side="${sideKey}" value="${esc(ui.search)}" placeholder="Search movie or note..." class="rc-search-input flex-1 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-400/40" />
+        </div>
+
+        <!-- Incident Log List -->
+        <div class="custom-scroll max-h-[420px] overflow-y-auto flex flex-col gap-2 pr-1">
+          ${filteredLogs.length === 0
+            ? `<div class="text-center py-8 text-xs text-slate-500 border border-dashed border-slate-800 rounded-2xl">No matching incidents found.</div>`
+            : filteredLogs.map(item => `
+              <div class="rounded-2xl bg-slate-950/75 border border-slate-800/80 hover:border-slate-700 p-3 flex items-start justify-between gap-3 transition">
+                <div class="flex flex-col gap-1 min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-[11px] font-mono text-slate-400">${esc(item.date)}</span>
+                    ${item.late ? `<span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-extrabold">⏰ LATE${item.arrivalTime ? " · " + esc(item.arrivalTime) : ""}</span>` : ""}
+                    ${item.missed ? `<span class="px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-300 border border-rose-500/30 text-[10px] font-extrabold">👻 MISSED</span>` : ""}
+                  </div>
+                  <div class="text-sm font-bold text-white truncate">${esc(item.title)}</div>
+                  ${item.notes ? `<div class="text-xs text-slate-400 italic">${esc(item.notes)}</div>` : ""}
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0 ${isAdmin ? "" : "hidden"} admin-only">
+                  <button type="button" class="rc-edit-inc p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs" data-member="${esc(member.id)}" data-id="${esc(item.id)}" title="Edit">✏️</button>
+                  <button type="button" class="rc-del-inc p-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900/70 border border-rose-500/30 text-xs" data-member="${esc(member.id)}" data-id="${esc(item.id)}" title="Delete">🗑️</button>
+                </div>
+              </div>
+            `).join("")}
+        </div>
+      `;
+
+      container.querySelectorAll(".rc-filter-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          cardUi[btn.getAttribute("data-side")].filter = btn.getAttribute("data-filter");
+          renderAll();
+        });
+      });
+
+      container.querySelectorAll(".rc-search-input").forEach(inp => {
+        inp.addEventListener("input", (e) => {
+          const sKey = e.target.getAttribute("data-side");
+          const pos = e.target.selectionStart;
+          cardUi[sKey].search = e.target.value;
+          renderAll();
+          const newInp = document.querySelector(`.rc-search-input[data-side="${sKey}"]`);
+          if (newInp) {
+            newInp.focus();
+            try { newInp.setSelectionRange(pos, pos); } catch (_) {}
+          }
+        });
+      });
+
+      container.querySelectorAll(".rc-edit-inc").forEach(btn => {
+        btn.addEventListener("click", () => openIncidentModal(btn.getAttribute("data-member"), btn.getAttribute("data-id")));
+      });
+
+      container.querySelectorAll(".rc-del-inc").forEach(btn => {
+        btn.addEventListener("click", () => deleteIncident(btn.getAttribute("data-member"), btn.getAttribute("data-id")));
+      });
+    }
+
+    function renderMonthlyChart(mL, sL, thL, mR, sR, thR) {
+      const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+      const countByMonth = (logs) => {
+        const arr = new Array(12).fill(0);
+        logs.forEach(l => {
+          if (!l || !l.date) return;
+          if (chartYear !== "all" && !l.date.startsWith(chartYear + "-")) return;
+          const mIdx = parseInt(l.date.slice(5, 7), 10) - 1;
+          if (mIdx >= 0 && mIdx < 12) arr[mIdx]++;
+        });
+        return arr;
+      };
+      const cL = countByMonth(sL.logs);
+      const cR = countByMonth(sR.logs);
+      const maxVal = Math.max(1, ...cL, ...cR);
+
+      const el = document.getElementById("monthlyTrendsCard");
+      el.innerHTML = `
+        <div class="flex items-center justify-between gap-3 flex-wrap">
+          <div>
+            <h3 class="text-base sm:text-lg font-black text-white">📊 Monthly Incidents Comparison</h3>
+            <p class="text-xs text-slate-400">Lower bars mean fewer late arrivals &amp; misses.</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            ${["2026", "2025", "all"].map(yr => `
+              <button type="button" data-yr="${yr}" class="rc-yr-btn px-3 py-1 rounded-xl text-xs font-extrabold border transition ${chartYear === yr ? "bg-amber-400/20 text-amber-300 border-amber-400/40" : "bg-slate-950 text-slate-400 border-slate-800 hover:text-white"}">${yr === "all" ? "All Years" : yr}</button>
+            `).join("")}
+          </div>
+        </div>
+        <div class="grid grid-cols-12 gap-1.5 sm:gap-3 items-end h-40 pt-4 border-t border-slate-800/80">
+          ${months.map((mn, idx) => {
+            const hL = Math.round((cL[idx] / maxVal) * 100);
+            const hR = Math.round((cR[idx] / maxVal) * 100);
+            return `
+              <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+                <div class="w-full flex items-end justify-center gap-1 flex-1 min-h-0">
+                  <div class="w-2.5 sm:w-3.5 rounded-t-md ${thL.bar} transition-all" style="height:${Math.max(4, hL)}%" title="${esc(mL.name)} ${mn}: ${cL[idx]}"></div>
+                  <div class="w-2.5 sm:w-3.5 rounded-t-md ${thR.bar} transition-all" style="height:${Math.max(4, hR)}%" title="${esc(mR.name)} ${mn}: ${cR[idx]}"></div>
+                </div>
+                <span class="text-[10px] font-bold text-slate-400">${mn}</span>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+      el.querySelectorAll(".rc-yr-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          chartYear = btn.getAttribute("data-yr");
+          renderMonthlyChart(mL, sL, thL, mR, sR, thR);
+        });
+      });
+    }
+
+    function openIncidentModal(memberId = null, incId = null) {
+      const membersMap = state.members || {};
+      const sel = document.getElementById("incMemberSelect");
+      sel.innerHTML = Object.keys(membersMap).map(id => `<option value="${esc(id)}">${esc(membersMap[id].avatar || "🎬")} ${esc(membersMap[id].name)}</option>`).join("");
+
+      let existing = null;
+      if (memberId && incId && membersMap[memberId]) {
+        existing = (membersMap[memberId].logs || []).find(l => l.id === incId) || null;
+      }
+      document.getElementById("rcIncidentModalTitle").textContent = existing ? "Edit Incident Entry" : "Log Late / Missed Screening";
+      document.getElementById("incEditId").value = existing ? existing.id : "";
+      document.getElementById("incOrigMemberId").value = existing ? memberId : "";
+      sel.value = memberId || vsLeftId;
+      document.getElementById("incDateInput").value = existing ? existing.date : new Date().toISOString().slice(0, 10);
+      document.getElementById("incTitleInput").value = existing ? existing.title : "";
+      document.getElementById("incLateCheck").checked = existing ? Boolean(existing.late) : true;
+      document.getElementById("incMissedCheck").checked = existing ? Boolean(existing.missed) : false;
+      document.getElementById("incArrivalInput").value = existing ? (existing.arrivalTime || "") : "";
+      document.getElementById("incNotesInput").value = existing ? (existing.notes || "") : "";
+      document.getElementById("rcIncidentModal").classList.remove("hidden");
+    }
+
+    function openMemberModal(memberId = null) {
+      const m = memberId && state.members ? state.members[memberId] : null;
+      document.getElementById("rcMemberModalTitle").textContent = m ? `Edit ${m.name}` : "Add Tracked Member";
+      document.getElementById("memEditId").value = m ? m.id : "";
+      document.getElementById("memNameInput").value = m ? m.name : "";
+      document.getElementById("memAvatarInput").value = m ? (m.avatar || "🎬") : "🎬";
+      document.getElementById("memAccentSelect").value = m ? (m.accent || "sky") : "sky";
+      document.getElementById("memJoinedOffsetInput").value = m ? Number(m.joinedAtTotal || 0) : Number(state.totalMovies || 175);
+      document.getElementById("btnDeleteMember").classList.toggle("hidden", !m || Object.keys(state.members || {}).length <= 2);
+      document.getElementById("rcMemberModal").classList.remove("hidden");
+    }
+
+    async function deleteIncident(memberId, incId) {
+      const m = state.members && state.members[memberId];
+      if (!m) return;
+      m.logs = (m.logs || []).filter(l => l.id !== incId);
+      renderAll();
+      try {
+        await saveStateToFirebase();
+        showToast("Deleted incident entry.", "success");
+      } catch (e) {
+        showToast("Error saving deletion: " + e.message, "error");
+      }
+    }
+
+    async function loadInitialData() {
+      try {
+        const res = await fetch(`${RTDB_BASE}/attendanceReportCard.json?auth=${FIREBASE_SECRET_KEY}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.members) {
+            state = data;
+            renderAll();
+            return;
+          }
+        }
+      } catch (_) {}
+      try {
+        const seedRes = await fetch("seed_data.json");
+        if (seedRes.ok) {
+          state = await seedRes.json();
+          renderAll();
+        }
+      } catch (err) {
+        showToast("Could not load Report Card data", "error");
+      }
+    }
+
+    async function loadVaultTitles() {
+      try {
+        const res = await fetch(`${RTDB_BASE}/vault.json?auth=${FIREBASE_SECRET_KEY}&shallow=true`);
+        const dl = document.getElementById("vaultMovieTitlesList");
+        const titles = new Set();
+        Object.values(state.members || {}).forEach(m => (m.logs || []).forEach(l => l.title && titles.add(l.title)));
+        if (res.ok) {
+          const v = await res.json();
+          if (v && typeof v === "object") Object.keys(v).forEach(k => titles.add(k));
+        }
+        dl.innerHTML = [...titles].sort().map(t => `<option value="${esc(t)}"></option>`).join("");
+      } catch (_) {}
+    }
+
+    function initFirebaseAuth() {
+      try {
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        authInstance = firebase.auth();
+        authInstance.onAuthStateChanged(user => {
+          const email = (user?.email || "").toLowerCase().trim();
+          isAdmin = Boolean(email && AUTHORIZED_ADMIN_EMAILS.some(e => e.toLowerCase() === email));
+          updateAdminUI();
+          renderAll();
+        });
+      } catch (e) {
+        console.warn("Firebase Auth init:", e);
+      }
+    }
+
+    // Event Bindings
+    document.getElementById("vsSelectLeft").addEventListener("change", (e) => { vsLeftId = e.target.value; renderAll(); });
+    document.getElementById("vsSelectRight").addEventListener("change", (e) => { vsRightId = e.target.value; renderAll(); });
+    document.getElementById("btnSwapVs").addEventListener("click", () => { [vsLeftId, vsRightId] = [vsRightId, vsLeftId]; renderAll(); });
+
+    document.getElementById("btnAdminAuth").addEventListener("click", async () => {
+      if (!authInstance) return;
+      if (isAdmin) {
+        await authInstance.signOut();
+        showToast("Signed out of Admin mode.");
+      } else {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        try {
+          await authInstance.signInWithPopup(provider);
+        } catch (err) {
+          showToast("Sign-in cancelled or failed: " + err.message, "error");
+        }
+      }
+    });
+
+    document.getElementById("btnBumpTotalMovies").addEventListener("click", async () => {
+      state.totalMovies = Number(state.totalMovies || 175) + 1;
+      renderAll();
+      try { await saveStateToFirebase(); showToast(`Total screenings updated to ${state.totalMovies}!`, "success"); }
+      catch (e) { showToast(e.message, "error"); }
+    });
+
+    document.getElementById("btnEditTotalMovies").addEventListener("click", () => {
+      document.getElementById("totMoviesInput").value = state.totalMovies || 175;
+      document.getElementById("rcTotalModal").classList.remove("hidden");
+    });
+    document.getElementById("btnCloseTotalModal").addEventListener("click", () => document.getElementById("rcTotalModal").classList.add("hidden"));
+    document.getElementById("btnCancelTotalModal").addEventListener("click", () => document.getElementById("rcTotalModal").classList.add("hidden"));
+    document.getElementById("rcTotalForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      state.totalMovies = Math.max(1, parseInt(document.getElementById("totMoviesInput").value, 10) || 175);
+      document.getElementById("rcTotalModal").classList.add("hidden");
+      renderAll();
+      try { await saveStateToFirebase(); showToast(`Total screenings set to ${state.totalMovies}`, "success"); }
+      catch (err) { showToast(err.message, "error"); }
+    });
+
+    document.getElementById("btnOpenLogModal").addEventListener("click", () => openIncidentModal());
+    document.getElementById("btnCloseIncidentModal").addEventListener("click", () => document.getElementById("rcIncidentModal").classList.add("hidden"));
+    document.getElementById("btnCancelIncidentModal").addEventListener("click", () => document.getElementById("rcIncidentModal").classList.add("hidden"));
+    document.getElementById("btnStampNow").addEventListener("click", () => {
+      document.getElementById("incArrivalInput").value = new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", second: "2-digit" });
+    });
+    document.getElementById("rcIncidentForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const targetId = document.getElementById("incMemberSelect").value;
+      const origId = document.getElementById("incOrigMemberId").value;
+      const editId = document.getElementById("incEditId").value;
+      const item = {
+        id: editId || `${targetId}_${Date.now()}`,
+        date: document.getElementById("incDateInput").value,
+        title: document.getElementById("incTitleInput").value.trim(),
+        late: document.getElementById("incLateCheck").checked,
+        missed: document.getElementById("incMissedCheck").checked,
+        arrivalTime: document.getElementById("incArrivalInput").value.trim(),
+        notes: document.getElementById("incNotesInput").value.trim(),
+      };
+      if (origId && origId !== targetId && state.members[origId]) {
+        state.members[origId].logs = (state.members[origId].logs || []).filter(l => l.id !== editId);
+      }
+      const m = state.members[targetId];
+      if (!m) return;
+      m.logs = m.logs || [];
+      const idx = editId ? m.logs.findIndex(l => l.id === editId) : -1;
+      if (idx >= 0) m.logs[idx] = item;
+      else m.logs.unshift(item);
+
+      document.getElementById("rcIncidentModal").classList.add("hidden");
+      renderAll();
+      try { await saveStateToFirebase(); showToast("Incident saved to live Report Card!", "success"); }
+      catch (err) { showToast(err.message, "error"); }
+    });
+
+    document.getElementById("btnOpenMemberModal").addEventListener("click", () => openMemberModal());
+    document.getElementById("btnCloseMemberModal").addEventListener("click", () => document.getElementById("rcMemberModal").classList.add("hidden"));
+    document.getElementById("btnCancelMemberModal").addEventListener("click", () => document.getElementById("rcMemberModal").classList.add("hidden"));
+    document.getElementById("rcMemberForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const editId = document.getElementById("memEditId").value;
+      const name = document.getElementById("memNameInput").value.trim();
+      if (!name) return;
+      const id = editId || (name.toLowerCase().replace(/[^a-z0-9]+/g, "_") + "_" + Date.now().toString().slice(-4));
+      const prev = state.members[id] || { logs: [] };
+      state.members[id] = {
+        ...prev,
+        id,
+        name,
+        avatar: document.getElementById("memAvatarInput").value.trim() || "🎬",
+        accent: document.getElementById("memAccentSelect").value || "sky",
+        joinedAtTotal: Math.max(0, parseInt(document.getElementById("memJoinedOffsetInput").value, 10) || 0),
+      };
+      if (!editId) vsRightId = id;
+      document.getElementById("rcMemberModal").classList.add("hidden");
+      renderAll();
+      try { await saveStateToFirebase(); showToast(`Saved ${name}!`, "success"); }
+      catch (err) { showToast(err.message, "error"); }
+    });
+
+    document.getElementById("btnDeleteMember").addEventListener("click", async () => {
+      const editId = document.getElementById("memEditId").value;
+      if (!editId || !state.members[editId]) return;
+      delete state.members[editId];
+      document.getElementById("rcMemberModal").classList.add("hidden");
+      renderAll();
+      try { await saveStateToFirebase(); showToast("Member removed.", "success"); }
+      catch (err) { showToast(err.message, "error"); }
+    });
+
+    initFirebaseAuth();
+    loadInitialData().then(loadVaultTitles);
+  </script>
+</body>
+</html>

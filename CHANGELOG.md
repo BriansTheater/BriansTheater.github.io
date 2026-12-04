@@ -1,5 +1,9 @@
 # Changelog
 
+## [4.11.50] - 2026-12-03
+- Added Theater Attendance Report Card under the Other tab.
+- Added selectable VS comparisons, streak counters, and member tracking.
+
 ## [4.11.49] - 2026-12-03
 - Synced app, package, and overlay versions to v4.11.49.
 - Removed unused legacy HTML demos and workspace clutter.
