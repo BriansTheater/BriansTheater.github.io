@@ -1,5 +1,8 @@
 # Changelog
 
+## [4.11.53] - 2026-12-04
+- Fixed apostrophe clicks across all galleries, hub, and calendar.
+
 ## [4.11.52] - 2026-12-03
 - Fixed smartphone poster sync so Studio changes show immediately.
 - Fixed saving custom posters for titles with periods.

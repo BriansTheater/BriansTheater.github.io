@@ -1,10 +1,9 @@
 {
-  "version": "4.11.52",
-  "releaseDate": "2026-12-03",
-  "title": "Brian's Theater v4.11.52",
+  "version": "4.11.53",
+  "releaseDate": "2026-12-04",
+  "title": "Brian's Theater v4.11.53",
   "forceReload": true,
   "notes": [
-    "Fixed smartphone poster sync so Studio changes show immediately.",
-    "Fixed saving custom posters for titles with periods."
+    "Fixed apostrophe clicks across all galleries, hub, and calendar."
   ]
 }
