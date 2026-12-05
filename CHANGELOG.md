@@ -1,5 +1,8 @@
 # Changelog
 
+## [4.11.64] - 2026-12-05
+- Moved Tron to a fifth kraft-tag Christmas present.
+
 ## [4.11.63] - 2026-12-05
 - Added Tron to Christmas signpost on Twitch overlay.
 
