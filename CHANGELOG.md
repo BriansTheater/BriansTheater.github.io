@@ -1,5 +1,8 @@
 # Changelog
 
+## [4.11.63] - 2026-12-05
+- Added Tron to Christmas signpost on Twitch overlay.
+
 ## [4.11.62] - 2026-12-05
 - Replaced Christmas present labels with kraft hanging gift tags.
 

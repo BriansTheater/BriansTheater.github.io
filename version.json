@@ -1,9 +1,9 @@
 {
-  "version": "4.11.62",
+  "version": "4.11.63",
   "releaseDate": "2026-12-05",
-  "title": "Brian's Theater v4.11.62",
+  "title": "Brian's Theater v4.11.63",
   "forceReload": true,
   "notes": [
-    "Replaced Christmas present labels with kraft hanging gift tags."
+    "Added Tron to Christmas signpost on Twitch overlay."
   ]
 }
