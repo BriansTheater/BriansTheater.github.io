@@ -1,5 +1,8 @@
 # Changelog
 
+## [4.11.60] - 2026-12-05
+- Cleaned Christmas present tags and added Ryan to background.
+
 ## [4.11.59] - 2026-12-05
 - Moved Twitch Spotify and QR box to top corners.
 
