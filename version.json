@@ -1,9 +1,9 @@
 {
-  "version": "4.11.60",
+  "version": "4.11.61",
   "releaseDate": "2026-12-05",
-  "title": "Brian's Theater v4.11.60",
+  "title": "Brian's Theater v4.11.61",
   "forceReload": true,
   "notes": [
-    "Cleaned Christmas present tags and added Ryan to background."
+    "Resized and tucked Christmas presents clear of countdown box."
   ]
 }

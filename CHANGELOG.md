@@ -1,5 +1,8 @@
 # Changelog
 
+## [4.11.61] - 2026-12-05
+- Resized and tucked Christmas presents clear of countdown box.
+
 ## [4.11.60] - 2026-12-05
 - Cleaned Christmas present tags and added Ryan to background.
 
