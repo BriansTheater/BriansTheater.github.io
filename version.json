@@ -1,9 +1,9 @@
 {
-  "version": "4.11.58",
+  "version": "4.11.59",
   "releaseDate": "2026-12-05",
-  "title": "Brian's Theater v4.11.58",
+  "title": "Brian's Theater v4.11.59",
   "forceReload": true,
   "notes": [
-    "Added !music chat command badge to Twitch request box."
+    "Moved Twitch Spotify and QR box to top corners."
   ]
 }

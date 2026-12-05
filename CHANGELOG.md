@@ -1,5 +1,8 @@
 # Changelog
 
+## [4.11.59] - 2026-12-05
+- Moved Twitch Spotify and QR box to top corners.
+
 ## [4.11.58] - 2026-12-05
 - Added !music chat command badge to Twitch request box.
 
