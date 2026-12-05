@@ -1,5 +1,8 @@
 # Changelog
 
+## [4.11.55] - 2026-12-05
+- Updated /jam Twitch link to briandivacox and URL auto-fix.
+
 ## [4.11.54] - 2026-12-05
 - Added /jam live Spotify song request redirect page.
 - Added Option B Spotify QR dock to Twitch overlay.

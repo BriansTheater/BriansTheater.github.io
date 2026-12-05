@@ -1,11 +1,9 @@
 {
-  "version": "4.11.54",
+  "version": "4.11.55",
   "releaseDate": "2026-12-05",
-  "title": "Brian's Theater v4.11.54",
+  "title": "Brian's Theater v4.11.55",
   "forceReload": true,
   "notes": [
-    "Added /jam live Spotify song request redirect page.",
-    "Added Option B Spotify QR dock to Twitch overlay.",
-    "Added Admin Studio controls for live Spotify Jam links."
+    "Updated /jam Twitch link to briandivacox and URL auto-fix."
   ]
 }
