@@ -4,7 +4,7 @@
   <base target="_top">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Brian's Theater v4.11.53 — Virtual Cinema</title>
+  <title>Brian's Theater v4.11.54 — Virtual Cinema</title>
   
   <!-- High-Priority Resource Preconnects for Accelerated Network Delivery -->
   <link rel="preconnect" href="https://image.tmdb.org" crossorigin>
@@ -1781,7 +1781,7 @@
               <h2 class="text-sm sm:text-base font-bold text-slate-100 truncate">Brian's Admin Control Studio</h2>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <span id="adminAppVersionBadge" class="app-version-badge text-[11px] px-2 py-0.5 rounded-lg bg-slate-800 text-sky-400 font-mono font-bold border border-slate-700">v4.11.53</span>
+              <span id="adminAppVersionBadge" class="app-version-badge text-[11px] px-2 py-0.5 rounded-lg bg-slate-800 text-sky-400 font-mono font-bold border border-slate-700">v4.11.54</span>
               <span class="text-[11px] px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-300 font-semibold border border-emerald-500/30 flex items-center gap-1 whitespace-nowrap">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
                 <span>Live Synced</span>
@@ -2663,6 +2663,60 @@
                   </div>
                 </div>
               </div>
+
+              <!-- Live Spotify Song Requests (Permanent /jam QR + Link Router) -->
+              <div class="p-4 rounded-xl bg-gradient-to-br from-emerald-950/35 via-slate-950 to-slate-950 border border-emerald-500/40 flex flex-col gap-3.5 shadow-lg">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <div class="flex items-center gap-2">
+                    <span class="text-base">📱</span>
+                    <div>
+                      <div class="text-xs sm:text-sm font-bold text-emerald-300">Live Spotify Song Requests (Jam &amp; QR)</div>
+                      <div class="text-[10px] text-slate-400">Permanent QR code &amp; short link — paste tonight's new Jam link and go live in 1 click.</div>
+                    </div>
+                  </div>
+                  <span id="adminSpotifyJamBadge" class="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-slate-900 text-slate-400 border border-slate-700">⚫ OFFLINE</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-center">
+                  <div class="md:col-span-9 flex flex-col gap-2.5">
+                    <div>
+                      <label for="adminSpotifyJamUrl" class="text-[11px] font-semibold text-slate-300 uppercase tracking-wider">Tonight's Live Spotify Jam Link</label>
+                      <input type="text" id="adminSpotifyJamUrl" placeholder="Paste tonight's Spotify Jam link (https://spotify.link/...)" class="w-full mt-1 px-3.5 py-2 text-xs sm:text-sm rounded-lg bg-slate-900 border border-slate-700 text-slate-100 focus:border-emerald-400 outline-none font-mono">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-end">
+                      <div>
+                        <label for="adminSpotifyJamDisplayUrl" class="text-[11px] font-semibold text-slate-300 uppercase tracking-wider">Short Link Shown on Stream</label>
+                        <input type="text" id="adminSpotifyJamDisplayUrl" value="brianstheater.web.app/jam" oninput="updateAdminJamQrPreview()" placeholder="brianstheater.web.app/jam or tiny.cc/DJRequests" class="w-full mt-1 px-3 py-2 text-xs rounded-lg bg-slate-900 border border-slate-700 text-emerald-300 focus:border-emerald-400 outline-none font-mono">
+                      </div>
+                      <label class="flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-900/90 border border-slate-700/80 cursor-pointer select-none">
+                        <input type="checkbox" id="adminSpotifyJamShowOverlay" checked class="w-4 h-4 accent-emerald-500 rounded">
+                        <span class="text-xs font-semibold text-slate-200">Show QR Dock on Twitch Overlay</span>
+                      </label>
+                    </div>
+                  </div>
+
+                  <!-- Live QR Code Preview & Quick Links -->
+                  <div class="md:col-span-3 flex flex-col items-center gap-2 p-2.5 rounded-xl bg-slate-900/80 border border-slate-800">
+                    <div class="w-20 h-20 rounded-xl bg-white p-1 shadow">
+                      <img id="adminSpotifyJamQrPreview" src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=6&data=https%3A%2F%2Fbrianstheater.web.app%2Fjam%2F" alt="Jam QR Preview" class="w-full h-full object-contain rounded-lg">
+                    </div>
+                    <div class="flex items-center gap-1.5 w-full">
+                      <button type="button" onclick="copySpotifyJamRedirectLink()" class="flex-1 px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[10px] font-bold cursor-pointer transition">📋 Copy /jam</button>
+                      <a href="jam/?preview=1" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 text-[10px] font-bold transition">↗</a>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap gap-2 pt-1">
+                  <button type="button" onclick="saveAdminSpotifyJam(true)" class="flex-1 min-w-[180px] py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs transition shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-1.5 cursor-pointer">
+                    <span>🟢</span> Save &amp; Open Requests
+                  </button>
+                  <button type="button" onclick="saveAdminSpotifyJam(false)" class="px-4 py-2.5 rounded-xl bg-rose-950/70 hover:bg-rose-900/80 text-rose-200 border border-rose-500/40 font-bold text-xs transition flex items-center justify-center gap-1.5 cursor-pointer">
+                    <span>🔴</span> Close Requests
+                  </button>
+                </div>
+              </div>
             </div>
 
         <!-- 4. Unified Movie Media & Metadata Studio (Posters, Trailers & Summaries) -->
@@ -3253,7 +3307,7 @@
           <span>•</span>
           <span>Virtual Cinema Experience</span>
           <span>•</span>
-          <span id="footerAppVersionBadge" class="app-version-badge font-mono text-slate-400 font-bold bg-slate-900 px-2 py-0.5 rounded border border-slate-800">v4.11.53</span>
+          <span id="footerAppVersionBadge" class="app-version-badge font-mono text-slate-400 font-bold bg-slate-900 px-2 py-0.5 rounded border border-slate-800">v4.11.54</span>
           <span>•</span>
           <button type="button" onclick="showAppUpdateToast({ isUpdateAvailable: false, isUserInitiated: true })" class="text-amber-400 hover:text-amber-300 font-semibold cursor-pointer underline underline-offset-2 flex items-center gap-1 transition">
             <span>✨</span> <span>What's New</span>
@@ -3428,7 +3482,7 @@
           <span>🔄</span> <span>Update</span>
         </button>
       </div>
-      <span id="sidebarAppVersionBadge" class="app-version-badge px-2 py-0.5 rounded-md bg-slate-900 text-sky-400 border border-slate-800">v4.11.53</span>
+      <span id="sidebarAppVersionBadge" class="app-version-badge px-2 py-0.5 rounded-md bg-slate-900 text-sky-400 border border-slate-800">v4.11.54</span>
     </div>
   </aside>
 
@@ -5002,7 +5056,7 @@
           <div>
             <div class="flex items-center gap-2">
               <h3 id="updateToastTitle" class="text-base sm:text-lg font-black text-slate-100">Update Alerts</h3>
-              <span id="updateToastBadge" class="app-version-badge text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/40">v4.11.53</span>
+              <span id="updateToastBadge" class="app-version-badge text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/40">v4.11.54</span>
             </div>
             <p id="updateToastSubtitle" class="text-xs text-slate-400 mt-0.5">Summary of latest updates:</p>
           </div>
@@ -5266,7 +5320,7 @@
   <!-- 459+ Past Movies Catalog Data is dynamically hydrated asynchronously via ensurePastMoviesCatalogLoaded() without blocking initial render -->
 
   <script>
-    const APP_VERSION = "4.11.53";
+    const APP_VERSION = "4.11.54";
     window.APP_VERSION = APP_VERSION;
     var vaultMovies = [];
     var communityRequests = [];
@@ -6736,6 +6790,11 @@
 
     // App Store Style Release Notes for Brian's Theater
     const APP_STORE_RELEASES = {
+      "4.11.54": [
+        "Added /jam live Spotify song request redirect page.",
+        "Added Option B Spotify QR dock to Twitch overlay.",
+        "Added Admin Studio controls for live Spotify Jam links."
+      ],
       "4.11.53": [
         "Fixed apostrophe clicks across all galleries, hub, and calendar."
       ],
@@ -11717,6 +11776,93 @@
 
       if (typeof renderAdminOverviewHub === 'function') renderAdminOverviewHub();
       showTheaterToast(`🎵 Spotify stream music updated to "${label}"!`);
+    }
+
+    function updateAdminJamQrPreview() {
+      const displayUrl = (document.getElementById('adminSpotifyJamDisplayUrl')?.value || 'brianstheater.web.app/jam').trim();
+      const target = 'https://brianstheater.web.app/jam/';
+      const qrImg = document.getElementById('adminSpotifyJamQrPreview');
+      if (qrImg) {
+        const expected = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=6&data=${encodeURIComponent(target)}`;
+        if (qrImg.src !== expected) qrImg.src = expected;
+        qrImg.title = `Displays: ${displayUrl}`;
+      }
+    }
+
+    function hydrateAdminSpotifyJam(jamData) {
+      const urlEl = document.getElementById('adminSpotifyJamUrl');
+      const dispEl = document.getElementById('adminSpotifyJamDisplayUrl');
+      const showEl = document.getElementById('adminSpotifyJamShowOverlay');
+      const badge = document.getElementById('adminSpotifyJamBadge');
+      if (jamData && typeof jamData === 'object') {
+        if (urlEl && jamData.url) urlEl.value = jamData.url;
+        if (dispEl && jamData.displayUrl) dispEl.value = jamData.displayUrl;
+        if (showEl) showEl.checked = jamData.showOnOverlay !== false;
+        if (badge) {
+          if (jamData.enabled) {
+            badge.textContent = '🟢 LIVE ON STREAM';
+            badge.className = 'text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/50';
+          } else {
+            badge.textContent = '⚫ OFFLINE';
+            badge.className = 'text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-slate-900 text-slate-400 border border-slate-700';
+          }
+        }
+      }
+      updateAdminJamQrPreview();
+    }
+
+    async function saveAdminSpotifyJam(enableState) {
+      if (!isAdmin) {
+        openAdminAuthModal();
+        showTheaterToast("🔒 Admin authentication required.");
+        return;
+      }
+      const url = (document.getElementById('adminSpotifyJamUrl')?.value || '').trim();
+      const displayUrl = (document.getElementById('adminSpotifyJamDisplayUrl')?.value || 'brianstheater.web.app/jam').trim() || 'brianstheater.web.app/jam';
+      const showOnOverlay = document.getElementById('adminSpotifyJamShowOverlay')?.checked !== false;
+
+      if (enableState && !/^https?:\/\//i.test(url)) {
+        showTheaterToast("⚠️ Paste a valid Spotify Jam link (https://...) before opening requests.");
+        return;
+      }
+
+      const payload = {
+        enabled: Boolean(enableState),
+        showOnOverlay,
+        url,
+        displayUrl: displayUrl.replace(/^https?:\/\//i, ''),
+        qrTargetUrl: 'https://brianstheater.web.app/jam/',
+        updatedAt: Date.now()
+      };
+
+      try {
+        if (typeof BroadcastChannel !== 'undefined') {
+          const syncChan = new BroadcastChannel('brian_theater_sync');
+          syncChan.postMessage({ type: 'SPOTIFY_JAM_UPDATED', payload });
+        }
+      } catch (e) {}
+
+      try {
+        const res = await fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/spotifyJam.json?auth=${FIREBASE_SECRET_KEY}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        hydrateAdminSpotifyJam(payload);
+        showTheaterToast(enableState ? "🟢 Live Spotify Song Requests OPEN on Twitch & /jam!" : "🔴 Spotify Song Requests closed.");
+      } catch (err) {
+        showTheaterToast("⚠️ Failed to save Spotify Jam settings: " + err.message);
+      }
+    }
+
+    function copySpotifyJamRedirectLink() {
+      const link = 'https://brianstheater.web.app/jam/';
+      navigator.clipboard?.writeText(link).then(() => {
+        showTheaterToast("📋 Copied https://brianstheater.web.app/jam/ (point tiny.cc/DJRequests here once!)");
+      }).catch(() => {
+        showTheaterToast("Link: https://brianstheater.web.app/jam/");
+      });
     }
 
     // Auto-check OAuth callback on load
@@ -18868,6 +19014,9 @@
       }
       if (typeof updateAdminTwitchTrailerUI === 'function') {
         updateAdminTwitchTrailerUI();
+      }
+      if (typeof hydrateAdminSpotifyJam === 'function') {
+        hydrateAdminSpotifyJam(data.spotifyJam || null);
       }
 
       // Sync global door mode from Firebase in real time (protected against stale overwrite)

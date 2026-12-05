@@ -1,5 +1,10 @@
 # Changelog
 
+## [4.11.54] - 2026-12-05
+- Added /jam live Spotify song request redirect page.
+- Added Option B Spotify QR dock to Twitch overlay.
+- Added Admin Studio controls for live Spotify Jam links.
+
 ## [4.11.53] - 2026-12-04
 - Fixed apostrophe clicks across all galleries, hub, and calendar.
 

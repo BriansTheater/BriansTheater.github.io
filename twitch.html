@@ -786,8 +786,8 @@
       </div>
     </section>
 
-    <!-- E. CENTERED SOUNDTRACK / SPOTIFY PILL -->
-    <div id="spotifyCornerWidget" class="relative z-30 mt-3 sm:mt-4 flex flex-col items-center justify-center select-none font-sans w-full max-w-xl">
+    <!-- E. CENTERED SOUNDTRACK / SPOTIFY PILL & OPTION B QR REQUEST DOCK -->
+    <div id="spotifyCornerWidget" class="relative z-30 mt-3 sm:mt-4 flex flex-col items-center justify-center select-none font-sans w-full max-w-3xl px-2">
       
       <!-- Expanded Floating Spotify Player Drawer -->
       <div id="spotifyDrawer" class="hidden mb-2.5 p-3 rounded-2xl bg-slate-950/95 border border-emerald-500/40 shadow-[0_0_30px_rgba(16,185,129,0.3)] backdrop-blur-xl w-80 max-w-[90vw] flex-col gap-2.5 transition-all text-left">
@@ -962,48 +962,75 @@
         </div>
       </div>
 
-      <!-- The Centered Pill -->
+      <!-- Unified Bottom Dual Spotify Dock (Option B: Now Playing + Scan to Request) -->
       <div
-        id="spotifyPill"
-        onclick="toggleSpotifyDrawer()"
-        class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-slate-950/90 border border-slate-700/60 hover:border-slate-500 text-slate-300 shadow-md backdrop-blur-md cursor-pointer transition-all hover:scale-105 active:scale-95 group"
-        title="Click to expand Spotify Player / select playlist"
+        id="spotifyUnifiedDock"
+        class="inline-flex flex-wrap sm:flex-nowrap items-center justify-center gap-3 px-4 py-2 rounded-2xl sm:rounded-full bg-slate-950/90 border border-slate-700/60 hover:border-slate-500 text-slate-300 shadow-md backdrop-blur-md transition-all"
       >
-        <!-- Spotify Brand Icon / Live Album Art -->
-        <div id="spotifyBrandIcon" class="w-5 h-5 rounded-full bg-emerald-500 flex items-center justify-center text-slate-950 shrink-0 shadow-sm group-hover:rotate-12 transition-transform overflow-hidden">
-          <svg id="spotifyDefaultBrandSvg" class="w-3.5 h-3.5 text-slate-950" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.6 0 12 0zm5.5 17.3c-.2.3-.6.4-.9.2-2.8-1.7-6.4-2.1-10.6-1.1-.4.1-.7-.1-.8-.5-.1-.4.1-.7.5-.8 4.6-1.1 8.5-.6 11.6 1.3.3.2.4.6.2.9zm1.5-3.3c-.3.4-.8.5-1.2.3-3.2-2-8.1-2.6-11.9-1.4-.4.1-.9-.1-1-.5-.1-.4.1-.9.5-1 4.4-1.3 9.7-.7 13.3 1.5.4.2.5.7.3 1.1zm.1-3.4C15.2 8.4 8.8 8.2 5.1 9.3c-.6.2-1.2-.2-1.4-.7-.2-.6.2-1.2.7-1.4 4.3-1.3 11.3-1.1 15.8 1.6.5.3.7 1 .4 1.5-.3.5-1 .7-1.5.3z"/>
-          </svg>
-          <img id="spotifyLivePillArt" src="" alt="Album Art" class="w-full h-full object-cover hidden">
-        </div>
-
-        <!-- Live Animated Equalizer Bars -->
-        <div id="spotifyEqBars" class="flex items-end gap-0.5 h-3.5 px-0.5 eq-paused" aria-hidden="true">
-          <span class="w-0.5 bg-emerald-400 rounded-full eq-bar-1"></span>
-          <span class="w-0.5 bg-emerald-400 rounded-full eq-bar-2"></span>
-          <span class="w-0.5 bg-emerald-400 rounded-full eq-bar-3"></span>
-          <span class="w-0.5 bg-emerald-400 rounded-full eq-bar-4"></span>
-        </div>
-
-        <!-- Current Track / Playlist Name -->
-        <div class="flex flex-col text-left leading-none max-w-[180px] sm:max-w-[240px] overflow-hidden">
-          <span id="spotifyPillSublabel" class="text-[9px] font-mono font-bold tracking-wider text-slate-400 uppercase">PAUSED</span>
-          <span id="spotifyTrackName" class="text-xs font-semibold text-slate-200 truncate mt-0.5">🎃 Horror Ambience</span>
-        </div>
-
-        <!-- Play / Pause Action Button on the Pill -->
-        <button
-          type="button"
-          id="spotifyPillPlayBtn"
-          onclick="event.stopPropagation(); toggleTwitchSpotifyPlayback();"
-          class="w-7 h-7 rounded-full bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-600 text-slate-950 flex items-center justify-center font-bold text-xs shadow-md transition-all hover:scale-110 active:scale-90 ml-1 shrink-0 cursor-pointer"
-          title="Play / Pause Spotify"
+        <!-- Left Half: Centered Now Playing Pill -->
+        <div
+          id="spotifyPill"
+          onclick="toggleSpotifyDrawer()"
+          class="inline-flex items-center gap-2.5 cursor-pointer transition-all hover:opacity-95 active:scale-[0.99] group"
+          title="Click to expand Spotify Player / select playlist"
         >
-          <span id="spotifyPillPlayIcon" class="ml-0.5">▶</span>
-        </button>
+          <!-- Spotify Brand Icon / Live Album Art -->
+          <div id="spotifyBrandIcon" class="w-5 h-5 rounded-full bg-emerald-500 flex items-center justify-center text-slate-950 shrink-0 shadow-sm group-hover:rotate-12 transition-transform overflow-hidden">
+            <svg id="spotifyDefaultBrandSvg" class="w-3.5 h-3.5 text-slate-950" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.6 0 12 0zm5.5 17.3c-.2.3-.6.4-.9.2-2.8-1.7-6.4-2.1-10.6-1.1-.4.1-.7-.1-.8-.5-.1-.4.1-.7.5-.8 4.6-1.1 8.5-.6 11.6 1.3.3.2.4.6.2.9zm1.5-3.3c-.3.4-.8.5-1.2.3-3.2-2-8.1-2.6-11.9-1.4-.4.1-.9-.1-1-.5-.1-.4.1-.9.5-1 4.4-1.3 9.7-.7 13.3 1.5.4.2.5.7.3 1.1zm.1-3.4C15.2 8.4 8.8 8.2 5.1 9.3c-.6.2-1.2-.2-1.4-.7-.2-.6.2-1.2.7-1.4 4.3-1.3 11.3-1.1 15.8 1.6.5.3.7 1 .4 1.5-.3.5-1 .7-1.5.3z"/>
+            </svg>
+            <img id="spotifyLivePillArt" src="" alt="Album Art" class="w-full h-full object-cover hidden">
+          </div>
 
-        <!-- Expand Arrow -->
-        <span class="text-[10px] text-slate-400 group-hover:text-emerald-300 transition-colors ml-0.5">▲</span>
+          <!-- Live Animated Equalizer Bars -->
+          <div id="spotifyEqBars" class="flex items-end gap-0.5 h-3.5 px-0.5 eq-paused" aria-hidden="true">
+            <span class="w-0.5 bg-emerald-400 rounded-full eq-bar-1"></span>
+            <span class="w-0.5 bg-emerald-400 rounded-full eq-bar-2"></span>
+            <span class="w-0.5 bg-emerald-400 rounded-full eq-bar-3"></span>
+            <span class="w-0.5 bg-emerald-400 rounded-full eq-bar-4"></span>
+          </div>
+
+          <!-- Current Track / Playlist Name -->
+          <div class="flex flex-col text-left leading-none max-w-[180px] sm:max-w-[230px] overflow-hidden">
+            <span id="spotifyPillSublabel" class="text-[9px] font-mono font-bold tracking-wider text-slate-400 uppercase">PAUSED</span>
+            <span id="spotifyTrackName" class="text-xs font-semibold text-slate-200 truncate mt-0.5">🎃 Horror Ambience</span>
+          </div>
+
+          <!-- Play / Pause Action Button on the Pill -->
+          <button
+            type="button"
+            id="spotifyPillPlayBtn"
+            onclick="event.stopPropagation(); toggleTwitchSpotifyPlayback();"
+            class="w-7 h-7 rounded-full bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-600 text-slate-950 flex items-center justify-center font-bold text-xs shadow-md transition-all hover:scale-110 active:scale-90 ml-1 shrink-0 cursor-pointer"
+            title="Play / Pause Spotify"
+          >
+            <span id="spotifyPillPlayIcon" class="ml-0.5">▶</span>
+          </button>
+
+          <!-- Expand Arrow -->
+          <span class="text-[10px] text-slate-400 group-hover:text-emerald-300 transition-colors ml-0.5">▲</span>
+        </div>
+
+        <!-- Right Half: Spotify Jam QR + Short Link (Shown when Live Jam Requests are ON) -->
+        <div
+          id="spotifyJamDockSection"
+          onclick="event.stopPropagation();"
+          class="hidden items-center gap-3 sm:pl-3 sm:border-l border-emerald-500/35"
+        >
+          <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-white p-1 shadow-[0_0_16px_rgba(16,185,129,0.35)] shrink-0 flex items-center justify-center">
+            <img id="spotifyJamQrImg" src="" alt="Scan to Request Music" class="w-full h-full object-contain rounded-lg">
+          </div>
+          <div class="flex flex-col items-start text-left leading-tight gap-1">
+            <div class="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-emerald-300">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span>Scan to Request Music</span>
+            </div>
+            <span
+              id="spotifyJamDisplayLink"
+              class="text-[10px] sm:text-[11px] font-mono font-bold text-white bg-slate-900/95 border border-emerald-500/40 px-2 py-0.5 rounded-lg tracking-tight"
+            >brianstheater.web.app/jam</span>
+          </div>
+        </div>
       </div>
 
     </div>
@@ -5527,6 +5554,43 @@
     }
 
     // 6. Parse and apply incoming Firebase Data
+    function applySpotifyJamState(jamData) {
+      const dock = document.getElementById('spotifyUnifiedDock');
+      const jamSec = document.getElementById('spotifyJamDockSection');
+      const qrImg = document.getElementById('spotifyJamQrImg');
+      const linkEl = document.getElementById('spotifyJamDisplayLink');
+      if (!jamSec) return;
+
+      const isVisible = Boolean(jamData && jamData.enabled && jamData.showOnOverlay !== false);
+      if (isVisible) {
+        const displayUrl = String(jamData.displayUrl || 'brianstheater.web.app/jam').trim() || 'brianstheater.web.app/jam';
+        const displayClean = displayUrl.replace(/^https?:\/\//i, '');
+        const qrTargetUrl = (jamData.qrTargetUrl && /^https?:\/\//i.test(jamData.qrTargetUrl))
+          ? jamData.qrTargetUrl
+          : 'https://brianstheater.web.app/jam/';
+        const qrSrc = (jamData.customQrImage && /^https?:\/\//i.test(jamData.customQrImage))
+          ? jamData.customQrImage
+          : `https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=6&data=${encodeURIComponent(qrTargetUrl)}`;
+
+        if (linkEl) linkEl.textContent = displayClean;
+        if (qrImg && qrImg.src !== qrSrc) qrImg.src = qrSrc;
+        jamSec.classList.remove('hidden');
+        jamSec.classList.add('flex');
+        if (dock) {
+          dock.classList.remove('border-slate-700/60', 'hover:border-slate-500');
+          dock.classList.add('border-emerald-500/45', 'shadow-[0_0_28px_rgba(16,185,129,0.25)]');
+        }
+      } else {
+        jamSec.classList.add('hidden');
+        jamSec.classList.remove('flex');
+        if (dock) {
+          dock.classList.add('border-slate-700/60', 'hover:border-slate-500');
+          dock.classList.remove('border-emerald-500/45', 'shadow-[0_0_28px_rgba(16,185,129,0.25)]');
+        }
+      }
+    }
+    window.applySpotifyJamState = applySpotifyJamState;
+
     function applySyncPayload(data, options = {}) {
       if (!data) return;
       const mergedPosters = Object.assign({}, lastKnownPayload.moviePosters || {}, data.moviePosters || {});
@@ -5589,6 +5653,9 @@
           }
           if (typeof syncStudioDrawerActiveState === 'function') syncStudioDrawerActiveState();
         }
+      }
+      if (data.spotifyJam !== undefined) {
+        applySpotifyJamState(data.spotifyJam);
       }
       resolveActiveOrNextMovie(Date.now());
       if (studioPreviewLocked) return;
@@ -5661,7 +5728,10 @@
                 const tVal = event.data.trailerUrl || event.data.trailerId || '';
                 if (!tVal) {
                   if (lastKnownPayload.movieTrailers) delete lastKnownPayload.movieTrailers[tTitle];
-                  resolveActiveOrNextMovie(Date.now());
+                  if (data.spotifyJam !== undefined) {
+        applySpotifyJamState(data.spotifyJam);
+      }
+      resolveActiveOrNextMovie(Date.now());
                   renderMovieState();
                 } else {
                   applySyncPayload({ movieTrailers: { [tTitle]: tVal } });
@@ -5677,6 +5747,8 @@
                 setSpotifyLiveState(event.data.payload);
               } else if (event.data.type === 'spotify_update' && event.data.payload) {
                 setSpotifyPlaylist(event.data.payload.resource, event.data.payload.name);
+              } else if (event.data.type === 'SPOTIFY_JAM_UPDATED') {
+                applySpotifyJamState(event.data.payload || null);
               } else if (event.data.type === 'SEASONAL_THEME_UPDATED' && event.data.theme) {
                 applySyncPayload({
                   seasonalTheme: {
@@ -5762,6 +5834,8 @@
               setSpotifyLiveState(d);
             } else if (p === '/spotifyPlaylist' && d) {
               setSpotifyPlaylist(d.resource, d.name);
+            } else if (p === '/spotifyJam') {
+              applySpotifyJamState(d || null);
             } else if (p === '/savedPlaylists' && Array.isArray(d) && typeof savePlaylistsToStorage === 'function') {
               savePlaylistsToStorage(d, false);
             } else if (p === '/cinema' && d) {
@@ -5806,7 +5880,10 @@
               if (movieKey) {
                 if (!d) {
                   if (lastKnownPayload.movieTrailers) delete lastKnownPayload.movieTrailers[movieKey];
-                  resolveActiveOrNextMovie(Date.now());
+                  if (data.spotifyJam !== undefined) {
+        applySpotifyJamState(data.spotifyJam);
+      }
+      resolveActiveOrNextMovie(Date.now());
                   renderMovieState();
                 } else {
                   applySyncPayload({ movieTrailers: { [movieKey]: d } });
@@ -6964,7 +7041,10 @@
         if (studioSavedLiveMovieSnapshot) {
           Object.assign(activeMovie, studioSavedLiveMovieSnapshot);
         }
-        resolveActiveOrNextMovie(Date.now());
+        if (data.spotifyJam !== undefined) {
+        applySpotifyJamState(data.spotifyJam);
+      }
+      resolveActiveOrNextMovie(Date.now());
         if (sel) sel.value = 'live';
         if (liveBtn) liveBtn.classList.add('active');
         if (sampleLiveBtn) sampleLiveBtn.classList.add('active');
