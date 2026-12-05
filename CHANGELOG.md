@@ -1,5 +1,8 @@
 # Changelog
 
+## [4.11.57] - 2026-12-05
+- Enlarged Twitch Spotify player to match QR dock size.
+
 ## [4.11.56] - 2026-12-05
 - Enlarged Twitch Spotify QR code for easy phone scanning.
 
