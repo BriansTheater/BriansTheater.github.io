@@ -1,9 +1,9 @@
 {
-  "version": "4.11.57",
+  "version": "4.11.58",
   "releaseDate": "2026-12-05",
-  "title": "Brian's Theater v4.11.57",
+  "title": "Brian's Theater v4.11.58",
   "forceReload": true,
   "notes": [
-    "Enlarged Twitch Spotify player to match QR dock size."
+    "Added !music chat command badge to Twitch request box."
   ]
 }

@@ -1,5 +1,8 @@
 # Changelog
 
+## [4.11.58] - 2026-12-05
+- Added !music chat command badge to Twitch request box.
+
 ## [4.11.57] - 2026-12-05
 - Enlarged Twitch Spotify player to match QR dock size.
 
