@@ -4,7 +4,7 @@
   <base target="_top">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Brian's Theater v4.11.64 — Virtual Cinema</title>
+  <title>Brian's Theater v4.11.65 — Virtual Cinema</title>
   
   <!-- High-Priority Resource Preconnects for Accelerated Network Delivery -->
   <link rel="preconnect" href="https://image.tmdb.org" crossorigin>
@@ -1781,7 +1781,7 @@
               <h2 class="text-sm sm:text-base font-bold text-slate-100 truncate">Brian's Admin Control Studio</h2>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <span id="adminAppVersionBadge" class="app-version-badge text-[11px] px-2 py-0.5 rounded-lg bg-slate-800 text-sky-400 font-mono font-bold border border-slate-700">v4.11.64</span>
+              <span id="adminAppVersionBadge" class="app-version-badge text-[11px] px-2 py-0.5 rounded-lg bg-slate-800 text-sky-400 font-mono font-bold border border-slate-700">v4.11.65</span>
               <span class="text-[11px] px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-300 font-semibold border border-emerald-500/30 flex items-center gap-1 whitespace-nowrap">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
                 <span>Live Synced</span>
@@ -3307,7 +3307,7 @@
           <span>•</span>
           <span>Virtual Cinema Experience</span>
           <span>•</span>
-          <span id="footerAppVersionBadge" class="app-version-badge font-mono text-slate-400 font-bold bg-slate-900 px-2 py-0.5 rounded border border-slate-800">v4.11.64</span>
+          <span id="footerAppVersionBadge" class="app-version-badge font-mono text-slate-400 font-bold bg-slate-900 px-2 py-0.5 rounded border border-slate-800">v4.11.65</span>
           <span>•</span>
           <button type="button" onclick="showAppUpdateToast({ isUpdateAvailable: false, isUserInitiated: true })" class="text-amber-400 hover:text-amber-300 font-semibold cursor-pointer underline underline-offset-2 flex items-center gap-1 transition">
             <span>✨</span> <span>What's New</span>
@@ -3482,7 +3482,7 @@
           <span>🔄</span> <span>Update</span>
         </button>
       </div>
-      <span id="sidebarAppVersionBadge" class="app-version-badge px-2 py-0.5 rounded-md bg-slate-900 text-sky-400 border border-slate-800">v4.11.64</span>
+      <span id="sidebarAppVersionBadge" class="app-version-badge px-2 py-0.5 rounded-md bg-slate-900 text-sky-400 border border-slate-800">v4.11.65</span>
     </div>
   </aside>
 
@@ -5056,7 +5056,7 @@
           <div>
             <div class="flex items-center gap-2">
               <h3 id="updateToastTitle" class="text-base sm:text-lg font-black text-slate-100">Update Alerts</h3>
-              <span id="updateToastBadge" class="app-version-badge text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/40">v4.11.64</span>
+              <span id="updateToastBadge" class="app-version-badge text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/40">v4.11.65</span>
             </div>
             <p id="updateToastSubtitle" class="text-xs text-slate-400 mt-0.5">Summary of latest updates:</p>
           </div>
@@ -5320,8 +5320,292 @@
   <!-- 459+ Past Movies Catalog Data is dynamically hydrated asynchronously via ensurePastMoviesCatalogLoaded() without blocking initial render -->
 
   <script>
-    const APP_VERSION = "4.11.64";
+    const APP_VERSION = "4.11.65";
     window.APP_VERSION = APP_VERSION;
+
+    // =========================================================================
+    // 💤 GLOBAL AUTO-SLEEP BANDWIDTH SHIELD (0 KB/s idle/hidden Firebase drop)
+    // =========================================================================
+    window.__BDC_AUTO_SLEEP__ = false;
+    window.__BDC_LAST_WAKE_AT__ = 0;
+
+    (function initBdcAutoSleepShield() {
+      const HIDDEN_GRACE_MS = 60000;      // 60s grace when tab is hidden
+      const IDLE_TIMEOUT_MS = 900000;     // 15 min visible idle timeout
+      const MOUSEMOVE_THROTTLE_MS = 2000; // >= 2s mousemove throttle
+      const WAKE_SYNC_COOLDOWN_MS = 10000;// 10s anti-thrash cooldown on wake sync
+      const BANNER_ID = 'autoSleepBanner';
+      const BANNER_TEXT = '💤 Live updates paused to save bandwidth — tap or move mouse to resume';
+
+      let sleeping = false;
+      let hiddenTimer = null;
+      let idleTimer = null;
+      let lastMouseMoveHandledAt = 0;
+      let lastActivityResetAt = 0;
+      let lastWakeNetworkSyncAt = 0;
+
+      function isExempt() {
+        try {
+          const path = (window.location.pathname || '').toLowerCase();
+          if (path.endsWith('/twitch.html') || path.includes('twitch.html')) {
+            return true;
+          }
+          const search = window.location.search || '';
+          const params = new URLSearchParams(search);
+          if (params.get('kiosk') === '1' || params.get('keepalive') === '1') {
+            return true;
+          }
+          if (/(?:^|[?&])(kiosk|keepalive)=1(?:&|$)/i.test(search)) {
+            return true;
+          }
+        } catch (e) {}
+        return false;
+      }
+
+      function clearTimers() {
+        if (hiddenTimer) {
+          clearTimeout(hiddenTimer);
+          hiddenTimer = null;
+        }
+        if (idleTimer) {
+          clearTimeout(idleTimer);
+          idleTimer = null;
+        }
+      }
+
+      function scheduleIdleTimer() {
+        if (idleTimer) clearTimeout(idleTimer);
+        if (sleeping || isExempt() || document.visibilityState === 'hidden') return;
+        idleTimer = setTimeout(() => {
+          if (!sleeping && !isExempt() && document.visibilityState !== 'hidden') {
+            enterSleep('idle');
+          }
+        }, IDLE_TIMEOUT_MS);
+      }
+
+      function scheduleHiddenTimer(sourceReason = 'hidden') {
+        if (sleeping || isExempt() || hiddenTimer) return;
+        hiddenTimer = setTimeout(() => {
+          hiddenTimer = null;
+          if (!sleeping && !isExempt() && document.visibilityState === 'hidden') {
+            enterSleep(sourceReason);
+          }
+        }, HIDDEN_GRACE_MS);
+      }
+
+      function showSleepBanner() {
+        if (typeof document === 'undefined') return;
+        const mountBanner = () => {
+          if (!sleeping || !document.body) return;
+          let banner = document.getElementById(BANNER_ID);
+          if (!banner) {
+            banner = document.createElement('div');
+            banner.id = BANNER_ID;
+            banner.setAttribute('role', 'status');
+            banner.setAttribute('aria-live', 'polite');
+            banner.className = 'fixed bottom-4 left-1/2 -translate-x-1/2 z-[99990] max-w-[calc(100vw-24px)] w-max px-4 py-2.5 rounded-2xl sm:rounded-full bg-slate-950/90 backdrop-blur-md border border-sky-400/40 text-slate-100 text-xs sm:text-sm font-medium shadow-[0_12px_35px_rgba(2,6,23,0.75)] flex items-center justify-center text-center cursor-pointer select-none transition-opacity duration-200';
+            banner.textContent = BANNER_TEXT;
+            banner.addEventListener('click', (e) => {
+              e.stopPropagation();
+              wake('banner_click');
+            });
+            document.body.appendChild(banner);
+          } else {
+            banner.textContent = BANNER_TEXT;
+            banner.classList.remove('hidden');
+          }
+        };
+
+        if (document.body) {
+          mountBanner();
+        } else {
+          document.addEventListener('DOMContentLoaded', mountBanner, { once: true });
+        }
+      }
+
+      function hideSleepBanner() {
+        const banner = document.getElementById(BANNER_ID);
+        if (banner && banner.parentNode) {
+          banner.parentNode.removeChild(banner);
+        }
+      }
+
+      function severFirebaseConnections() {
+        try {
+          if (typeof window.__bdcCloseFirebaseStream === 'function') {
+            window.__bdcCloseFirebaseStream();
+          }
+        } catch (e) {}
+        try {
+          if (typeof firebase !== 'undefined' && typeof firebase.database === 'function') {
+            firebase.database().goOffline();
+          }
+        } catch (e) {}
+        try {
+          if (typeof window.__bdcGoOffline === 'function') {
+            window.__bdcGoOffline();
+          }
+        } catch (e) {}
+      }
+
+      function restoreFirebaseConnections() {
+        try {
+          if (typeof firebase !== 'undefined' && typeof firebase.database === 'function') {
+            firebase.database().goOnline();
+          }
+        } catch (e) {}
+        try {
+          if (typeof window.__bdcGoOnline === 'function') {
+            window.__bdcGoOnline();
+          }
+        } catch (e) {}
+      }
+
+      function enterSleep(reason = 'idle') {
+        if (isExempt()) return false;
+        clearTimers();
+        if (sleeping) {
+          showSleepBanner();
+          return true;
+        }
+        sleeping = true;
+        window.__BDC_AUTO_SLEEP__ = true;
+        severFirebaseConnections();
+        showSleepBanner();
+        console.log(`[AutoSleepShield] Entered Sleep Mode (${reason}) — RTDB offline & polling paused.`);
+        return true;
+      }
+
+      function wake(reason = 'activity') {
+        if (!sleeping) {
+          hideSleepBanner();
+          if (document.visibilityState !== 'hidden' && !isExempt()) {
+            scheduleIdleTimer();
+          }
+          return false;
+        }
+        sleeping = false;
+        window.__BDC_AUTO_SLEEP__ = false;
+        window.__BDC_LAST_WAKE_AT__ = Date.now();
+        clearTimers();
+        hideSleepBanner();
+        restoreFirebaseConnections();
+
+        const now = Date.now();
+        if (now - lastWakeNetworkSyncAt >= WAKE_SYNC_COOLDOWN_MS) {
+          lastWakeNetworkSyncAt = now;
+          try {
+            if (typeof window.__bdcOpenFirebaseStream === 'function') {
+              window.__bdcOpenFirebaseStream();
+            } else if (typeof initFirebaseRealtimeListener === 'function') {
+              initFirebaseRealtimeListener();
+            }
+          } catch (e) {}
+          try {
+            if (typeof syncFromFirebase === 'function') {
+              syncFromFirebase(true);
+            }
+          } catch (e) {}
+          try {
+            if (typeof checkForAppUpdate === 'function') {
+              checkForAppUpdate(false);
+            }
+          } catch (e) {}
+          try {
+            if (typeof fetchSpotifyPlayback === 'function' && typeof spotifyAccessToken !== 'undefined' && spotifyAccessToken) {
+              fetchSpotifyPlayback();
+            }
+          } catch (e) {}
+        }
+
+        if (document.visibilityState !== 'hidden' && !isExempt()) {
+          scheduleIdleTimer();
+        }
+        console.log(`[AutoSleepShield] Woke from Sleep Mode (${reason}) — live updates resumed.`);
+        return true;
+      }
+
+      function handleVisibilityChange() {
+        if (isExempt()) return;
+        if (document.visibilityState === 'hidden') {
+          if (idleTimer) {
+            clearTimeout(idleTimer);
+            idleTimer = null;
+          }
+          scheduleHiddenTimer('hidden');
+        } else if (document.visibilityState === 'visible') {
+          if (hiddenTimer) {
+            clearTimeout(hiddenTimer);
+            hiddenTimer = null;
+          }
+          if (sleeping) {
+            wake('visibility');
+          } else {
+            scheduleIdleTimer();
+          }
+        }
+      }
+
+      function handlePageHide() {
+        if (isExempt()) return;
+        if (idleTimer) {
+          clearTimeout(idleTimer);
+          idleTimer = null;
+        }
+        scheduleHiddenTimer('pagehide');
+      }
+
+      function handleImmediateActivity(eventName) {
+        if (isExempt()) return;
+        if (sleeping) {
+          wake(eventName);
+          return;
+        }
+        const now = Date.now();
+        if (now - lastActivityResetAt >= 500) {
+          lastActivityResetAt = now;
+          scheduleIdleTimer();
+        }
+      }
+
+      function handleMouseMove() {
+        if (isExempt()) return;
+        const now = Date.now();
+        if (now - lastMouseMoveHandledAt < MOUSEMOVE_THROTTLE_MS) return;
+        lastMouseMoveHandledAt = now;
+        if (sleeping) {
+          wake('mousemove');
+        } else {
+          scheduleIdleTimer();
+        }
+      }
+
+      if (!isExempt()) {
+        document.addEventListener('visibilitychange', handleVisibilityChange, { passive: true });
+        window.addEventListener('pagehide', handlePageHide, { passive: true });
+        window.addEventListener('pageshow', () => {
+          if (document.visibilityState === 'visible') handleVisibilityChange();
+        }, { passive: true });
+
+        ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach((evt) => {
+          window.addEventListener(evt, () => handleImmediateActivity(evt), { passive: true, capture: true });
+        });
+        window.addEventListener('mousemove', handleMouseMove, { passive: true, capture: true });
+
+        if (document.visibilityState === 'hidden') {
+          scheduleHiddenTimer('initial_hidden');
+        } else {
+          scheduleIdleTimer();
+        }
+      }
+
+      window.__BDC_SLEEP_SHIELD__ = {
+        enterSleep,
+        wake,
+        isSleeping: () => sleeping,
+        isExempt
+      };
+    })();
     var vaultMovies = [];
     var communityRequests = [];
 
@@ -6790,6 +7074,10 @@
 
     // App Store Style Release Notes for Brian's Theater
     const APP_STORE_RELEASES = {
+      "4.11.65": [
+        "Added Auto-Sleep Bandwidth Shield for idle or background tabs.",
+        "Kept Twitch overlay and kiosk URLs live 24/7."
+      ],
       "4.11.64": [
         "Moved Tron to a fifth kraft-tag Christmas present."
       ],
@@ -7320,6 +7608,7 @@
     let isCheckingForUpdate = false;
 
     async function checkForAppUpdate(isManual = false) {
+      if (!isManual && window.__BDC_AUTO_SLEEP__) return;
       if (isCheckingForUpdate) return;
       isCheckingForUpdate = true;
 
@@ -7493,12 +7782,18 @@
     }
 
     // Active Periodic Polling & Event Listeners for Version Updates
-    setTimeout(checkForAppUpdate, 2500);
-    setInterval(checkForAppUpdate, 30000);
+    setTimeout(() => { if (!window.__BDC_AUTO_SLEEP__) checkForAppUpdate(); }, 2500);
+    setInterval(() => { if (!window.__BDC_AUTO_SLEEP__) checkForAppUpdate(); }, 30000);
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') checkForAppUpdate();
+      if (document.visibilityState === 'visible' && !window.__BDC_AUTO_SLEEP__ && (Date.now() - (window.__BDC_LAST_WAKE_AT__ || 0)) > 1500) {
+        checkForAppUpdate();
+      }
     });
-    window.addEventListener('focus', checkForAppUpdate);
+    window.addEventListener('focus', () => {
+      if (!window.__BDC_AUTO_SLEEP__ && (Date.now() - (window.__BDC_LAST_WAKE_AT__ || 0)) > 1500) {
+        checkForAppUpdate();
+      }
+    });
     window.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
         const toast = document.getElementById('appUpdateToast');
@@ -11495,6 +11790,7 @@
     }
 
     async function fetchSpotifyPlayback() {
+      if (window.__BDC_AUTO_SLEEP__) return;
       if (isSpotifySimulated) return;
       const token = await getValidSpotifyToken();
       if (!token) return;
@@ -19188,9 +19484,32 @@
 
     // Live Firebase Realtime EventSource Listener (Real-Time SSE Sync)
     let firebaseEventSource = null;
+    let firebaseSseReconnectTimer = null;
+    window.__bdcCloseFirebaseStream = function() {
+      if (firebaseSseReconnectTimer) {
+        clearTimeout(firebaseSseReconnectTimer);
+        firebaseSseReconnectTimer = null;
+      }
+      if (firebaseEventSource) {
+        try { firebaseEventSource.close(); } catch (e) {}
+        firebaseEventSource = null;
+      }
+    };
+    window.__bdcOpenFirebaseStream = function() {
+      if (window.__BDC_AUTO_SLEEP__) return;
+      if (firebaseEventSource && (firebaseEventSource.readyState === EventSource.OPEN || firebaseEventSource.readyState === EventSource.CONNECTING)) {
+        return;
+      }
+      initFirebaseRealtimeListener();
+    };
     function initFirebaseRealtimeListener() {
+      if (window.__BDC_AUTO_SLEEP__) return;
       try {
         if (typeof EventSource !== 'undefined') {
+          if (firebaseSseReconnectTimer) {
+            clearTimeout(firebaseSseReconnectTimer);
+            firebaseSseReconnectTimer = null;
+          }
           if (firebaseEventSource) {
             firebaseEventSource.close();
           }
@@ -19345,8 +19664,15 @@
           });
 
           firebaseEventSource.onerror = (e) => {
+            if (window.__BDC_AUTO_SLEEP__) {
+              window.__bdcCloseFirebaseStream();
+              return;
+            }
             console.warn("Firebase SSE stream connection dropped. Reconnecting in 5s...", e);
-            setTimeout(() => {
+            if (firebaseSseReconnectTimer) clearTimeout(firebaseSseReconnectTimer);
+            firebaseSseReconnectTimer = setTimeout(() => {
+              firebaseSseReconnectTimer = null;
+              if (window.__BDC_AUTO_SLEEP__) return;
               if (firebaseEventSource) firebaseEventSource.close();
               initFirebaseRealtimeListener();
             }, 5000);
@@ -19360,6 +19686,7 @@
     // Smart Fallback Polling (Only if SSE is disconnected, throttled to prevent bandwidth drain)
     let lastFirebaseFullSyncMs = 0;
     async function syncFromFirebase(force = false) {
+      if (window.__BDC_AUTO_SLEEP__) return;
       try {
         // If SSE stream is active and open, skip redundant 228KB HTTP GET
         if (!force && firebaseEventSource && firebaseEventSource.readyState === EventSource.OPEN) {
@@ -19409,19 +19736,22 @@
     initFirebaseRealtimeListener();
     // Fallback check after 4s only if SSE has not yet delivered initial snapshot
     setTimeout(() => {
+      if (window.__BDC_AUTO_SLEEP__) return;
       if (!firebaseEventSource || firebaseEventSource.readyState !== EventSource.OPEN) {
         syncFromFirebase(false);
       }
     }, 4000);
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') {
+      if (document.visibilityState === 'visible' && !window.__BDC_AUTO_SLEEP__ && (Date.now() - (window.__BDC_LAST_WAKE_AT__ || 0)) > 1500) {
         // Only sync on tab return if SSE dropped
         if (!firebaseEventSource || firebaseEventSource.readyState !== EventSource.OPEN) {
           syncFromFirebase(false);
         }
       }
     });
-    setInterval(() => syncFromFirebase(false), 5 * 60 * 1000);
+    setInterval(() => {
+      if (!window.__BDC_AUTO_SLEEP__) syncFromFirebase(false);
+    }, 5 * 60 * 1000);
 
     // Initial Vault Library & Community Requests
     vaultMovies = [
@@ -25330,6 +25660,7 @@ Enjoy the show! 🎬✨`;
     }
 
     async function syncPlexUsersFromFirebase(forceRefresh = false) {
+      if (!forceRefresh && window.__BDC_AUTO_SLEEP__) return;
       const icon = document.getElementById('plexRefreshIcon');
       if (icon) icon.classList.add('animate-spin');
 
