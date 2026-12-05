@@ -1,5 +1,8 @@
 # Changelog
 
+## [4.11.56] - 2026-12-05
+- Enlarged Twitch Spotify QR code for easy phone scanning.
+
 ## [4.11.55] - 2026-12-05
 - Updated /jam Twitch link to briandivacox and URL auto-fix.
 

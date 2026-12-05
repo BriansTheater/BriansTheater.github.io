@@ -1015,19 +1015,19 @@
         <div
           id="spotifyJamDockSection"
           onclick="event.stopPropagation();"
-          class="hidden items-center gap-3 sm:pl-3 sm:border-l border-emerald-500/35"
+          class="hidden items-center gap-3.5 sm:pl-4 sm:border-l border-emerald-500/35"
         >
-          <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-white p-1 shadow-[0_0_16px_rgba(16,185,129,0.35)] shrink-0 flex items-center justify-center">
-            <img id="spotifyJamQrImg" src="" alt="Scan to Request Music" class="w-full h-full object-contain rounded-lg">
+          <div class="w-28 h-28 sm:w-36 sm:h-36 rounded-2xl bg-white p-2.5 shadow-[0_0_24px_rgba(16,185,129,0.45)] shrink-0 flex items-center justify-center">
+            <img id="spotifyJamQrImg" src="" alt="Scan to Request Music" style="image-rendering: pixelated;" class="w-full h-full object-contain rounded-lg">
           </div>
-          <div class="flex flex-col items-start text-left leading-tight gap-1">
-            <div class="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-emerald-300">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          <div class="flex flex-col items-start text-left leading-tight gap-1.5">
+            <div class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-black uppercase tracking-wider text-emerald-300">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
               <span>Scan to Request Music</span>
             </div>
             <span
               id="spotifyJamDisplayLink"
-              class="text-[10px] sm:text-[11px] font-mono font-bold text-white bg-slate-900/95 border border-emerald-500/40 px-2 py-0.5 rounded-lg tracking-tight"
+              class="text-xs sm:text-sm font-mono font-bold text-white bg-slate-900/95 border border-emerald-500/45 px-2.5 py-1 rounded-xl tracking-tight"
             >brianstheater.web.app/jam</span>
           </div>
         </div>
@@ -5567,25 +5567,25 @@
         const displayClean = displayUrl.replace(/^https?:\/\//i, '');
         const qrTargetUrl = (jamData.qrTargetUrl && /^https?:\/\//i.test(jamData.qrTargetUrl))
           ? jamData.qrTargetUrl
-          : 'https://brianstheater.web.app/jam/';
+          : 'https://brianstheater.web.app/jam';
         const qrSrc = (jamData.customQrImage && /^https?:\/\//i.test(jamData.customQrImage))
           ? jamData.customQrImage
-          : `https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=6&data=${encodeURIComponent(qrTargetUrl)}`;
+          : `https://api.qrserver.com/v1/create-qr-code/?ecc=L&size=360x360&margin=8&data=${encodeURIComponent(qrTargetUrl)}`;
 
         if (linkEl) linkEl.textContent = displayClean;
         if (qrImg && qrImg.src !== qrSrc) qrImg.src = qrSrc;
         jamSec.classList.remove('hidden');
         jamSec.classList.add('flex');
         if (dock) {
-          dock.classList.remove('border-slate-700/60', 'hover:border-slate-500');
-          dock.classList.add('border-emerald-500/45', 'shadow-[0_0_28px_rgba(16,185,129,0.25)]');
+          dock.classList.remove('border-slate-700/60', 'hover:border-slate-500', 'sm:rounded-full', 'py-2', 'px-4');
+          dock.classList.add('border-emerald-500/45', 'shadow-[0_0_28px_rgba(16,185,129,0.25)]', 'rounded-3xl', 'py-3', 'px-5');
         }
       } else {
         jamSec.classList.add('hidden');
         jamSec.classList.remove('flex');
         if (dock) {
-          dock.classList.add('border-slate-700/60', 'hover:border-slate-500');
-          dock.classList.remove('border-emerald-500/45', 'shadow-[0_0_28px_rgba(16,185,129,0.25)]');
+          dock.classList.add('border-slate-700/60', 'hover:border-slate-500', 'sm:rounded-full', 'py-2', 'px-4');
+          dock.classList.remove('border-emerald-500/45', 'shadow-[0_0_28px_rgba(16,185,129,0.25)]', 'rounded-3xl', 'py-3', 'px-5');
         }
       }
     }

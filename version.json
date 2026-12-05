@@ -1,9 +1,9 @@
 {
-  "version": "4.11.55",
+  "version": "4.11.56",
   "releaseDate": "2026-12-05",
-  "title": "Brian's Theater v4.11.55",
+  "title": "Brian's Theater v4.11.56",
   "forceReload": true,
   "notes": [
-    "Updated /jam Twitch link to briandivacox and URL auto-fix."
+    "Enlarged Twitch Spotify QR code for easy phone scanning."
   ]
 }
