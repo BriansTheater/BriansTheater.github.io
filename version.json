@@ -1,9 +1,9 @@
 {
-  "version": "4.11.61",
+  "version": "4.11.62",
   "releaseDate": "2026-12-05",
-  "title": "Brian's Theater v4.11.61",
+  "title": "Brian's Theater v4.11.62",
   "forceReload": true,
   "notes": [
-    "Resized and tucked Christmas presents clear of countdown box."
+    "Replaced Christmas present labels with kraft hanging gift tags."
   ]
 }

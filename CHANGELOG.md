@@ -1,5 +1,8 @@
 # Changelog
 
+## [4.11.62] - 2026-12-05
+- Replaced Christmas present labels with kraft hanging gift tags.
+
 ## [4.11.61] - 2026-12-05
 - Resized and tucked Christmas presents clear of countdown box.
 
