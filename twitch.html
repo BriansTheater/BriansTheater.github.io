@@ -5647,6 +5647,9 @@
       if (data.spotifyJam !== undefined) {
         applySpotifyJamState(data.spotifyJam);
       }
+      if (data.spotifyAuth !== undefined) {
+        applySpotifyAuthPayload(data.spotifyAuth);
+      }
       resolveActiveOrNextMovie(Date.now());
       if (studioPreviewLocked) return;
       if (data.trailerUpdate && data.trailerUpdate.trailerId && !isTvShowTitle(activeMovie.title, activeMovie)) {
@@ -5718,10 +5721,7 @@
                 const tVal = event.data.trailerUrl || event.data.trailerId || '';
                 if (!tVal) {
                   if (lastKnownPayload.movieTrailers) delete lastKnownPayload.movieTrailers[tTitle];
-                  if (data.spotifyJam !== undefined) {
-        applySpotifyJamState(data.spotifyJam);
-      }
-      resolveActiveOrNextMovie(Date.now());
+                  resolveActiveOrNextMovie(Date.now());
                   renderMovieState();
                 } else {
                   applySyncPayload({ movieTrailers: { [tTitle]: tVal } });
@@ -5739,6 +5739,8 @@
                 setSpotifyPlaylist(event.data.payload.resource, event.data.payload.name);
               } else if (event.data.type === 'SPOTIFY_JAM_UPDATED') {
                 applySpotifyJamState(event.data.payload || null);
+              } else if (event.data.type === 'SPOTIFY_AUTH_UPDATED') {
+                applySpotifyAuthPayload(event.data.payload || null);
               } else if (event.data.type === 'SEASONAL_THEME_UPDATED' && event.data.theme) {
                 applySyncPayload({
                   seasonalTheme: {
@@ -5799,6 +5801,10 @@
       // 1. Fallback watchdog interval for OBS (only fetches if SSE is disconnected)
       setTimeout(() => pollFirebaseHeartbeat(false), 4000);
       setInterval(() => pollFirebaseHeartbeat(false), 60000);
+      fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/spotifyAuth.json?auth=${FIREBASE_SECRET_KEY}`, { cache: 'no-store' })
+        .then(r => r.ok ? r.json() : null)
+        .then(d => { if (d) applySpotifyAuthPayload(d); })
+        .catch(() => {});
 
       // 2. Persistent Real-Time SSE Stream with auto-reconnection
       let sseReconnectTimer = null;
@@ -5826,6 +5832,8 @@
               setSpotifyPlaylist(d.resource, d.name);
             } else if (p === '/spotifyJam') {
               applySpotifyJamState(d || null);
+            } else if (p === '/spotifyAuth') {
+              applySpotifyAuthPayload(d || null);
             } else if (p === '/savedPlaylists' && Array.isArray(d) && typeof savePlaylistsToStorage === 'function') {
               savePlaylistsToStorage(d, false);
             } else if (p === '/cinema' && d) {
@@ -6373,6 +6381,115 @@
 
     let currentSpotifyLive = null;
     let twitchSpotifyPollInterval = null;
+
+    let twitchSpotifyAuth = null;
+    let twitchSpotifyDirectTimer = null;
+    let twitchSpotifyRefreshing = false;
+
+    function applySpotifyAuthPayload(authData) {
+      const valid = Boolean(authData && authData.clientId && (authData.accessToken || authData.refreshToken));
+      twitchSpotifyAuth = valid ? Object.assign({}, authData) : null;
+      if (twitchSpotifyAuth) {
+        if (!twitchSpotifyDirectTimer) {
+          pollTwitchSpotifyDirect();
+          twitchSpotifyDirectTimer = setInterval(pollTwitchSpotifyDirect, 5000);
+        }
+      } else if (twitchSpotifyDirectTimer) {
+        clearInterval(twitchSpotifyDirectTimer);
+        twitchSpotifyDirectTimer = null;
+      }
+    }
+    window.applySpotifyAuthPayload = applySpotifyAuthPayload;
+
+    async function getTwitchSpotifyAccessToken() {
+      if (!twitchSpotifyAuth || !twitchSpotifyAuth.clientId) return null;
+      if (twitchSpotifyAuth.accessToken && Number(twitchSpotifyAuth.expiresAt || 0) > Date.now() + 60000) {
+        return twitchSpotifyAuth.accessToken;
+      }
+      if (!twitchSpotifyAuth.refreshToken || twitchSpotifyRefreshing) {
+        return twitchSpotifyAuth.accessToken || null;
+      }
+      twitchSpotifyRefreshing = true;
+      try {
+        const body = new URLSearchParams({
+          client_id: twitchSpotifyAuth.clientId,
+          grant_type: 'refresh_token',
+          refresh_token: twitchSpotifyAuth.refreshToken
+        });
+        const res = await fetch('https://accounts.spotify.com/api/token', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: body
+        });
+        if (res.ok) {
+          const data = await res.json();
+          twitchSpotifyAuth.accessToken = data.access_token;
+          if (data.refresh_token) twitchSpotifyAuth.refreshToken = data.refresh_token;
+          twitchSpotifyAuth.expiresAt = Date.now() + ((data.expires_in || 3600) * 1000);
+          twitchSpotifyAuth.updatedAt = Date.now();
+          fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/spotifyAuth.json?auth=${FIREBASE_SECRET_KEY}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(twitchSpotifyAuth)
+          }).catch(() => {});
+          return twitchSpotifyAuth.accessToken;
+        }
+      } catch (e) {
+        console.warn('[TwitchSpotify] Token refresh warning:', e);
+      } finally {
+        twitchSpotifyRefreshing = false;
+      }
+      return twitchSpotifyAuth.accessToken || null;
+    }
+
+    async function pollTwitchSpotifyDirect() {
+      if (!twitchSpotifyAuth) return;
+      const token = await getTwitchSpotifyAccessToken();
+      if (!token) return;
+      try {
+        const res = await fetch('https://api.spotify.com/v1/me/player?additional_types=episode', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (res.status === 204 || res.status === 202) {
+          setSpotifyLiveState({ isActive: false, isPlaying: false, updatedAt: Date.now() });
+          return;
+        }
+        if (res.status === 401) {
+          if (twitchSpotifyAuth) twitchSpotifyAuth.expiresAt = 0;
+          return;
+        }
+        if (res.ok) {
+          const data = await res.json();
+          if (!data || !data.item) {
+            setSpotifyLiveState({ isActive: false, isPlaying: false, updatedAt: Date.now() });
+            return;
+          }
+          const isEpisode = data.currently_playing_type === 'episode';
+          const showName = (data.item.show && data.item.show.name) || (data.item.show && data.item.show.publisher) || "";
+          const artists = data.item.artists ? data.item.artists.map(a => a.name).join(', ') : (showName || "Podcast");
+          const album = (data.item.album && data.item.album.name) || showName || "";
+          const artwork = (data.item.images && data.item.images[0] && data.item.images[0].url) ||
+                          (data.item.album && data.item.album.images && data.item.album.images[0] && data.item.album.images[0].url) ||
+                          (data.item.show && data.item.show.images && data.item.show.images[0] && data.item.show.images[0].url) || "";
+          setSpotifyLiveState({
+            isActive: true,
+            isPlaying: !!data.is_playing,
+            isEpisode: isEpisode,
+            showName: showName,
+            trackTitle: data.item.name || (isEpisode ? "Podcast Episode" : "Unknown Track"),
+            artistName: artists,
+            albumName: album,
+            albumArt: artwork,
+            progressMs: data.progress_ms || 0,
+            durationMs: data.item.duration_ms || 0,
+            deviceName: data.device ? data.device.name : "Spotify App",
+            deviceType: data.device ? data.device.type : "Device",
+            updatedAt: Date.now()
+          });
+        }
+      } catch (e) {}
+    }
+    window.pollTwitchSpotifyDirect = pollTwitchSpotifyDirect;
 
     function setSpotifyLiveState(liveData) {
       currentSpotifyLive = liveData;

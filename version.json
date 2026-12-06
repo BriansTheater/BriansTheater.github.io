@@ -1,9 +1,9 @@
 {
-  "version": "4.11.66",
+  "version": "4.11.67",
   "releaseDate": "2026-12-06",
-  "title": "Brian's Theater v4.11.66",
+  "title": "Brian's Theater v4.11.67",
   "forceReload": true,
   "notes": [
-    "Fixed Twitch Spotify live player freezing when tab idles."
+    "Added standalone Spotify live sync directly inside Twitch overlay."
   ]
 }

@@ -1,5 +1,8 @@
 # Changelog
 
+## [4.11.67] - 2026-12-06
+- Added standalone Spotify live sync directly inside Twitch overlay.
+
 ## [4.11.66] - 2026-12-06
 - Fixed Twitch Spotify live player freezing when tab idles.
 
