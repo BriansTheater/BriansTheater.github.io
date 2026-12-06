@@ -5647,9 +5647,6 @@
       if (data.spotifyJam !== undefined) {
         applySpotifyJamState(data.spotifyJam);
       }
-      if (data.spotifyAuth !== undefined) {
-        applySpotifyAuthPayload(data.spotifyAuth);
-      }
       resolveActiveOrNextMovie(Date.now());
       if (studioPreviewLocked) return;
       if (data.trailerUpdate && data.trailerUpdate.trailerId && !isTvShowTitle(activeMovie.title, activeMovie)) {
@@ -5739,8 +5736,6 @@
                 setSpotifyPlaylist(event.data.payload.resource, event.data.payload.name);
               } else if (event.data.type === 'SPOTIFY_JAM_UPDATED') {
                 applySpotifyJamState(event.data.payload || null);
-              } else if (event.data.type === 'SPOTIFY_AUTH_UPDATED') {
-                applySpotifyAuthPayload(event.data.payload || null);
               } else if (event.data.type === 'SEASONAL_THEME_UPDATED' && event.data.theme) {
                 applySyncPayload({
                   seasonalTheme: {
@@ -5801,10 +5796,7 @@
       // 1. Fallback watchdog interval for OBS (only fetches if SSE is disconnected)
       setTimeout(() => pollFirebaseHeartbeat(false), 4000);
       setInterval(() => pollFirebaseHeartbeat(false), 60000);
-      fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/spotifyAuth.json?auth=${FIREBASE_SECRET_KEY}`, { cache: 'no-store' })
-        .then(r => r.ok ? r.json() : null)
-        .then(d => { if (d) applySpotifyAuthPayload(d); })
-        .catch(() => {});
+      initLocalObsSpotifyAuth();
 
       // 2. Persistent Real-Time SSE Stream with auto-reconnection
       let sseReconnectTimer = null;
@@ -5832,8 +5824,6 @@
               setSpotifyPlaylist(d.resource, d.name);
             } else if (p === '/spotifyJam') {
               applySpotifyJamState(d || null);
-            } else if (p === '/spotifyAuth') {
-              applySpotifyAuthPayload(d || null);
             } else if (p === '/savedPlaylists' && Array.isArray(d) && typeof savePlaylistsToStorage === 'function') {
               savePlaylistsToStorage(d, false);
             } else if (p === '/cinema' && d) {
@@ -6382,9 +6372,34 @@
     let currentSpotifyLive = null;
     let twitchSpotifyPollInterval = null;
 
+    const OBS_SPOTIFY_AUTH_STORAGE_KEY = 'brian_obs_spotify_auth';
     let twitchSpotifyAuth = null;
     let twitchSpotifyDirectTimer = null;
     let twitchSpotifyRefreshing = false;
+
+    function initLocalObsSpotifyAuth() {
+      try {
+        const hash = String(window.location.hash || '');
+        const match = hash.match(/spotifyImport=([^&]+)/);
+        if (match && match[1]) {
+          const decoded = JSON.parse(atob(decodeURIComponent(match[1])));
+          if (decoded && decoded.clientId && (decoded.accessToken || decoded.refreshToken)) {
+            localStorage.setItem(OBS_SPOTIFY_AUTH_STORAGE_KEY, JSON.stringify(decoded));
+            try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (_) {}
+            applySpotifyAuthPayload(decoded);
+            return;
+          }
+        }
+        const raw = localStorage.getItem(OBS_SPOTIFY_AUTH_STORAGE_KEY);
+        if (raw) {
+          const saved = JSON.parse(raw);
+          applySpotifyAuthPayload(saved);
+        }
+      } catch (e) {
+        console.warn('[TwitchSpotify] Local auth init warning:', e);
+      }
+    }
+    window.initLocalObsSpotifyAuth = initLocalObsSpotifyAuth;
 
     function applySpotifyAuthPayload(authData) {
       const valid = Boolean(authData && authData.clientId && (authData.accessToken || authData.refreshToken));
@@ -6427,11 +6442,9 @@
           if (data.refresh_token) twitchSpotifyAuth.refreshToken = data.refresh_token;
           twitchSpotifyAuth.expiresAt = Date.now() + ((data.expires_in || 3600) * 1000);
           twitchSpotifyAuth.updatedAt = Date.now();
-          fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/spotifyAuth.json?auth=${FIREBASE_SECRET_KEY}`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(twitchSpotifyAuth)
-          }).catch(() => {});
+          try {
+            localStorage.setItem(OBS_SPOTIFY_AUTH_STORAGE_KEY, JSON.stringify(twitchSpotifyAuth));
+          } catch (_) {}
           return twitchSpotifyAuth.accessToken;
         }
       } catch (e) {

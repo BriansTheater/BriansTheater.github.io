@@ -1,5 +1,8 @@
 # Changelog
 
+## [4.11.68] - 2026-12-06
+- Moved OBS Spotify token to private local-only storage.
+
 ## [4.11.67] - 2026-12-06
 - Added standalone Spotify live sync directly inside Twitch overlay.
 
