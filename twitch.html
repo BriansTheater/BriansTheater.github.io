@@ -6390,8 +6390,8 @@
       const drawerPlayIcon = document.getElementById('spotifyDrawerPlayIcon');
       const drawerPlayText = document.getElementById('spotifyDrawerPlayText');
 
-      // Validate freshness: if last update was more than 45 seconds ago, treat playback as stopped/paused
-      const isFresh = Boolean(liveData && liveData.updatedAt && (Date.now() - liveData.updatedAt < 45000));
+      // Validate freshness: if last update was more than 120 seconds ago, treat playback as stopped/paused
+      const isFresh = Boolean(liveData && liveData.updatedAt && (Date.now() - liveData.updatedAt < 120000));
       const isPlaying = Boolean(liveData && liveData.isActive && liveData.isPlaying && isFresh);
 
       if (isPlaying) {
@@ -6410,10 +6410,10 @@
           } else {
             sublabel.textContent = liveData.deviceName ? `LIVE: ${liveData.deviceName.toUpperCase()}` : "NOW PLAYING";
           }
-          sublabel.className = "text-[9px] font-mono font-bold tracking-wider text-emerald-400/90 uppercase";
+          sublabel.className = "text-[10px] sm:text-[11px] font-mono font-bold tracking-widest text-emerald-400/90 uppercase";
         }
         if (pill) {
-          pill.className = "inline-flex items-center gap-2.5 px-3.5 py-2 rounded-full bg-slate-950/90 border border-emerald-500/40 hover:border-emerald-400 text-slate-200 shadow-[0_0_20px_rgba(16,185,129,0.25)] hover:shadow-[0_0_25px_rgba(16,185,129,0.45)] backdrop-blur-md cursor-pointer transition-all hover:scale-105 active:scale-95 group";
+          pill.className = "inline-flex items-center gap-3 px-3.5 py-2.5 rounded-2xl bg-slate-950/90 border border-emerald-500/50 hover:border-emerald-400 text-slate-200 shadow-[0_0_24px_rgba(16,185,129,0.28)] hover:shadow-[0_0_30px_rgba(16,185,129,0.45)] backdrop-blur-xl cursor-pointer transition-all hover:scale-[1.02] active:scale-[0.99] group";
         }
         if (liveData.albumArt && pillArt) {
           pillArt.src = liveData.albumArt;
@@ -6469,13 +6469,13 @@
         if (drawerPlayText) drawerPlayText.textContent = "Play";
 
         if (pill) {
-          pill.className = "inline-flex items-center gap-2.5 px-3.5 py-2 rounded-full bg-slate-950/90 border border-slate-700/60 hover:border-slate-500 text-slate-300 shadow-md backdrop-blur-md cursor-pointer transition-all hover:scale-105 active:scale-95 group";
+          pill.className = "inline-flex items-center gap-3 px-3.5 py-2.5 rounded-2xl bg-slate-950/90 border border-emerald-500/40 hover:border-emerald-400/70 text-slate-200 shadow-[0_0_24px_rgba(16,185,129,0.22)] backdrop-blur-xl cursor-pointer transition-all hover:scale-[1.02] active:scale-[0.99] group";
         }
 
         if (liveData && liveData.trackTitle) {
           if (sublabel) {
             sublabel.textContent = "PAUSED";
-            sublabel.className = "text-[9px] font-mono font-bold tracking-wider text-amber-400/80 uppercase";
+            sublabel.className = "text-[10px] sm:text-[11px] font-mono font-bold tracking-widest text-amber-400/80 uppercase";
           }
           if (trackLabel) {
             const track = liveData.trackTitle;
@@ -6490,7 +6490,7 @@
         } else {
           if (sublabel) {
             sublabel.textContent = "PAUSED";
-            sublabel.className = "text-[9px] font-mono font-bold tracking-wider text-slate-400 uppercase";
+            sublabel.className = "text-[10px] sm:text-[11px] font-mono font-bold tracking-widest text-emerald-300/90 uppercase";
           }
           if (pillArt) pillArt.classList.add('hidden');
           if (defaultSvg) defaultSvg.classList.remove('hidden');

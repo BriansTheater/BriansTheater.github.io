@@ -1,5 +1,8 @@
 # Changelog
 
+## [4.11.66] - 2026-12-06
+- Fixed Twitch Spotify live player freezing when tab idles.
+
 ## [4.11.65] - 2026-12-05
 - Added Auto-Sleep Bandwidth Shield for idle or background tabs.
 - Kept Twitch overlay and kiosk URLs live 24/7.
