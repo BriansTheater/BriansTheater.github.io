@@ -1,5 +1,8 @@
 # Changelog
 
+## [4.11.74] - 2026-12-08
+- Enlarged Spotify QR request lettering for stream readability.
+
 ## [4.11.73] - 2026-12-08
 - Moved unified Spotify HUD to bottom-center with larger QR.
 
