@@ -792,7 +792,7 @@
   <!-- REDESIGN #2: TOP-LEFT SPOTIFY PLAYER & TOP-RIGHT QR HUD -->
   <!-- Keeps entire bottom floor (Christmas presents) 100% open -->
   <!-- ===================================================== -->
-  <div id="spotifyCornerWidget" class="fixed top-4 left-4 z-30 flex flex-col items-start select-none font-sans max-w-[calc(100vw-2rem)]">
+  <div id="spotifyCornerWidget" class="hidden fixed top-4 left-4 z-30 flex-col items-start select-none font-sans max-w-[calc(100vw-2rem)]">
     <!-- Top-Left Now Playing Card -->
     <div id="spotifyUnifiedDock" class="inline-flex items-center">
       <div
@@ -5611,11 +5611,35 @@
     }
     window.applySpotifyJamState = applySpotifyJamState;
 
+    function updateSpotifyCornerWidgetVisibility(liveData = currentSpotifyLive) {
+      const cornerWidget = document.getElementById('spotifyCornerWidget');
+      if (!cornerWidget) return false;
+      const inStudioPreview = new URLSearchParams(window.location.search).get('studio') === '1' ||
+        /(?:^|\/)twitch_studio\.html$/i.test(window.location.pathname);
+      const isFresh = Boolean(liveData && liveData.updatedAt && (Date.now() - Number(liveData.updatedAt) < 120000));
+      const isPlayingNow = Boolean(liveData && liveData.isActive && liveData.isPlaying && isFresh);
+      if (isPlayingNow) {
+        lastSpotifyPlayingAtMs = Date.now();
+      }
+      const shouldShow = inStudioPreview || isPlayingNow || (lastSpotifyPlayingAtMs > 0 && (Date.now() - lastSpotifyPlayingAtMs < 120000));
+      if (shouldShow) {
+        cornerWidget.classList.remove('hidden');
+        cornerWidget.classList.add('flex');
+      } else {
+        cornerWidget.classList.add('hidden');
+        cornerWidget.classList.remove('flex');
+      }
+      return shouldShow;
+    }
+    window.updateSpotifyCornerWidgetVisibility = updateSpotifyCornerWidgetVisibility;
+
     setInterval(() => {
+      updateSpotifyCornerWidgetVisibility(currentSpotifyLive);
       if (currentSpotifyJamData) {
         applySpotifyJamState(currentSpotifyJamData);
       }
     }, 15000);
+    updateSpotifyCornerWidgetVisibility(null);
 
     function applySyncPayload(data, options = {}) {
       if (!data) return;
@@ -6563,6 +6587,7 @@
       if (isPlaying) {
         lastSpotifyPlayingAtMs = Date.now();
       }
+      updateSpotifyCornerWidgetVisibility(liveData);
       if (currentSpotifyJamData) {
         applySpotifyJamState(currentSpotifyJamData);
       }

@@ -1,5 +1,8 @@
 # Changelog
 
+## [4.11.70] - 2026-12-08
+- Auto-hide Spotify live player pill when music is offline.
+
 ## [4.11.69] - 2026-12-08
 - Auto-hide Twitch Spotify request QR when music goes offline.
 - Auto-detect offline playback on /jam redirect page.

@@ -1,9 +1,9 @@
 {
-  "version": "4.11.69",
+  "version": "4.11.70",
   "releaseDate": "2026-12-08",
-  "title": "Brian's Theater v4.11.69",
+  "title": "Brian's Theater v4.11.70",
   "forceReload": true,
   "notes": [
-    "Auto-hide Twitch Spotify request QR when music goes offline."
+    "Auto-hide Spotify live player pill when music is offline."
   ]
 }
