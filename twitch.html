@@ -5553,6 +5553,7 @@
     }
 
     // 6. Parse and apply incoming Firebase Data (Smart Auto-Hide when Spotify is Offline)
+    const SPOTIFY_HIDE_GRACE_MS = 8000;
     let currentSpotifyJamData = null;
     let lastSpotifyPlayingAtMs = 0;
 
@@ -5573,8 +5574,8 @@
           return true;
         }
         if (isExpired) return false;
-        // Keep visible briefly (2 min) between tracks/pauses, then auto-hide when offline
-        return lastSpotifyPlayingAtMs > 0 && (Date.now() - lastSpotifyPlayingAtMs < 120000);
+        // Keep visible briefly (8s) between tracks, then auto-hide promptly when stopped/paused
+        return lastSpotifyPlayingAtMs > 0 && (Date.now() - lastSpotifyPlayingAtMs < SPOTIFY_HIDE_GRACE_MS);
       }
 
       return !isExpired;
@@ -5621,7 +5622,7 @@
       if (isPlayingNow) {
         lastSpotifyPlayingAtMs = Date.now();
       }
-      const shouldShow = inStudioPreview || isPlayingNow || (lastSpotifyPlayingAtMs > 0 && (Date.now() - lastSpotifyPlayingAtMs < 120000));
+      const shouldShow = inStudioPreview || isPlayingNow || (lastSpotifyPlayingAtMs > 0 && (Date.now() - lastSpotifyPlayingAtMs < SPOTIFY_HIDE_GRACE_MS));
       if (shouldShow) {
         cornerWidget.classList.remove('hidden');
         cornerWidget.classList.add('flex');
@@ -5638,7 +5639,7 @@
       if (currentSpotifyJamData) {
         applySpotifyJamState(currentSpotifyJamData);
       }
-    }, 15000);
+    }, 3000);
     updateSpotifyCornerWidgetVisibility(null);
 
     function applySyncPayload(data, options = {}) {

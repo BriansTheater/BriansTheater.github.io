@@ -1,5 +1,8 @@
 # Changelog
 
+## [4.11.71] - 2026-12-08
+- Faster 8-second auto-hide for Twitch Spotify player and QR.
+
 ## [4.11.70] - 2026-12-08
 - Auto-hide Spotify live player pill when music is offline.
 
