@@ -114,6 +114,7 @@
 
   <script>
     const SPOTIFY_JAM_URL = "https://brianstheater-default-rtdb.firebaseio.com/theaterSync/spotifyJam.json?auth=VHTpghPbEcnrEoLsspt9h2XwXh63r6pPchCLEymd";
+    const SPOTIFY_LIVE_URL = "https://brianstheater-default-rtdb.firebaseio.com/theaterSync/spotifyLive.json?auth=VHTpghPbEcnrEoLsspt9h2XwXh63r6pPchCLEymd";
 
     function showCard(mode, jamUrl = "") {
       document.getElementById("jamLoadingCard").classList.add("hidden");
@@ -155,10 +156,35 @@
       }
 
       try {
-        const res = await fetch(SPOTIFY_JAM_URL, { cache: "no-store" });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const data = await res.json();
+        const [jamRes, liveRes] = await Promise.all([
+          fetch(SPOTIFY_JAM_URL, { cache: "no-store" }),
+          fetch(SPOTIFY_LIVE_URL, { cache: "no-store" }).catch(() => null)
+        ]);
+        if (!jamRes.ok) throw new Error("HTTP " + jamRes.status);
+        const data = await jamRes.json();
+        const liveData = (liveRes && liveRes.ok) ? await liveRes.json().catch(() => null) : null;
+
         if (data && data.enabled && typeof data.url === "string" && data.url.trim()) {
+          const updatedAtMs = Number(data.updatedAt || 0);
+          const isExpired = updatedAtMs > 0 && (Date.now() - updatedAtMs > 6 * 60 * 60 * 1000);
+          const autoSense = data.autoSensePlayback !== false;
+          const isLivePlaying = Boolean(
+            liveData &&
+            liveData.isActive &&
+            liveData.isPlaying &&
+            liveData.updatedAt &&
+            (Date.now() - Number(liveData.updatedAt) < 180000)
+          );
+
+          if (autoSense && !isLivePlaying) {
+            showCard("offline");
+            return;
+          }
+          if (isExpired && !isLivePlaying) {
+            showCard("offline");
+            return;
+          }
+
           let targetUrl = data.url.trim();
           if (!/^https?:\/\//i.test(targetUrl) && !/^spotify:/i.test(targetUrl)) {
             targetUrl = "https://" + targetUrl;

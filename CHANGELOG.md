@@ -1,5 +1,9 @@
 # Changelog
 
+## [4.11.69] - 2026-12-08
+- Auto-hide Twitch Spotify request QR when music goes offline.
+- Auto-detect offline playback on /jam redirect page.
+
 ## [4.11.68] - 2026-12-06
 - Moved OBS Spotify token to private local-only storage.
 

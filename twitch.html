@@ -5552,14 +5552,44 @@
       return changed;
     }
 
-    // 6. Parse and apply incoming Firebase Data
+    // 6. Parse and apply incoming Firebase Data (Smart Auto-Hide when Spotify is Offline)
+    let currentSpotifyJamData = null;
+    let lastSpotifyPlayingAtMs = 0;
+
+    function isSpotifyJamEffectivelyLive(jamData, liveData) {
+      if (!jamData || !jamData.enabled || jamData.showOnOverlay === false) return false;
+      const inStudioPreview = new URLSearchParams(window.location.search).get('studio') === '1' ||
+        /(?:^|\/)twitch_studio\.html$/i.test(window.location.pathname);
+      if (inStudioPreview) return true;
+
+      const updatedAtMs = Number(jamData.updatedAt || 0);
+      const isExpired = updatedAtMs > 0 && (Date.now() - updatedAtMs > 6 * 60 * 60 * 1000);
+
+      if (jamData.autoSensePlayback !== false) {
+        const isFresh = Boolean(liveData && liveData.updatedAt && (Date.now() - Number(liveData.updatedAt) < 120000));
+        const isPlayingNow = Boolean(liveData && liveData.isActive && liveData.isPlaying && isFresh);
+        if (isPlayingNow) {
+          lastSpotifyPlayingAtMs = Date.now();
+          return true;
+        }
+        if (isExpired) return false;
+        // Keep visible briefly (2 min) between tracks/pauses, then auto-hide when offline
+        return lastSpotifyPlayingAtMs > 0 && (Date.now() - lastSpotifyPlayingAtMs < 120000);
+      }
+
+      return !isExpired;
+    }
+    window.isSpotifyJamEffectivelyLive = isSpotifyJamEffectivelyLive;
+    window.__resetSpotifyJamGraceForTest = () => { lastSpotifyPlayingAtMs = 0; };
+
     function applySpotifyJamState(jamData) {
+      currentSpotifyJamData = jamData;
       const jamSec = document.getElementById('spotifyJamDockSection');
       const qrImg = document.getElementById('spotifyJamQrImg');
       const linkEl = document.getElementById('spotifyJamDisplayLink');
       if (!jamSec) return;
 
-      const isVisible = Boolean(jamData && jamData.enabled && jamData.showOnOverlay !== false);
+      const isVisible = isSpotifyJamEffectivelyLive(jamData, currentSpotifyLive);
       if (isVisible) {
         const displayUrl = String(jamData.displayUrl || 'brianstheater.web.app/jam').trim() || 'brianstheater.web.app/jam';
         const displayClean = displayUrl.replace(/^https?:\/\//i, '');
@@ -5580,6 +5610,12 @@
       }
     }
     window.applySpotifyJamState = applySpotifyJamState;
+
+    setInterval(() => {
+      if (currentSpotifyJamData) {
+        applySpotifyJamState(currentSpotifyJamData);
+      }
+    }, 15000);
 
     function applySyncPayload(data, options = {}) {
       if (!data) return;
@@ -6523,6 +6559,13 @@
       // Validate freshness: if last update was more than 120 seconds ago, treat playback as stopped/paused
       const isFresh = Boolean(liveData && liveData.updatedAt && (Date.now() - liveData.updatedAt < 120000));
       const isPlaying = Boolean(liveData && liveData.isActive && liveData.isPlaying && isFresh);
+
+      if (isPlaying) {
+        lastSpotifyPlayingAtMs = Date.now();
+      }
+      if (currentSpotifyJamData) {
+        applySpotifyJamState(currentSpotifyJamData);
+      }
 
       if (isPlaying) {
         // Active and playing: Start equalizer animation and announce NOW PLAYING or PODCAST LIVE
