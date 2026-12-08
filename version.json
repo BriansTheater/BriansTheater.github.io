@@ -1,9 +1,9 @@
 {
-  "version": "4.11.71",
+  "version": "4.11.72",
   "releaseDate": "2026-12-08",
-  "title": "Brian's Theater v4.11.71",
+  "title": "Brian's Theater v4.11.72",
   "forceReload": true,
   "notes": [
-    "Faster 8-second auto-hide for Twitch Spotify player and QR."
+    "Unified transparent Spotify player and QR request dock."
   ]
 }

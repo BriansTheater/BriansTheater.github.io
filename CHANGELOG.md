@@ -1,5 +1,9 @@
 # Changelog
 
+## [4.11.72] - 2026-12-08
+- Unified transparent Spotify player and QR request dock.
+- Added spinning vinyl, progress bar, and ?spotifyOnly=1 mode.
+
 ## [4.11.71] - 2026-12-08
 - Faster 8-second auto-hide for Twitch Spotify player and QR.
 
