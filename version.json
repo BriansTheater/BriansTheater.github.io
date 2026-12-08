@@ -1,9 +1,9 @@
 {
-  "version": "4.11.72",
+  "version": "4.11.73",
   "releaseDate": "2026-12-08",
-  "title": "Brian's Theater v4.11.72",
+  "title": "Brian's Theater v4.11.73",
   "forceReload": true,
   "notes": [
-    "Unified transparent Spotify player and QR request dock."
+    "Moved unified Spotify HUD to bottom-center with larger QR."
   ]
 }

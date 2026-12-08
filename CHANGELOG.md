@@ -1,5 +1,8 @@
 # Changelog
 
+## [4.11.73] - 2026-12-08
+- Moved unified Spotify HUD to bottom-center with larger QR.
+
 ## [4.11.72] - 2026-12-08
 - Unified transparent Spotify player and QR request dock.
 - Added spinning vinyl, progress bar, and ?spotifyOnly=1 mode.

@@ -812,31 +812,31 @@
   <!-- UNIFIED TRANSPARENT SPOTIFY PLAYER + REQUEST QR HUD   -->
   <!-- Keeps entire bottom floor (Christmas presents) 100% open -->
   <!-- ===================================================== -->
-  <div id="spotifyCornerWidget" class="hidden fixed top-4 left-4 z-30 flex-col items-start select-none font-sans max-w-[calc(100vw-2rem)]">
+  <div id="spotifyCornerWidget" class="hidden fixed bottom-2.5 left-1/2 -translate-x-1/2 z-30 flex-col-reverse items-center select-none font-sans max-w-[calc(100vw-2rem)]">
     <!-- Single Unified Transparent Frosted-Glass Broadcast Dock -->
     <div
       id="spotifyUnifiedDock"
-      class="inline-flex flex-wrap sm:flex-nowrap items-center gap-3 px-3.5 py-2.5 rounded-3xl bg-slate-950/60 border border-emerald-400/35 shadow-[0_12px_40px_rgba(0,0,0,0.45),0_0_28px_rgba(16,185,129,0.22)] backdrop-blur-xl transition-all"
+      class="inline-flex flex-wrap sm:flex-nowrap items-center gap-4 px-4 py-2.5 rounded-3xl bg-slate-950/65 border border-emerald-400/40 shadow-[0_12px_40px_rgba(0,0,0,0.5),0_0_28px_rgba(16,185,129,0.24)] backdrop-blur-xl transition-all"
     >
       <!-- Left Section: Spinning Vinyl + Live Track / Artist / Album / Progress -->
       <div
         id="spotifyPill"
         onclick="toggleSpotifyDrawer()"
-        class="inline-flex items-center gap-3 cursor-pointer transition-all hover:brightness-110 group"
+        class="inline-flex items-center gap-3.5 cursor-pointer transition-all hover:brightness-110 group"
         title="Click to expand Spotify Player / select playlist"
       >
         <!-- Album Cover + Peeking Spinning Vinyl Disc -->
-        <div class="relative flex items-center pr-5 shrink-0">
+        <div class="relative flex items-center pr-6 shrink-0">
           <!-- Peeking Glossy Vinyl Record -->
           <div
             id="spotifyVinylDisc"
-            class="vinyl-disc-spin vinyl-disc-paused absolute right-0 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[radial-gradient(circle_at_center,#10b981_0%,#059669_22%,#0f172a_24%,#111827_50%,#030712_75%,#1f2937_100%)] border border-white/15 shadow-[0_0_16px_rgba(0,0,0,0.65)] flex items-center justify-center pointer-events-none"
+            class="vinyl-disc-spin vinyl-disc-paused absolute right-0 w-14 h-14 sm:w-[74px] sm:h-[74px] rounded-full bg-[radial-gradient(circle_at_center,#10b981_0%,#059669_22%,#0f172a_24%,#111827_50%,#030712_75%,#1f2937_100%)] border border-white/15 shadow-[0_0_16px_rgba(0,0,0,0.65)] flex items-center justify-center pointer-events-none"
           >
-            <div class="w-2 h-2 rounded-full bg-slate-950 border border-white/30"></div>
+            <div class="w-2.5 h-2.5 rounded-full bg-slate-950 border border-white/30"></div>
           </div>
           <!-- Square Album Art Sleeve -->
-          <div id="spotifyBrandIcon" class="relative z-10 w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-emerald-500 flex items-center justify-center text-slate-950 shrink-0 shadow-[0_8px_22px_rgba(0,0,0,0.6)] ring-1 ring-emerald-300/40 group-hover:scale-[1.03] transition-transform overflow-hidden">
-            <svg id="spotifyDefaultBrandSvg" class="w-7 h-7 sm:w-8 sm:h-8 text-slate-950" fill="currentColor" viewBox="0 0 24 24">
+          <div id="spotifyBrandIcon" class="relative z-10 w-16 h-16 sm:w-[84px] sm:h-[84px] rounded-2xl bg-emerald-500 flex items-center justify-center text-slate-950 shrink-0 shadow-[0_8px_22px_rgba(0,0,0,0.6)] ring-1 ring-emerald-300/40 group-hover:scale-[1.03] transition-transform overflow-hidden">
+            <svg id="spotifyDefaultBrandSvg" class="w-8 h-8 sm:w-9 sm:h-9 text-slate-950" fill="currentColor" viewBox="0 0 24 24">
               <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.6 0 12 0zm5.5 17.3c-.2.3-.6.4-.9.2-2.8-1.7-6.4-2.1-10.6-1.1-.4.1-.7-.1-.8-.5-.1-.4.1-.7.5-.8 4.6-1.1 8.5-.6 11.6 1.3.3.2.4.6.2.9zm1.5-3.3c-.3.4-.8.5-1.2.3-3.2-2-8.1-2.6-11.9-1.4-.4.1-.9-.1-1-.5-.1-.4.1-.9.5-1 4.4-1.3 9.7-.7 13.3 1.5.4.2.5.7.3 1.1zm.1-3.4C15.2 8.4 8.8 8.2 5.1 9.3c-.6.2-1.2-.2-1.4-.7-.2-.6.2-1.2.7-1.4 4.3-1.3 11.3-1.1 15.8 1.6.5.3.7 1 .4 1.5-.3.5-1 .7-1.5.3z"/>
             </svg>
             <img id="spotifyLivePillArt" src="" alt="Album Art" class="w-full h-full object-cover hidden">
@@ -844,12 +844,12 @@
         </div>
 
         <!-- Track Info + EQ + Live Progress Bar -->
-        <div class="flex flex-col text-left leading-tight min-w-[165px] sm:min-w-[205px] max-w-[230px] overflow-hidden">
+        <div class="flex flex-col text-left leading-tight min-w-[200px] sm:min-w-[255px] max-w-[305px] overflow-hidden">
           <!-- Status + EQ + Timestamps -->
-          <div class="flex items-center justify-between gap-2">
-            <div class="inline-flex items-center gap-1.5">
+          <div class="flex items-center justify-between gap-3">
+            <div class="inline-flex items-center gap-2">
               <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
-              <span id="spotifyPillSublabel" class="text-[10px] font-mono font-bold tracking-wider text-emerald-300 uppercase">PAUSED</span>
+              <span id="spotifyPillSublabel" class="text-[10px] sm:text-[11px] font-mono font-bold tracking-wider text-emerald-300 uppercase">PAUSED</span>
               <div id="spotifyEqBars" class="flex items-end gap-0.5 h-3.5 eq-paused" aria-hidden="true">
                 <span class="w-0.5 bg-emerald-400 rounded-full eq-bar-1"></span>
                 <span class="w-0.5 bg-emerald-400 rounded-full eq-bar-2"></span>
@@ -857,20 +857,20 @@
                 <span class="w-0.5 bg-emerald-400 rounded-full eq-bar-4"></span>
               </div>
             </div>
-            <span id="spotifyHudTime" class="text-[10px] font-mono font-semibold text-slate-300/90 tabular-nums shrink-0">0:00 / 0:00</span>
+            <span id="spotifyHudTime" class="text-[11px] font-mono font-semibold text-slate-300/90 tabular-nums shrink-0">0:00 / 0:00</span>
           </div>
 
           <!-- Track Title -->
-          <span id="spotifyTrackName" class="text-sm font-black text-white truncate mt-1 drop-shadow-sm">🎃 Horror Ambience</span>
+          <span id="spotifyTrackName" class="text-sm sm:text-base font-black text-white truncate mt-1 drop-shadow-sm">🎃 Horror Ambience</span>
 
           <!-- Artist & Album -->
-          <div id="spotifyHudArtistAlbum" class="text-[11px] font-semibold truncate mt-0.5">
+          <div id="spotifyHudArtistAlbum" class="text-xs font-semibold truncate mt-0.5">
             <span id="spotifyHudArtist" class="text-emerald-300/95 font-bold">Brian's Theater</span>
             <span id="spotifyHudAlbum" class="text-slate-300/80"></span>
           </div>
 
           <!-- Progress Bar + Compact Play/Pause Control -->
-          <div class="flex items-center gap-2 mt-1.5">
+          <div class="flex items-center gap-2.5 mt-2">
             <div class="flex-1 h-1.5 rounded-full bg-white/15 overflow-hidden">
               <div id="spotifyHudProgressFill" class="h-full rounded-full bg-gradient-to-r from-emerald-400 via-emerald-300 to-amber-300 transition-all duration-1000" style="width: 0%;"></div>
             </div>
@@ -878,7 +878,7 @@
               type="button"
               id="spotifyPillPlayBtn"
               onclick="event.stopPropagation(); toggleTwitchSpotifyPlayback();"
-              class="w-6 h-6 rounded-full bg-emerald-500/90 hover:bg-emerald-400 active:bg-emerald-600 text-slate-950 flex items-center justify-center font-bold text-[10px] shadow-md transition-all hover:scale-110 active:scale-90 shrink-0 cursor-pointer"
+              class="w-7 h-7 rounded-full bg-emerald-500/90 hover:bg-emerald-400 active:bg-emerald-600 text-slate-950 flex items-center justify-center font-bold text-xs shadow-md transition-all hover:scale-110 active:scale-90 shrink-0 cursor-pointer"
               title="Play / Pause Spotify"
             >
               <span id="spotifyPillPlayIcon" class="ml-0.5">▶</span>
@@ -887,33 +887,33 @@
         </div>
       </div>
 
-      <!-- Integrated Right Section: Live Song Request QR (Shown inside same transparent card when Jam is ON) -->
+      <!-- Integrated Right Section: Big Scannable Song Request QR -->
       <div
         id="spotifyJamDockSection"
         onclick="event.stopPropagation();"
-        class="hidden flex-col items-center gap-1 border-t sm:border-t-0 sm:border-l border-white/15 pt-2.5 sm:pt-0 sm:pl-3 text-center shrink-0"
+        class="hidden flex-col items-center gap-1 border-t sm:border-t-0 sm:border-l border-white/15 pt-2.5 sm:pt-0 sm:pl-4 text-center shrink-0"
       >
-        <div class="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-wider text-emerald-300">
+        <div class="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-emerald-300">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
           <span>Scan to Request</span>
         </div>
-        <div class="w-16 h-16 sm:w-[74px] sm:h-[74px] rounded-xl bg-white p-1 shadow-[0_0_16px_rgba(16,185,129,0.35)] flex items-center justify-center">
+        <div class="w-24 h-24 sm:w-[104px] sm:h-[104px] rounded-2xl bg-white p-1.5 shadow-[0_0_24px_rgba(16,185,129,0.4)] flex items-center justify-center">
           <img id="spotifyJamQrImg" src="" alt="Scan to Request Music" style="image-rendering: pixelated;" class="w-full h-full object-contain rounded-lg">
         </div>
-        <div class="flex flex-col items-center gap-0.5">
+        <div class="flex items-center gap-1">
           <span
             id="spotifyJamDisplayLink"
-            class="text-[9px] font-mono font-bold text-white bg-slate-900/75 border border-emerald-500/40 px-1.5 py-0.5 rounded-md tracking-tight"
+            class="text-[9.5px] font-mono font-bold text-white bg-slate-900/80 border border-emerald-500/45 px-1.5 py-0.5 rounded-md tracking-tight"
           >brianstheater.web.app/jam</span>
-          <span id="spotifyJamChatCmd" class="text-[9px] font-bold text-purple-200 bg-purple-600/30 border border-purple-400/40 px-1.5 py-0.5 rounded-md">
-            💬 <span class="font-mono font-black text-white">!music</span> in chat
+          <span id="spotifyJamChatCmd" class="text-[9.5px] font-bold text-purple-200 bg-purple-600/35 border border-purple-400/45 px-1.5 py-0.5 rounded-md">
+            💬 <span class="font-mono font-black text-white">!music</span>
           </span>
         </div>
       </div>
     </div>
 
-    <!-- Expanded Floating Spotify Player Drawer (drops downward cleanly) -->
-    <div id="spotifyDrawer" class="hidden mt-2.5 p-3 rounded-2xl bg-slate-950/95 border border-emerald-500/40 shadow-[0_0_30px_rgba(16,185,129,0.3)] backdrop-blur-xl w-80 max-w-[90vw] flex-col gap-2.5 transition-all text-left">
+    <!-- Expanded Floating Spotify Player Drawer (opens upward above bottom dock) -->
+    <div id="spotifyDrawer" class="hidden mb-2.5 p-3 rounded-2xl bg-slate-950/95 border border-emerald-500/40 shadow-[0_0_30px_rgba(16,185,129,0.3)] backdrop-blur-xl w-80 max-w-[90vw] flex-col gap-2.5 transition-all text-left">
         <div class="flex items-center justify-between pb-1.5 border-b border-slate-800">
           <div class="flex items-center gap-2">
             <svg class="w-4 h-4 text-emerald-400" fill="currentColor" viewBox="0 0 24 24">
@@ -5649,7 +5649,7 @@
           : 'https://brianstheater.web.app/jam';
         const qrSrc = (jamData.customQrImage && /^https?:\/\//i.test(jamData.customQrImage))
           ? jamData.customQrImage
-          : `https://api.qrserver.com/v1/create-qr-code/?ecc=L&size=360x360&margin=8&data=${encodeURIComponent(qrTargetUrl)}`;
+          : `https://api.qrserver.com/v1/create-qr-code/?ecc=L&size=400x400&margin=4&data=${encodeURIComponent(qrTargetUrl)}`;
 
         if (linkEl) linkEl.textContent = displayClean;
         if (qrImg && qrImg.src !== qrSrc) qrImg.src = qrSrc;
