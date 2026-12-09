@@ -1,5 +1,9 @@
 # Changelog
 
+## [4.11.76] - 2026-12-09
+- Added standalone OBS Spotify Jam Control custom browser dock.
+- Added Copy OBS Dock URL button in Admin Studio.
+
 ## [4.11.75] - 2026-12-08
 - Scoped Report Card movie picker to selected month's schedule.
 

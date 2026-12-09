@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spotify Jam Control — Brian's Theater OBS Dock</title>
+  <link rel="icon" type="image/png" href="icons/icon-192.png" />
+  <style>
+    :root {
+      --bg-outer: #0b1120;
+      --bg-panel: #0e1627;
+      --bg-card: #121d33;
+      --bg-input: #080e1c;
+      --border-subtle: rgba(71, 85, 105, 0.55);
+      --border-emerald: rgba(16, 185, 129, 0.48);
+      --border-cyan: rgba(34, 211, 238, 0.36);
+      --emerald: #10b981;
+      --emerald-bright: #34d399;
+      --emerald-dark: #032219;
+      --cyan: #22d3ee;
+      --rose-bg: rgba(127, 29, 29, 0.34);
+      --rose-border: rgba(244, 63, 94, 0.45);
+      --rose-text: #fda4af;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 50% -10%, rgba(16, 185, 129, 0.16), transparent 55%),
+        radial-gradient(circle at 90% 100%, rgba(34, 211, 238, 0.08), transparent 48%),
+        var(--bg-outer);
+      color: var(--text-primary);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: clamp(8px, 2.5vw, 18px);
+    }
+
+    @media (min-width: 640px) {
+      body {
+        justify-content: center;
+      }
+    }
+
+    .dock-shell {
+      width: 100%;
+      max-width: 400px;
+      min-width: 0;
+      background: linear-gradient(180deg, rgba(16, 25, 45, 0.96) 0%, rgba(11, 17, 32, 0.99) 100%);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: clamp(12px, 3.2vw, 16px);
+      box-shadow:
+        0 18px 42px rgba(0, 0, 0, 0.55),
+        0 0 26px rgba(16, 185, 129, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .dock-shell.is-live {
+      border-color: var(--border-emerald);
+      box-shadow:
+        0 18px 42px rgba(0, 0, 0, 0.58),
+        0 0 32px rgba(16, 185, 129, 0.18),
+        inset 0 0 0 1px rgba(34, 211, 238, 0.12);
+    }
+
+    /* Header */
+    .dock-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .dock-title {
+      margin: 0;
+      font-size: clamp(0.84rem, 0.7rem + 0.8vw, 1.12rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      line-height: 1.2;
+      min-width: 0;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 9999px;
+      font-size: 0.61rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      flex-shrink: 0;
+      border: 1px solid rgba(100, 116, 139, 0.5);
+      background: rgba(30, 41, 59, 0.85);
+      color: var(--text-muted);
+      transition: all 0.2s ease;
+    }
+
+    .status-pill.is-live {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(52, 211, 153, 0.55);
+      color: #6ee7b7;
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.22);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background: #64748b;
+      flex-shrink: 0;
+    }
+
+    .status-pill.is-live .status-dot {
+      background: #34d399;
+      box-shadow: 0 0 8px #34d399;
+      animation: livePulse 1.8s ease-in-out infinite;
+    }
+
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.86); }
+    }
+
+    /* Admin Unlock Card (Shown only when locked) */
+    .auth-card {
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(8, 47, 73, 0.42));
+      border: 1px solid var(--border-cyan);
+      border-radius: 14px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .auth-card[hidden] {
+      display: none !important;
+    }
+
+    .auth-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .auth-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #67e8f9;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .auth-sub {
+      margin: 0;
+      font-size: 0.7rem;
+      line-height: 1.35;
+      color: var(--text-secondary);
+    }
+
+    .auth-form {
+      display: flex;
+      gap: 6px;
+      align-items: stretch;
+      min-width: 0;
+    }
+
+    .auth-input {
+      flex: 1;
+      min-width: 0;
+      background: var(--bg-input);
+      border: 1px solid rgba(71, 85, 105, 0.75);
+      border-radius: 9px;
+      padding: 8px 10px;
+      color: var(--text-primary);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.75rem;
+      outline: none;
+    }
+
+    .auth-input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.2);
+    }
+
+    .btn-unlock {
+      flex-shrink: 0;
+      min-height: 34px;
+      padding: 0 12px;
+      border-radius: 9px;
+      border: 1px solid rgba(34, 211, 238, 0.5);
+      background: rgba(8, 145, 178, 0.28);
+      color: #cffafe;
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-unlock:hover {
+      background: rgba(8, 145, 178, 0.45);
+    }
+
+    .btn-google-unlock {
+      width: 100%;
+      min-height: 34px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(248, 250, 252, 0.94);
+      color: #0f172a;
+      font-size: 0.74rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-google-unlock:hover {
+      background: #ffffff;
+    }
+
+    .auth-error {
+      font-size: 0.7rem;
+      color: #fda4af;
+      background: rgba(136, 19, 55, 0.38);
+      border: 1px solid rgba(244, 63, 94, 0.4);
+      border-radius: 8px;
+      padding: 6px 8px;
+      line-height: 1.35;
+    }
+
+    .auth-error[hidden] {
+      display: none !important;
+    }
+
+    /* Nested Dock Cards */
+    .card-box {
+      background: rgba(18, 29, 51, 0.88);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 12px;
+      min-width: 0;
+    }
+
+    /* QR Card */
+    .qr-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .qr-thumb-frame {
+      width: clamp(64px, 19vw, 78px);
+      aspect-ratio: 1 / 1;
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 5px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .qr-thumb-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      image-rendering: pixelated;
+    }
+
+    .qr-meta {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .qr-domain {
+      font-size: clamp(0.78rem, 0.68rem + 0.5vw, 0.92rem);
+      font-weight: 800;
+      color: #f8fafc;
+      letter-spacing: -0.01em;
+      overflow-wrap: anywhere;
+      line-height: 1.25;
+    }
+
+    .copy-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .btn-copy-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-inline-size: 24px;
+      min-block-size: 30px;
+      padding: 5px 9px;
+      border-radius: 9px;
+      border: 1px solid rgba(100, 116, 139, 0.52);
+      background: #1e293b;
+      color: #f1f5f9;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-copy-link:hover {
+      background: #293548;
+      border-color: rgba(148, 163, 184, 0.68);
+    }
+
+    .btn-copy-link[data-copied] {
+      border-color: rgba(52, 211, 153, 0.65);
+      background: rgba(16, 185, 129, 0.2);
+      color: #a7f3d0;
+    }
+
+    .copy-status-tip {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #6ee7b7;
+      opacity: 0;
+      transition: opacity 0.18s ease;
+    }
+
+    .btn-copy-link[data-copied] + .copy-status-tip {
+      opacity: 1;
+    }
+
+    .btn-copy-link[data-failed] + .copy-status-tip {
+      color: #fda4af;
+      opacity: 1;
+    }
+
+    /* Primary Emerald Button */
+    .btn-primary-live {
+      width: 100%;
+      min-height: 46px;
+      padding: 11px 14px;
+      border: 1px solid rgba(110, 231, 183, 0.45);
+      border-radius: 12px;
+      background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+      color: #032219;
+      font-size: 0.9rem;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow:
+        0 0 24px rgba(16, 185, 129, 0.34),
+        inset 0 1px 0 rgba(255, 255, 255, 0.24);
+      transition: filter 0.15s ease, transform 0.1s ease, box-shadow 0.2s ease, opacity 0.18s ease;
+    }
+
+    .btn-primary-live:hover:not(:disabled) {
+      filter: brightness(1.08);
+      box-shadow:
+        0 0 30px rgba(16, 185, 129, 0.46),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+
+    .btn-primary-live:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    /* Input Card */
+    .input-card-label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .url-form-row {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .jam-url-input {
+      flex: 1;
+      min-width: 0;
+      background: var(--bg-input);
+      border: 1px solid rgba(71, 85, 105, 0.72);
+      border-radius: 9px;
+      padding: 9px 10px;
+      color: #f8fafc;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.76rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .jam-url-input::placeholder {
+      color: #64748b;
+    }
+
+    .jam-url-input:focus {
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.22);
+    }
+
+    .jam-url-input[data-paste-armed="true"] {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.32);
+    }
+
+    .btn-save-url {
+      flex-shrink: 0;
+      min-height: 38px;
+      padding: 0 12px;
+      border-radius: 9px;
+      border: 1px solid rgba(100, 116, 139, 0.55);
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-save-url:hover:not(:disabled) {
+      background: #334155;
+      border-color: rgba(148, 163, 184, 0.7);
+    }
+
+    .paste-fallback-banner {
+      margin-top: 8px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: rgba(8, 145, 178, 0.2);
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      color: #a5f3fc;
+      font-size: 0.71rem;
+      line-height: 1.35;
+      font-weight: 600;
+    }
+
+    .paste-fallback-banner[hidden] {
+      display: none !important;
+    }
+
+    /* Toggle Card */
+    .toggle-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 13px;
+    }
+
+    .toggle-label {
+      font-size: clamp(0.78rem, 0.72rem + 0.35vw, 0.86rem);
+      font-weight: 700;
+      color: #f1f5f9;
+      cursor: pointer;
+      user-select: none;
+      line-height: 1.25;
+    }
+
+    .jam-switch {
+      appearance: none;
+      -webkit-appearance: none;
+      position: relative;
+      width: 44px;
+      height: 24px;
+      margin: 0;
+      border-radius: 9999px;
+      background: #334155;
+      border: 1px solid rgba(100, 116, 139, 0.55);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .jam-switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+      transition: transform 0.2s ease;
+    }
+
+    .jam-switch:checked {
+      background: #10b981;
+      border-color: #34d399;
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.42);
+    }
+
+    .jam-switch:checked::after {
+      transform: translateX(20px);
+    }
+
+    .jam-switch:focus-visible,
+    button:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
+
+    /* Close Button */
+    .btn-close-requests {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--rose-border);
+      background: var(--rose-bg);
+      color: var(--rose-text);
+      font-size: 0.84rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease, opacity 0.18s ease;
+    }
+
+    .btn-close-requests:hover:not(:disabled) {
+      background: rgba(153, 27, 27, 0.5);
+      border-color: rgba(251, 113, 133, 0.65);
+      color: #ffe4e6;
+    }
+
+    .btn-close-requests:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    button:disabled,
+    input:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    /* Feedback Banner / Toast inside dock */
+    .dock-toast {
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      line-height: 1.35;
+      text-align: center;
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      background: rgba(6, 78, 59, 0.45);
+      color: #a7f3d0;
+    }
+
+    .dock-toast[data-tone="warn"] {
+      border-color: rgba(251, 191, 36, 0.45);
+      background: rgba(120, 53, 15, 0.42);
+      color: #fde68a;
+    }
+
+    .dock-toast[data-tone="error"] {
+      border-color: rgba(244, 63, 94, 0.48);
+      background: rgba(136, 19, 55, 0.45);
+      color: #fecdd3;
+    }
+
+    .dock-toast[hidden] {
+      display: none !important;
+    }
+
+    /* Footer */
+    .dock-footer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 2px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .btn-lock-dock {
+      background: transparent;
+      border: 1px solid rgba(71, 85, 105, 0.45);
+      border-radius: 9999px;
+      padding: 2px 8px;
+      color: var(--text-muted);
+      font-size: 0.66rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-lock-dock:hover {
+      color: #e2e8f0;
+      border-color: rgba(148, 163, 184, 0.65);
+    }
+
+    .btn-lock-dock[hidden] {
+      display: none !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main id="obsJamDock" class="dock-shell" aria-label="Spotify Jam Control OBS Dock">
+    <!-- Header -->
+    <header class="dock-header">
+      <h1 class="dock-title">Spotify Song Requests</h1>
+      <span id="jamStatusBadge" class="status-pill" aria-live="polite">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="jamStatusText">OFFLINE</span>
+      </span>
+    </header>
+
+    <!-- Persistent OBS CEF Admin Unlock Bar (Hidden automatically once unlocked) -->
+    <section id="adminUnlockCard" class="auth-card" aria-label="Admin Unlock">
+      <div class="auth-head">
+        <span class="auth-title">
+          <span aria-hidden="true">🔒</span>
+          <span>Admin Unlock Required</span>
+        </span>
+      </div>
+      <p class="auth-sub">Unlock once to save permanently in OBS (Admin Studio → Copy OBS Admin Key, or Google).</p>
+      <form id="adminUnlockForm" class="auth-form">
+        <input
+          id="adminKeyInput"
+          type="password"
+          class="auth-input"
+          placeholder="Paste Admin Key..."
+          autocomplete="off"
+          aria-label="Admin Unlock Key"
+        />
+        <button id="btnAdminUnlock" type="submit" class="btn-unlock">Unlock</button>
+      </form>
+      <button id="btnGoogleUnlock" type="button" class="btn-google-unlock">
+        <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+          <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+          <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+          <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+        </svg>
+        <span>Sign in with Google</span>
+      </button>
+      <div id="adminAuthError" class="auth-error" role="alert" hidden></div>
+    </section>
+
+    <!-- Compact QR Card -->
+    <section class="card-box qr-card" aria-label="Permanent Jam QR Link">
+      <div class="qr-thumb-frame">
+        <img
+          id="jamQrImg"
+          src="https://api.qrserver.com/v1/create-qr-code/?ecc=L&size=240x240&margin=6&data=https%3A%2F%2Fbrianstheater.web.app%2Fjam"
+          alt="QR code for brianstheater.web.app/jam"
+          width="80"
+          height="80"
+        />
+      </div>
+      <div class="qr-meta">
+        <div id="jamDisplayUrlLabel" class="qr-domain">brianstheater.web.app/jam</div>
+        <div class="copy-row">
+          <button id="btnCopyJamLink" type="button" class="btn-copy-link">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+            </svg>
+            <span>Copy /jam Link</span>
+          </button>
+          <span id="copyJamStatus" class="copy-status-tip" role="status" aria-live="polite"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Primary Paste & Go Live CTA -->
+    <button id="btnPasteGoLive" type="button" class="btn-primary-live">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="9" y="2" width="6" height="4" rx="1"/>
+        <path d="M9 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3"/>
+      </svg>
+      <span>Paste Link &amp; Go Live</span>
+    </button>
+
+    <!-- Manual Spotify Jam URL Card -->
+    <section class="card-box" aria-label="Manual Spotify Jam Link">
+      <form id="jamUrlForm">
+        <label for="jamUrlInput" class="input-card-label">Tonight's Spotify Jam URL</label>
+        <div class="url-form-row">
+          <input
+            id="jamUrlInput"
+            type="text"
+            inputmode="url"
+            autocomplete="off"
+            spellcheck="false"
+            class="jam-url-input"
+            placeholder="https://spotify.link/..."
+          />
+          <button id="btnSaveJamUrl" type="submit" class="btn-save-url">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+              <polyline points="17 21 17 13 7 13 7 21"/>
+              <polyline points="7 3 7 8 15 8"/>
+            </svg>
+            <span>Save</span>
+          </button>
+        </div>
+        <div id="pasteFallbackBanner" class="paste-fallback-banner" hidden>
+          Clipboard access restricted in OBS — press <strong>Ctrl+V</strong> in the URL box above to paste &amp; go live!
+        </div>
+      </form>
+    </section>
+
+    <!-- Show QR Overlay Toggle Card -->
+    <section class="card-box toggle-card" aria-label="Twitch Overlay Visibility">
+      <label for="showOverlayToggle" class="toggle-label">Show QR Overlay on Twitch</label>
+      <input
+        id="showOverlayToggle"
+        type="checkbox"
+        role="switch"
+        aria-checked="true"
+        checked
+        class="jam-switch"
+      />
+    </section>
+
+    <!-- Close Song Requests -->
+    <button id="btnCloseRequests" type="button" class="btn-close-requests">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <rect x="4" y="4" width="16" height="16" rx="2.5"/>
+      </svg>
+      <span>Close Song Requests</span>
+    </button>
+
+    <!-- Live Status Toast -->
+    <div id="dockToast" class="dock-toast" role="status" aria-live="polite" hidden></div>
+
+    <!-- Sync Footer -->
+    <footer class="dock-footer">
+      <span id="syncFooterText">Connecting to Firebase...</span>
+      <button id="btnLockDock" type="button" class="btn-lock-dock" title="Lock OBS Dock controls" hidden>Lock</button>
+    </footer>
+  </main>
+
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script>
+    const OBS_JAM_VERSION = "4.11.76";
+    window.OBS_JAM_VERSION = OBS_JAM_VERSION;
+
+    const FIREBASE_JAM_ENDPOINT = "https://brianstheater-default-rtdb.firebaseio.com/theaterSync/spotifyJam.json";
+    const FIREBASE_AUTH_CHECK_ENDPOINT = "https://brianstheater-default-rtdb.firebaseio.com/accountQuota.json";
+    const FIREBASE_SECRET_KEY = "VHTpghPbEcnrEoLsspt9h2XwXh63r6pPchCLEymd";
+    const JAM_REDIRECT_LINK = "https://brianstheater.web.app/jam/";
+    const JAM_QR_TARGET_URL = "https://brianstheater.web.app/jam";
+    const DEFAULT_DISPLAY_URL = "brianstheater.web.app/jam";
+
+    const AUTH_STORAGE_KEY = "brian_obs_jam_auth_v1";
+    const LAST_RELOAD_STORAGE_KEY = "brian_obs_jam_last_reload_ts";
+    const SESSION_RELOAD_KEY = "brian_obs_jam_reloaded_version";
+
+    const AUTHORIZED_ADMIN_EMAILS = [
+      "briandivacox@gmail.com",
+      "brian@brianstheater.com",
+      "brian.diva.cox@gmail.com"
+    ];
+
+    const firebaseConfig = {
+      apiKey: ["AIzaSyBUESvJyHY", "UrVX13AyzHjiryFr5-GI95cU"].join(""),
+      authDomain: "brianstheater.firebaseapp.com",
+      projectId: "brianstheater",
+      storageBucket: "brianstheater.firebasestorage.app",
+      messagingSenderId: "165832035971",
+      appId: "1:165832035971:web:f1363499a1aed843e455b6"
+    };
+
+    const dockEl = document.getElementById("obsJamDock");
+    const statusPillEl = document.getElementById("jamStatusBadge");
+    const statusTextEl = document.getElementById("jamStatusText");
+    const unlockCardEl = document.getElementById("adminUnlockCard");
+    const unlockFormEl = document.getElementById("adminUnlockForm");
+    const adminKeyInputEl = document.getElementById("adminKeyInput");
+    const btnAdminUnlockEl = document.getElementById("btnAdminUnlock");
+    const btnGoogleUnlockEl = document.getElementById("btnGoogleUnlock");
+    const adminAuthErrorEl = document.getElementById("adminAuthError");
+    const qrImgEl = document.getElementById("jamQrImg");
+    const displayUrlLabelEl = document.getElementById("jamDisplayUrlLabel");
+    const btnCopyJamEl = document.getElementById("btnCopyJamLink");
+    const copyJamStatusEl = document.getElementById("copyJamStatus");
+    const btnPasteGoLiveEl = document.getElementById("btnPasteGoLive");
+    const jamUrlFormEl = document.getElementById("jamUrlForm");
+    const jamUrlInputEl = document.getElementById("jamUrlInput");
+    const btnSaveJamUrlEl = document.getElementById("btnSaveJamUrl");
+    const pasteFallbackBannerEl = document.getElementById("pasteFallbackBanner");
+    const showOverlayToggleEl = document.getElementById("showOverlayToggle");
+    const btnCloseRequestsEl = document.getElementById("btnCloseRequests");
+    const dockToastEl = document.getElementById("dockToast");
+    const syncFooterTextEl = document.getElementById("syncFooterText");
+    const btnLockDockEl = document.getElementById("btnLockDock");
+
+    let jamState = {
+      enabled: false,
+      showOnOverlay: true,
+      url: "",
+      displayUrl: DEFAULT_DISPLAY_URL,
+      qrTargetUrl: JAM_QR_TARGET_URL,
+      updatedAt: 0
+    };
+
+    let authSession = { unlocked: false, authKey: "", method: "", email: "" };
+    let sseConnection = null;
+    let sseReconnectTimer = null;
+    let sseReconnectAttempts = 0;
+    let syncStatusLabel = "Connecting to Firebase";
+    let lastSyncedAtMs = 0;
+    let isSaving = false;
+    let pasteArmedTimer = null;
+    let toastTimer = null;
+    let copyTimer = null;
+    let lastCopyMessage = "";
+    let isCheckingVersion = false;
+    let broadcastChannel = null;
+
+    try {
+      if (typeof BroadcastChannel !== "undefined") {
+        broadcastChannel = new BroadcastChannel("brian_theater_sync");
+      }
+    } catch (_) {}
+
+    function showToast(message, tone = "success", durationMs = 3400) {
+      if (!dockToastEl) return;
+      clearTimeout(toastTimer);
+      dockToastEl.textContent = message;
+      dockToastEl.setAttribute("data-tone", tone);
+      dockToastEl.hidden = false;
+      toastTimer = setTimeout(() => {
+        dockToastEl.hidden = true;
+      }, durationMs);
+    }
+
+    function showAuthError(message) {
+      if (!adminAuthErrorEl) return;
+      if (!message) {
+        adminAuthErrorEl.hidden = true;
+        adminAuthErrorEl.textContent = "";
+        return;
+      }
+      adminAuthErrorEl.textContent = message;
+      adminAuthErrorEl.hidden = false;
+    }
+
+    function setControlsLockedState(locked) {
+      const disabled = Boolean(locked);
+      [btnPasteGoLiveEl, jamUrlInputEl, btnSaveJamUrlEl, showOverlayToggleEl, btnCloseRequestsEl].forEach((el) => {
+        if (el) el.disabled = disabled;
+      });
+      if (unlockCardEl) unlockCardEl.hidden = !disabled;
+      if (btnLockDockEl) btnLockDockEl.hidden = disabled;
+    }
+
+    function persistAuthSession(session) {
+      authSession = Object.assign({ unlocked: false, authKey: "", method: "", email: "" }, session || {});
+      try {
+        if (authSession.unlocked && authSession.authKey) {
+          localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({
+            unlocked: true,
+            authKey: authSession.authKey,
+            method: authSession.method || "key",
+            email: authSession.email || "",
+            unlockedAt: Date.now()
+          }));
+        } else {
+          localStorage.removeItem(AUTH_STORAGE_KEY);
+        }
+      } catch (_) {}
+      setControlsLockedState(!authSession.unlocked);
+    }
+
+    function loadPersistedAuth() {
+      // Optional one-time hash unlock: obs_jam.html#unlock=<key>
+      try {
+        const hash = String(window.location.hash || "");
+        const match = hash.match(/unlock=([^&]+)/);
+        if (match && match[1]) {
+          const hashKey = decodeURIComponent(match[1]).trim();
+          try {
+            history.replaceState(null, "", window.location.pathname + window.location.search);
+          } catch (_) {}
+          if (hashKey) {
+            setControlsLockedState(true);
+            verifyAdminKey(hashKey, { silent: true });
+            return;
+          }
+        }
+      } catch (_) {}
+
+      try {
+        const raw = localStorage.getItem(AUTH_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.unlocked && typeof parsed.authKey === "string" && parsed.authKey.trim().length >= 16) {
+            authSession = {
+              unlocked: true,
+              authKey: parsed.authKey.trim(),
+              method: parsed.method || "key",
+              email: parsed.email || ""
+            };
+            setControlsLockedState(false);
+            return;
+          }
+        }
+      } catch (_) {}
+
+      setControlsLockedState(true);
+    }
+
+    async function verifyAdminKey(candidateKey, options = {}) {
+      const key = String(candidateKey || "").trim();
+      if (!key) {
+        if (!options.silent) showAuthError("Paste your Admin Key from Admin Studio first.");
+        return false;
+      }
+
+      if (btnAdminUnlockEl) btnAdminUnlockEl.disabled = true;
+      showAuthError("");
+
+      let valid = false;
+      try {
+        const res = await fetch(`${FIREBASE_AUTH_CHECK_ENDPOINT}?auth=${encodeURIComponent(key)}&shallow=true`, {
+          cache: "no-store"
+        });
+        if (res.ok) {
+          valid = true;
+        } else if (res.status === 401 || res.status === 403) {
+          valid = false;
+        } else if (key === FIREBASE_SECRET_KEY) {
+          valid = true;
+        }
+      } catch (_) {
+        valid = key === FIREBASE_SECRET_KEY;
+      } finally {
+        if (btnAdminUnlockEl) btnAdminUnlockEl.disabled = false;
+      }
+
+      if (!valid) {
+        showAuthError("Invalid Admin Key. Copy it from Admin Studio → Live Spotify Song Requests.");
+        return false;
+      }
+
+      persistAuthSession({ unlocked: true, authKey: key, method: "key" });
+      if (adminKeyInputEl) adminKeyInputEl.value = "";
+      if (!options.silent) {
+        showToast("Admin dock unlocked and saved in OBS.", "success");
+      }
+      return true;
+    }
+
+    function isAuthorizedGoogleUser(user) {
+      if (!user || !user.email) return false;
+      const email = String(user.email).toLowerCase().trim();
+      return AUTHORIZED_ADMIN_EMAILS.some((allowed) => allowed.toLowerCase().trim() === email);
+    }
+
+    function initFirebaseAuthFallback() {
+      try {
+        if (typeof firebase === "undefined" || !firebase.auth) return;
+        if (!firebase.apps || !firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
+        }
+        const auth = firebase.auth();
+        auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
+        auth.getRedirectResult().then((res) => {
+          if (res && res.user && isAuthorizedGoogleUser(res.user)) {
+            persistAuthSession({ unlocked: true, authKey: FIREBASE_SECRET_KEY, method: "google", email: res.user.email });
+            showToast(`Unlocked as ${res.user.email}`, "success");
+          }
+        }).catch(() => {});
+        auth.onAuthStateChanged((user) => {
+          if (user && isAuthorizedGoogleUser(user) && !authSession.unlocked) {
+            persistAuthSession({ unlocked: true, authKey: FIREBASE_SECRET_KEY, method: "google", email: user.email });
+          }
+        });
+      } catch (_) {}
+    }
+
+    async function handleGoogleUnlock() {
+      showAuthError("");
+      if (typeof firebase === "undefined" || !firebase.auth) {
+        showAuthError("Google Auth is unavailable in this OBS frame. Use your Admin Key above.");
+        return;
+      }
+      try {
+        if (!firebase.apps || !firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
+        }
+        const auth = firebase.auth();
+        const provider = new firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: "select_account" });
+        const result = await auth.signInWithPopup(provider);
+        if (result && result.user) {
+          if (!isAuthorizedGoogleUser(result.user)) {
+            await auth.signOut().catch(() => {});
+            showAuthError(`Unauthorized Google account: ${result.user.email || "unknown"}`);
+            return;
+          }
+          persistAuthSession({ unlocked: true, authKey: FIREBASE_SECRET_KEY, method: "google", email: result.user.email });
+          showToast(`Unlocked as ${result.user.email}`, "success");
+        }
+      } catch (err) {
+        if (err && (err.code === "auth/popup-blocked" || err.code === "auth/operation-not-supported-in-this-environment")) {
+          try {
+            const auth = firebase.auth();
+            const provider = new firebase.auth.GoogleAuthProvider();
+            await auth.signInWithRedirect(provider);
+            return;
+          } catch (_) {}
+        }
+        showAuthError("Google Sign-In blocked by OBS CEF. Paste your Admin Key above once to stay unlocked.");
+      }
+    }
+
+    async function lockDock() {
+      persistAuthSession({ unlocked: false, authKey: "", method: "", email: "" });
+      try {
+        if (typeof firebase !== "undefined" && firebase.auth && firebase.apps && firebase.apps.length) {
+          await firebase.auth().signOut();
+        }
+      } catch (_) {}
+      showToast("Dock locked.", "warn");
+    }
+
+    function normalizeJamUrl(rawValue) {
+      const trimmed = String(rawValue || "").trim();
+      if (!trimmed) {
+        return { ok: false, error: "Paste a Spotify Jam link first." };
+      }
+      if (/^(javascript|data|vbscript|file):/i.test(trimmed)) {
+        return { ok: false, error: "Unsupported link protocol. Paste a Spotify https:// link." };
+      }
+      let candidate = trimmed;
+      if (!/^[a-z][a-z0-9+.-]*:/i.test(candidate)) {
+        if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+([/?#].*)?$/i.test(candidate)) {
+          return { ok: false, error: "Enter a valid Spotify Jam URL (e.g. https://spotify.link/...)." };
+        }
+        candidate = "https://" + candidate;
+      }
+      try {
+        const parsed = new URL(candidate);
+        if (!/^https?:$/i.test(parsed.protocol) || !parsed.hostname || !parsed.hostname.includes(".")) {
+          return { ok: false, error: "Link must be a valid https:// Spotify Jam URL." };
+        }
+        return { ok: true, url: parsed.toString() };
+      } catch (_) {
+        return { ok: false, error: "Enter a valid Spotify Jam URL (e.g. https://spotify.link/...)." };
+      }
+    }
+
+    function formatRelativeTime(timestampMs) {
+      const ts = Number(timestampMs || 0);
+      if (!ts) return "never";
+      const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+      if (diffSec < 3) return "just now";
+      if (diffSec < 60) return `${diffSec}s ago`;
+      const mins = Math.floor(diffSec / 60);
+      if (mins < 60) return `${mins}m ago`;
+      const hrs = Math.floor(mins / 60);
+      if (hrs < 24) return `${hrs}h ago`;
+      return `${Math.floor(hrs / 24)}d ago`;
+    }
+
+    function updateFooterText() {
+      if (!syncFooterTextEl) return;
+      const refTime = Number(jamState.updatedAt || 0) || lastSyncedAtMs;
+      if (!refTime) {
+        syncFooterTextEl.textContent = `${syncStatusLabel} • Waiting for sync`;
+      } else {
+        syncFooterTextEl.textContent = `${syncStatusLabel} • Updated ${formatRelativeTime(refTime)}`;
+      }
+    }
+
+    function renderQrImage(targetUrl, displayLabel) {
+      if (!qrImgEl) return;
+      const cleanTarget = (targetUrl && /^https?:\/\//i.test(targetUrl)) ? targetUrl : JAM_QR_TARGET_URL;
+      const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?ecc=L&size=240x240&margin=6&data=${encodeURIComponent(cleanTarget)}`;
+      if (qrImgEl.getAttribute("data-qr-src") !== qrSrc) {
+        qrImgEl.setAttribute("data-qr-src", qrSrc);
+        qrImgEl.src = qrSrc;
+      }
+      qrImgEl.title = `Scans to ${cleanTarget} (${displayLabel})`;
+    }
+
+    function applyJamState(incoming, options = {}) {
+      const data = (incoming && typeof incoming === "object") ? incoming : {};
+      const nextDisplay = String(data.displayUrl || DEFAULT_DISPLAY_URL).replace(/^https?:\/\//i, "").trim() || DEFAULT_DISPLAY_URL;
+      const nextTarget = (data.qrTargetUrl && /^https?:\/\//i.test(data.qrTargetUrl)) ? data.qrTargetUrl : JAM_QR_TARGET_URL;
+
+      jamState = {
+        enabled: Boolean(data.enabled),
+        showOnOverlay: data.showOnOverlay !== false,
+        url: typeof data.url === "string" ? data.url : jamState.url,
+        displayUrl: nextDisplay,
+        qrTargetUrl: nextTarget,
+        updatedAt: Number(data.updatedAt || 0) || jamState.updatedAt
+      };
+
+      if (dockEl) dockEl.classList.toggle("is-live", jamState.enabled);
+      if (statusPillEl) statusPillEl.classList.toggle("is-live", jamState.enabled);
+      if (statusTextEl) statusTextEl.textContent = jamState.enabled ? "LIVE ON STREAM" : "OFFLINE";
+
+      if (displayUrlLabelEl) displayUrlLabelEl.textContent = jamState.displayUrl;
+      renderQrImage(jamState.qrTargetUrl, jamState.displayUrl);
+
+      if (showOverlayToggleEl) {
+        showOverlayToggleEl.checked = jamState.showOnOverlay;
+        showOverlayToggleEl.setAttribute("aria-checked", jamState.showOnOverlay ? "true" : "false");
+      }
+
+      if (jamUrlInputEl && (options.forceInput || document.activeElement !== jamUrlInputEl)) {
+        if (typeof data.url === "string") {
+          jamUrlInputEl.value = data.url;
+        }
+      }
+
+      lastSyncedAtMs = Date.now();
+      updateFooterText();
+    }
+
+    async function persistJamPayload(nextPayload, successMessage) {
+      if (!authSession.unlocked || !authSession.authKey) {
+        setControlsLockedState(true);
+        showToast("Unlock Admin controls first.", "warn");
+        adminKeyInputEl?.focus();
+        return false;
+      }
+      if (isSaving) return false;
+      isSaving = true;
+
+      try {
+        const res = await fetch(`${FIREBASE_JAM_ENDPOINT}?auth=${encodeURIComponent(authSession.authKey)}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(nextPayload)
+        });
+        if (res.status === 401 || res.status === 403) {
+          persistAuthSession({ unlocked: false, authKey: "", method: "", email: "" });
+          showAuthError("Admin Key rejected by Firebase. Re-enter a valid key.");
+          showToast("Firebase rejected Admin Key.", "error");
+          return false;
+        }
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+
+        applyJamState(nextPayload, { forceInput: true });
+        syncStatusLabel = "Firebase Synced";
+        updateFooterText();
+
+        try {
+          if (broadcastChannel) {
+            broadcastChannel.postMessage({ type: "SPOTIFY_JAM_UPDATED", payload: nextPayload });
+          }
+        } catch (_) {}
+
+        if (successMessage) {
+          showToast(successMessage, nextPayload.enabled ? "success" : "warn");
+        }
+        return true;
+      } catch (err) {
+        syncStatusLabel = "Sync Warning";
+        updateFooterText();
+        showToast(`Failed to save: ${err.message}`, "error");
+        return false;
+      } finally {
+        isSaving = false;
+      }
+    }
+
+    function buildPayload(overrides = {}) {
+      return {
+        enabled: jamState.enabled,
+        showOnOverlay: showOverlayToggleEl ? showOverlayToggleEl.checked : jamState.showOnOverlay,
+        url: String(jamState.url || "").trim(),
+        displayUrl: (jamState.displayUrl || DEFAULT_DISPLAY_URL).replace(/^https?:\/\//i, ""),
+        qrTargetUrl: JAM_QR_TARGET_URL,
+        updatedAt: Date.now(),
+        ...overrides
+      };
+    }
+
+    async function goLiveWithUrl(rawUrl, successMsg = "Spotify Song Requests LIVE on stream!") {
+      const check = normalizeJamUrl(rawUrl);
+      if (!check.ok) {
+        showToast(check.error, "warn");
+        jamUrlInputEl?.focus();
+        return false;
+      }
+      if (jamUrlInputEl) jamUrlInputEl.value = check.url;
+      clearPasteArmedState();
+      const payload = buildPayload({
+        enabled: true,
+        url: check.url,
+        updatedAt: Date.now()
+      });
+      return persistJamPayload(payload, successMsg);
+    }
+
+    function armManualPasteFallback() {
+      if (!jamUrlInputEl) return;
+      jamUrlInputEl.setAttribute("data-paste-armed", "true");
+      if (pasteFallbackBannerEl) pasteFallbackBannerEl.hidden = false;
+      jamUrlInputEl.focus();
+      jamUrlInputEl.select();
+      clearTimeout(pasteArmedTimer);
+      pasteArmedTimer = setTimeout(clearPasteArmedState, 12000);
+    }
+
+    function clearPasteArmedState() {
+      clearTimeout(pasteArmedTimer);
+      if (jamUrlInputEl) jamUrlInputEl.removeAttribute("data-paste-armed");
+      if (pasteFallbackBannerEl) pasteFallbackBannerEl.hidden = true;
+    }
+
+    async function handlePasteAndGoLive() {
+      if (!authSession.unlocked) {
+        showToast("Unlock Admin controls first.", "warn");
+        adminKeyInputEl?.focus();
+        return;
+      }
+      if (!navigator.clipboard || typeof navigator.clipboard.readText !== "function") {
+        armManualPasteFallback();
+        return;
+      }
+      try {
+        const clipText = await navigator.clipboard.readText();
+        const check = normalizeJamUrl(clipText);
+        if (!check.ok) {
+          showToast("Clipboard has no valid Spotify Jam link — paste below.", "warn");
+          armManualPasteFallback();
+          return;
+        }
+        await goLiveWithUrl(check.url, "Pasted link & went LIVE on stream!");
+      } catch (_) {
+        armManualPasteFallback();
+      }
+    }
+
+    function legacyCopyText(text) {
+      const prevFocus = document.activeElement;
+      const field = Object.assign(document.createElement("textarea"), { value: text });
+      field.setAttribute("readonly", "");
+      field.style.cssText = "position:fixed;inset-block-start:0;opacity:0;pointer-events:none;";
+      document.body.append(field);
+      field.select();
+      try {
+        return document.execCommand("copy");
+      } catch (_) {
+        return false;
+      } finally {
+        field.remove();
+        if (prevFocus && typeof prevFocus.focus === "function") {
+          prevFocus.focus({ preventScroll: true });
+        }
+      }
+    }
+
+    function reportCopyFeedback(ok) {
+      if (!btnCopyJamEl || !copyJamStatusEl) return;
+      clearTimeout(copyTimer);
+      btnCopyJamEl.removeAttribute("data-copied");
+      btnCopyJamEl.removeAttribute("data-failed");
+      let message = ok ? "Copied!" : "Copy failed";
+      if (message === lastCopyMessage) message += "\u00A0";
+      lastCopyMessage = message;
+      copyJamStatusEl.textContent = "";
+      void btnCopyJamEl.offsetWidth;
+      btnCopyJamEl.setAttribute(ok ? "data-copied" : "data-failed", "");
+      requestAnimationFrame(() => {
+        copyJamStatusEl.textContent = message;
+      });
+      copyTimer = setTimeout(() => {
+        btnCopyJamEl.removeAttribute("data-copied");
+        btnCopyJamEl.removeAttribute("data-failed");
+        copyJamStatusEl.textContent = "";
+      }, 2000);
+    }
+
+    async function handleCopyJamLink() {
+      let copied = false;
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          await navigator.clipboard.writeText(JAM_REDIRECT_LINK);
+          copied = true;
+        }
+      } catch (_) {
+        copied = false;
+      }
+      if (!copied) {
+        copied = legacyCopyText(JAM_REDIRECT_LINK);
+      }
+      reportCopyFeedback(copied);
+      if (copied) {
+        showToast("Copied https://brianstheater.web.app/jam/", "success", 2200);
+      }
+    }
+
+    async function fetchJamStateOnce(reason = "initial") {
+      if (reason === "watchdog" && document.visibilityState === "hidden") return;
+      try {
+        const res = await fetch(`${FIREBASE_JAM_ENDPOINT}?_t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        syncStatusLabel = "Firebase Synced";
+        applyJamState(data || {});
+      } catch (_) {
+        syncStatusLabel = "Offline / Reconnecting";
+        updateFooterText();
+      }
+    }
+
+    function connectJamSSE() {
+      try {
+        if (sseConnection) {
+          try { sseConnection.close(); } catch (_) {}
+        }
+        sseConnection = new EventSource(FIREBASE_JAM_ENDPOINT);
+
+        sseConnection.onopen = () => {
+          sseReconnectAttempts = 0;
+          syncStatusLabel = "Firebase Synced";
+          updateFooterText();
+        };
+
+        const handleSseMessage = (event, isPatch) => {
+          try {
+            const parsed = JSON.parse(event.data);
+            if (!parsed) return;
+            syncStatusLabel = "Firebase Synced";
+            const path = parsed.path || "/";
+            const val = parsed.data;
+            if (path === "/") {
+              const nextState = (isPatch && val && typeof val === "object")
+                ? Object.assign({}, jamState, val)
+                : (val || {});
+              applyJamState(nextState);
+            } else {
+              const key = path.replace(/^\//, "").split("/")[0];
+              if (key) {
+                applyJamState(Object.assign({}, jamState, { [key]: val }));
+              }
+            }
+          } catch (_) {}
+        };
+
+        sseConnection.addEventListener("put", (e) => handleSseMessage(e, false));
+        sseConnection.addEventListener("patch", (e) => handleSseMessage(e, true));
+
+        sseConnection.onerror = () => {
+          syncStatusLabel = "Reconnecting";
+          updateFooterText();
+          if (sseConnection && sseConnection.readyState === EventSource.CLOSED) {
+            scheduleSseReconnect();
+          }
+        };
+      } catch (_) {
+        scheduleSseReconnect();
+      }
+    }
+
+    function scheduleSseReconnect() {
+      if (sseReconnectTimer) return;
+      const delayMs = Math.min(30000, 3000 * Math.pow(2, sseReconnectAttempts));
+      sseReconnectAttempts = Math.min(4, sseReconnectAttempts + 1);
+      sseReconnectTimer = setTimeout(() => {
+        sseReconnectTimer = null;
+        if (document.visibilityState !== "hidden") {
+          connectJamSSE();
+        }
+      }, delayMs);
+    }
+
+    function isNewerVersion(remote, current) {
+      const r = String(remote || "").replace(/^v/i, "").split(".").map((n) => parseInt(n, 10) || 0);
+      const c = String(current || "").replace(/^v/i, "").split(".").map((n) => parseInt(n, 10) || 0);
+      for (let i = 0; i < Math.max(r.length, c.length); i++) {
+        const rv = r[i] || 0;
+        const cv = c[i] || 0;
+        if (rv > cv) return true;
+        if (rv < cv) return false;
+      }
+      return false;
+    }
+
+    async function checkDockVersionUpdate() {
+      if (isCheckingVersion) return;
+      isCheckingVersion = true;
+      try {
+        const lastReload = parseInt(localStorage.getItem(LAST_RELOAD_STORAGE_KEY) || "0", 10);
+        if (Date.now() - lastReload < 60000) return;
+
+        const res = await fetch(`./version.json?_t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) return;
+        const vData = await res.json();
+        if (vData && vData.version && isNewerVersion(vData.version, OBS_JAM_VERSION)) {
+          try {
+            if (sessionStorage.getItem(SESSION_RELOAD_KEY) === vData.version) return;
+          } catch (_) {}
+          if (vData.forceReload === true || document.visibilityState === "hidden") {
+            try {
+              localStorage.setItem(LAST_RELOAD_STORAGE_KEY, String(Date.now()));
+              sessionStorage.setItem(SESSION_RELOAD_KEY, vData.version);
+            } catch (_) {}
+            window.location.reload();
+          }
+        }
+      } catch (_) {
+      } finally {
+        isCheckingVersion = false;
+      }
+    }
+
+    // Event Bindings
+    unlockFormEl?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      verifyAdminKey(adminKeyInputEl?.value || "");
+    });
+
+    btnGoogleUnlockEl?.addEventListener("click", handleGoogleUnlock);
+    btnLockDockEl?.addEventListener("click", lockDock);
+
+    btnCopyJamEl?.addEventListener("click", handleCopyJamLink);
+    btnPasteGoLiveEl?.addEventListener("click", handlePasteAndGoLive);
+
+    jamUrlFormEl?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      goLiveWithUrl(jamUrlInputEl?.value || "", "Spotify Jam link saved & LIVE!");
+    });
+
+    jamUrlInputEl?.addEventListener("paste", (e) => {
+      if (jamUrlInputEl.getAttribute("data-paste-armed") === "true") {
+        const pasted = e.clipboardData?.getData("text");
+        if (pasted) {
+          e.preventDefault();
+          goLiveWithUrl(pasted, "Pasted link & went LIVE on stream!");
+        }
+      }
+    });
+
+    showOverlayToggleEl?.addEventListener("change", async () => {
+      const checked = Boolean(showOverlayToggleEl.checked);
+      showOverlayToggleEl.setAttribute("aria-checked", checked ? "true" : "false");
+      const currentInputVal = (jamUrlInputEl?.value || "").trim();
+      let resolvedUrl = jamState.url || "";
+      if (currentInputVal) {
+        const check = normalizeJamUrl(currentInputVal);
+        if (check.ok) resolvedUrl = check.url;
+      }
+      const payload = buildPayload({
+        enabled: jamState.enabled,
+        showOnOverlay: checked,
+        url: resolvedUrl,
+        updatedAt: Date.now()
+      });
+      const savedOk = await persistJamPayload(
+        payload,
+        checked ? "QR overlay shown on Twitch stream." : "QR overlay hidden on Twitch stream."
+      );
+      if (!savedOk) {
+        showOverlayToggleEl.checked = jamState.showOnOverlay;
+        showOverlayToggleEl.setAttribute("aria-checked", jamState.showOnOverlay ? "true" : "false");
+      }
+    });
+
+    btnCloseRequestsEl?.addEventListener("click", async () => {
+      const currentInputVal = (jamUrlInputEl?.value || "").trim();
+      let resolvedUrl = jamState.url || "";
+      if (currentInputVal) {
+        const check = normalizeJamUrl(currentInputVal);
+        if (check.ok) resolvedUrl = check.url;
+      }
+      const payload = buildPayload({
+        enabled: false,
+        url: resolvedUrl,
+        updatedAt: Date.now()
+      });
+      await persistJamPayload(payload, "Spotify Song Requests closed.");
+    });
+
+    qrImgEl?.addEventListener("error", () => {
+      qrImgEl.src =
+        "data:image/svg+xml," +
+        encodeURIComponent(
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" rx="8" fill="#ffffff"/><rect x="10" y="10" width="22" height="22" fill="#0f172a"/><rect x="14" y="14" width="14" height="14" fill="#ffffff"/><rect x="18" y="18" width="6" height="6" fill="#0f172a"/><rect x="48" y="10" width="22" height="22" fill="#0f172a"/><rect x="52" y="14" width="14" height="14" fill="#ffffff"/><rect x="56" y="18" width="6" height="6" fill="#0f172a"/><rect x="10" y="48" width="22" height="22" fill="#0f172a"/><rect x="14" y="52" width="14" height="14" fill="#ffffff"/><rect x="18" y="56" width="6" height="6" fill="#0f172a"/><rect x="42" y="42" width="10" height="10" fill="#10b981"/><rect x="56" y="46" width="14" height="8" fill="#0f172a"/><rect x="44" y="58" width="24" height="12" fill="#0f172a"/></svg>'
+        );
+    });
+
+    if (broadcastChannel) {
+      broadcastChannel.onmessage = (event) => {
+        if (event.data && event.data.type === "SPOTIFY_JAM_UPDATED") {
+          syncStatusLabel = "Firebase Synced";
+          if (dockToastEl) {
+            clearTimeout(toastTimer);
+            dockToastEl.hidden = true;
+          }
+          applyJamState(event.data.payload || {});
+        }
+      };
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loadPersistedAuth();
+      initFirebaseAuthFallback();
+      fetchJamStateOnce("initial");
+      connectJamSSE();
+      checkDockVersionUpdate();
+
+      // Local relative timestamp display update only (0 network calls)
+      setInterval(() => {
+        if (document.visibilityState !== "hidden") {
+          updateFooterText();
+        }
+      }, 5000);
+
+      // Watchdog fallback only if SSE is disconnected (never polls when SSE is open)
+      setInterval(() => {
+        if (document.visibilityState === "hidden") return;
+        if (!sseConnection || sseConnection.readyState !== EventSource.OPEN) {
+          fetchJamStateOnce("watchdog");
+          if (!sseConnection || sseConnection.readyState === EventSource.CLOSED) {
+            connectJamSSE();
+          }
+        }
+      }, 60000);
+
+      // Periodic stale-tab check
+      setInterval(checkDockVersionUpdate, 60000);
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") {
+          updateFooterText();
+          checkDockVersionUpdate();
+          if (!sseConnection || sseConnection.readyState !== EventSource.OPEN) {
+            fetchJamStateOnce("resume");
+            connectJamSSE();
+          }
+        }
+      });
+      window.addEventListener("focus", checkDockVersionUpdate);
+    });
+  </script>
+</body>
+</html>
