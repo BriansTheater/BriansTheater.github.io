@@ -1,5 +1,8 @@
 # Changelog
 
+## [4.11.75] - 2026-12-08
+- Scoped Report Card movie picker to selected month's schedule.
+
 ## [4.11.74] - 2026-12-08
 - Enlarged Spotify QR request lettering for stream readability.
 

@@ -653,6 +653,7 @@
       document.getElementById("incOrigMemberId").value = existing ? memberId : "";
       sel.value = memberId || vsLeftId;
       document.getElementById("incDateInput").value = existing ? existing.date : new Date().toISOString().slice(0, 10);
+      refreshMonthMovieTitles();
       document.getElementById("incTitleInput").value = existing ? existing.title : "";
       document.getElementById("incLateCheck").checked = existing ? Boolean(existing.late) : true;
       document.getElementById("incMissedCheck").checked = existing ? Boolean(existing.missed) : false;
@@ -709,9 +710,52 @@
       }
     }
 
+    let moviesByMonth = {};
+
+    function addMonthMovieEntry(dateKey, title) {
+      const cleanDate = String(dateKey || "").trim();
+      const cleanTitle = String(title || "").trim();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(cleanDate) || !cleanTitle) return;
+      const monthKey = cleanDate.slice(0, 7);
+      if (!moviesByMonth[monthKey]) moviesByMonth[monthKey] = new Map();
+      if (!moviesByMonth[monthKey].has(cleanTitle)) {
+        moviesByMonth[monthKey].set(cleanTitle, cleanDate);
+      }
+    }
+
+    function refreshMonthMovieTitles(dateStr) {
+      const dl = document.getElementById("vaultMovieTitlesList");
+      if (!dl) return;
+      const rawDate = String(dateStr || document.getElementById("incDateInput")?.value || new Date().toISOString().slice(0, 10)).trim();
+      const monthKey = /^\d{4}-\d{2}/.test(rawDate) ? rawDate.slice(0, 7) : new Date().toISOString().slice(0, 7);
+      const monthMap = moviesByMonth[monthKey];
+      if (!monthMap || monthMap.size === 0) {
+        dl.innerHTML = "";
+        return;
+      }
+      const entries = [...monthMap.entries()].sort((a, b) => {
+        if (a[1] !== b[1]) return a[1].localeCompare(b[1]);
+        return a[0].localeCompare(b[0]);
+      });
+      dl.innerHTML = entries.map(([title]) => `<option value="${esc(title)}"></option>`).join("");
+    }
+    window.refreshMonthMovieTitles = refreshMonthMovieTitles;
+    window.__setMoviesByMonthForTest = (mapObj) => {
+      moviesByMonth = {};
+      Object.entries(mapObj || {}).forEach(([monthKey, items]) => {
+        const m = new Map();
+        (items || []).forEach((item) => {
+          if (item && item.title) m.set(String(item.title), String(item.dateKey || `${monthKey}-01`));
+        });
+        moviesByMonth[monthKey] = m;
+      });
+      refreshMonthMovieTitles();
+    };
+
     async function loadScreeningDates() {
       const todayIso = new Date().toISOString().slice(0, 10);
       const dateSet = new Set();
+      moviesByMonth = {};
       try {
         const [schedRes, plannerRes] = await Promise.allSettled([
           fetch(`${RTDB_BASE}/officialSchedule.json?auth=${FIREBASE_SECRET_KEY}`),
@@ -722,6 +766,9 @@
           const items = Array.isArray(schedData) ? schedData : Object.values(schedData || {});
           items.forEach(item => {
             if (!item || !item.dateKey) return;
+            if (item.title && item.status !== "CANCELLED") {
+              addMonthMovieEntry(item.dateKey, item.title);
+            }
             if (/^\d{4}-\d{2}-\d{2}$/.test(item.dateKey) && item.dateKey <= todayIso && item.status !== "POSTPONED" && item.status !== "CANCELLED") {
               dateSet.add(item.dateKey);
             }
@@ -730,29 +777,22 @@
         if (plannerRes.status === "fulfilled" && plannerRes.value.ok) {
           const plannerData = await plannerRes.value.json();
           if (plannerData && typeof plannerData === "object") {
-            Object.keys(plannerData).forEach(k => {
-              if (/^\d{4}-\d{2}-\d{2}$/.test(k) && k <= todayIso) {
+            Object.entries(plannerData).forEach(([k, val]) => {
+              if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) return;
+              const list = Array.isArray(val) ? val : [val];
+              list.forEach(entry => {
+                const title = typeof entry === "string" ? entry : (entry && (entry.title || entry.movieTitle || entry.name));
+                if (title) addMonthMovieEntry(k, title);
+              });
+              if (k <= todayIso) {
                 dateSet.add(k);
               }
             });
           }
         }
         screeningDates = [...dateSet].sort();
+        refreshMonthMovieTitles();
         renderAll();
-      } catch (_) {}
-    }
-
-    async function loadVaultTitles() {
-      try {
-        const res = await fetch(`${RTDB_BASE}/vault.json?auth=${FIREBASE_SECRET_KEY}&shallow=true`);
-        const dl = document.getElementById("vaultMovieTitlesList");
-        const titles = new Set();
-        Object.values(state.members || {}).forEach(m => (m.logs || []).forEach(l => l.title && titles.add(l.title)));
-        if (res.ok) {
-          const v = await res.json();
-          if (v && typeof v === "object") Object.keys(v).forEach(k => titles.add(k));
-        }
-        dl.innerHTML = [...titles].sort().map(t => `<option value="${esc(t)}"></option>`).join("");
       } catch (_) {}
     }
 
@@ -814,6 +854,8 @@
     });
 
     document.getElementById("btnOpenLogModal").addEventListener("click", () => openIncidentModal());
+    document.getElementById("incDateInput").addEventListener("change", (e) => refreshMonthMovieTitles(e.target.value));
+    document.getElementById("incDateInput").addEventListener("input", (e) => refreshMonthMovieTitles(e.target.value));
     document.getElementById("btnCloseIncidentModal").addEventListener("click", () => document.getElementById("rcIncidentModal").classList.add("hidden"));
     document.getElementById("btnCancelIncidentModal").addEventListener("click", () => document.getElementById("rcIncidentModal").classList.add("hidden"));
     document.getElementById("btnStampNow").addEventListener("click", () => {
@@ -885,7 +927,7 @@
     });
 
     initFirebaseAuth();
-    loadInitialData().then(loadVaultTitles);
+    loadInitialData().then(() => refreshMonthMovieTitles());
     loadScreeningDates();
   </script>
 </body>
