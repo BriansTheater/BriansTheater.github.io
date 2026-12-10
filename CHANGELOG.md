@@ -1,5 +1,8 @@
 # Changelog
 
+## [4.11.78] - 2026-12-10
+- Flash red dot and OFFLINE label when Jam or player offline.
+
 ## [4.11.77] - 2026-12-10
 - Added 1-click Turn Jam ON toggle and Open Spotify button.
 

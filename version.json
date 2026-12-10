@@ -1,9 +1,9 @@
 {
-  "version": "4.11.77",
+  "version": "4.11.78",
   "releaseDate": "2026-12-10",
-  "title": "Brian's Theater v4.11.77",
+  "title": "Brian's Theater v4.11.78",
   "forceReload": true,
   "notes": [
-    "Added 1-click Turn Jam ON toggle and Open Spotify button."
+    "Flash red dot and OFFLINE label when Jam or player offline."
   ]
 }

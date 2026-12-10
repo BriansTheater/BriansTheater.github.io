@@ -848,8 +848,8 @@
           <!-- Status + EQ + Timestamps -->
           <div class="flex items-center justify-between gap-3">
             <div class="inline-flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
-              <span id="spotifyPillSublabel" class="text-[10px] sm:text-[11px] font-mono font-bold tracking-wider text-emerald-300 uppercase">PAUSED</span>
+              <span id="spotifyStatusDot" class="w-2 h-2 rounded-full bg-rose-500 animate-pulse shrink-0"></span>
+              <span id="spotifyPillSublabel" class="text-[10px] sm:text-[11px] font-mono font-bold tracking-wider text-rose-400 uppercase">OFFLINE</span>
               <div id="spotifyEqBars" class="flex items-end gap-0.5 h-3.5 eq-paused" aria-hidden="true">
                 <span class="w-0.5 bg-emerald-400 rounded-full eq-bar-1"></span>
                 <span class="w-0.5 bg-emerald-400 rounded-full eq-bar-2"></span>
@@ -893,13 +893,13 @@
         onclick="event.stopPropagation();"
         class="hidden flex-row items-center gap-3.5 border-t sm:border-t-0 sm:border-l border-white/15 pt-2.5 sm:pt-0 sm:pl-4 text-left shrink-0"
       >
-        <div class="w-24 h-24 sm:w-[104px] sm:h-[104px] rounded-2xl bg-white p-1.5 shadow-[0_0_24px_rgba(16,185,129,0.4)] flex items-center justify-center shrink-0">
+        <div id="spotifyJamQrFrame" class="w-24 h-24 sm:w-[104px] sm:h-[104px] rounded-2xl bg-white p-1.5 shadow-[0_0_24px_rgba(16,185,129,0.4)] flex items-center justify-center shrink-0 transition-all">
           <img id="spotifyJamQrImg" src="" alt="Scan to Request Music" style="image-rendering: pixelated;" class="w-full h-full object-contain rounded-lg">
         </div>
         <div class="flex flex-col items-start gap-1.5">
-          <div class="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-emerald-300">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span>Scan to Request</span>
+          <div id="spotifyJamStatusRow" class="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-rose-400">
+            <span id="spotifyJamStatusDot" class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+            <span id="spotifyJamStatusText">Jam Offline</span>
           </div>
           <span
             id="spotifyJamDisplayLink"
@@ -5637,8 +5637,30 @@
       currentSpotifyJamData = jamData;
       const jamSec = document.getElementById('spotifyJamDockSection');
       const qrImg = document.getElementById('spotifyJamQrImg');
+      const qrFrame = document.getElementById('spotifyJamQrFrame');
       const linkEl = document.getElementById('spotifyJamDisplayLink');
+      const statusRow = document.getElementById('spotifyJamStatusRow');
+      const statusDot = document.getElementById('spotifyJamStatusDot');
+      const statusText = document.getElementById('spotifyJamStatusText');
       if (!jamSec) return;
+
+      const updatedAtMs = Number(jamData?.updatedAt || 0);
+      const isExpired = updatedAtMs > 0 && (Date.now() - updatedAtMs > 6 * 60 * 60 * 1000);
+      const isJamActuallyLive = Boolean(jamData && jamData.enabled && jamData.showOnOverlay !== false && !isExpired);
+
+      if (statusRow && statusDot && statusText) {
+        if (isJamActuallyLive) {
+          statusRow.className = "inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-emerald-300";
+          statusDot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
+          statusText.textContent = "Scan to Request";
+          if (qrFrame) qrFrame.classList.remove('opacity-40', 'grayscale');
+        } else {
+          statusRow.className = "inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-rose-400";
+          statusDot.className = "w-2 h-2 rounded-full bg-rose-500 animate-pulse";
+          statusText.textContent = "Jam Offline";
+          if (qrFrame) qrFrame.classList.add('opacity-40', 'grayscale');
+        }
+      }
 
       const isVisible = isSpotifyJamEffectivelyLive(jamData, currentSpotifyLive);
       if (isVisible) {
@@ -6379,6 +6401,7 @@
       const iframe = document.getElementById('spotifyIframe');
       const trackLabel = document.getElementById('spotifyTrackName');
       const sublabel = document.getElementById('spotifyPillSublabel');
+      const statusDot = document.getElementById('spotifyStatusDot');
       const eqBars = document.getElementById('spotifyEqBars');
       const pillArt = document.getElementById('spotifyLivePillArt');
       const defaultSvg = document.getElementById('spotifyDefaultBrandSvg');
@@ -6651,6 +6674,7 @@
       const defaultSvg = document.getElementById('spotifyDefaultBrandSvg');
       const trackLabel = document.getElementById('spotifyTrackName');
       const sublabel = document.getElementById('spotifyPillSublabel');
+      const statusDot = document.getElementById('spotifyStatusDot');
       const eqBars = document.getElementById('spotifyEqBars');
       const pill = document.getElementById('spotifyPill');
       const vinylDisc = document.getElementById('spotifyVinylDisc');
@@ -6686,13 +6710,14 @@
         if (drawerPlayIcon) drawerPlayIcon.textContent = "⏸";
         if (drawerPlayText) drawerPlayText.textContent = "Pause";
 
+        if (statusDot) statusDot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0";
         if (sublabel) {
           if (liveData.isEpisode) {
             sublabel.textContent = liveData.deviceName ? `PODCAST: ${liveData.deviceName.toUpperCase()}` : "PODCAST LIVE";
           } else {
             sublabel.textContent = "NOW PLAYING";
           }
-          sublabel.className = "text-[10px] sm:text-[11px] font-mono font-bold tracking-widest text-emerald-300 uppercase";
+          sublabel.className = "text-[10px] sm:text-[11px] font-mono font-bold tracking-wider text-emerald-300 uppercase";
         }
         if (liveData.albumArt && pillArt) {
           pillArt.src = liveData.albumArt;
@@ -6750,10 +6775,11 @@
         if (drawerPlayIcon) drawerPlayIcon.textContent = "▶";
         if (drawerPlayText) drawerPlayText.textContent = "Play";
 
+        if (statusDot) statusDot.className = "w-2 h-2 rounded-full bg-rose-500 animate-pulse shrink-0";
         if (liveData && liveData.trackTitle) {
           if (sublabel) {
-            sublabel.textContent = "PAUSED";
-            sublabel.className = "text-[10px] sm:text-[11px] font-mono font-bold tracking-widest text-amber-400/85 uppercase";
+            sublabel.textContent = "OFFLINE";
+            sublabel.className = "text-[10px] sm:text-[11px] font-mono font-bold tracking-wider text-rose-400 uppercase";
           }
           const artist = liveData.artistName || (liveData.isEpisode ? (liveData.showName || '') : '');
           const album = liveData.albumName || (liveData.isEpisode ? (liveData.showName || '') : '');
@@ -6768,8 +6794,8 @@
           updateSpotifyHudProgress(liveData);
         } else {
           if (sublabel) {
-            sublabel.textContent = "PAUSED";
-            sublabel.className = "text-[10px] sm:text-[11px] font-mono font-bold tracking-widest text-emerald-300/90 uppercase";
+            sublabel.textContent = "OFFLINE";
+            sublabel.className = "text-[10px] sm:text-[11px] font-mono font-bold tracking-wider text-rose-400 uppercase";
           }
           if (hudArtist) hudArtist.textContent = "Brian's Theater";
           if (hudAlbum) hudAlbum.textContent = '';
