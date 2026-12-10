@@ -585,6 +585,43 @@
       transform: scale(0.985);
     }
 
+    .btn-close-requests.is-resume {
+      border-color: rgba(52, 211, 153, 0.55);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.24), rgba(5, 150, 105, 0.32));
+      color: #6ee7b7;
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.18);
+    }
+
+    .btn-close-requests.is-resume:hover:not(:disabled) {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.38), rgba(5, 150, 105, 0.45));
+      border-color: rgba(110, 231, 183, 0.78);
+      color: #ecfdf5;
+    }
+
+    .btn-open-spotify {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 30px;
+      padding: 4px 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      background: rgba(6, 78, 59, 0.42);
+      color: #6ee7b7;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-open-spotify:hover {
+      background: rgba(16, 185, 129, 0.25);
+      border-color: rgba(52, 211, 153, 0.65);
+      color: #ecfdf5;
+    }
+
     button:disabled,
     input:disabled {
       opacity: 0.48;
@@ -726,6 +763,10 @@
             </svg>
             <span>Copy /jam Link</span>
           </button>
+          <a id="btnOpenSpotifyApp" href="spotify:" class="btn-open-spotify" title="Open Spotify Desktop App to start a Jam">
+            <span>🎧</span>
+            <span>Open Spotify</span>
+          </a>
           <span id="copyJamStatus" class="copy-status-tip" role="status" aria-live="polite"></span>
         </div>
       </div>
@@ -803,7 +844,7 @@
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script>
-    const OBS_JAM_VERSION = "4.11.76";
+    const OBS_JAM_VERSION = "4.11.77";
     window.OBS_JAM_VERSION = OBS_JAM_VERSION;
 
     const FIREBASE_JAM_ENDPOINT = "https://brianstheater-default-rtdb.firebaseio.com/theaterSync/spotifyJam.json";
@@ -1179,6 +1220,14 @@
         }
       }
 
+      if (btnCloseRequestsEl) {
+        btnCloseRequestsEl.classList.toggle("is-resume", !jamState.enabled);
+        const labelSpan = btnCloseRequestsEl.querySelector("span");
+        if (labelSpan) {
+          labelSpan.textContent = jamState.enabled ? "Close Song Requests" : "Turn Jam ON (Go Live)";
+        }
+      }
+
       lastSyncedAtMs = Date.now();
       updateFooterText();
     }
@@ -1535,6 +1584,24 @@
         const check = normalizeJamUrl(currentInputVal);
         if (check.ok) resolvedUrl = check.url;
       }
+
+      if (!jamState.enabled) {
+        const check = normalizeJamUrl(resolvedUrl);
+        if (!check.ok) {
+          showToast("Paste a Spotify Jam link first to go live.", "warn");
+          jamUrlInputEl?.focus();
+          return;
+        }
+        const payload = buildPayload({
+          enabled: true,
+          showOnOverlay: true,
+          url: check.url,
+          updatedAt: Date.now()
+        });
+        await persistJamPayload(payload, "Spotify Jam is LIVE! Requests open.");
+        return;
+      }
+
       const payload = buildPayload({
         enabled: false,
         url: resolvedUrl,

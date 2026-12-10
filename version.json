@@ -1,10 +1,9 @@
 {
-  "version": "4.11.76",
-  "releaseDate": "2026-12-09",
-  "title": "Brian's Theater v4.11.76",
+  "version": "4.11.77",
+  "releaseDate": "2026-12-10",
+  "title": "Brian's Theater v4.11.77",
   "forceReload": true,
   "notes": [
-    "Added standalone OBS Spotify Jam Control custom browser dock.",
-    "Added Copy OBS Dock URL button in Admin Studio."
+    "Added 1-click Turn Jam ON toggle and Open Spotify button."
   ]
 }

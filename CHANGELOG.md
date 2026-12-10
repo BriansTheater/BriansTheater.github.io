@@ -1,5 +1,8 @@
 # Changelog
 
+## [4.11.77] - 2026-12-10
+- Added 1-click Turn Jam ON toggle and Open Spotify button.
+
 ## [4.11.76] - 2026-12-09
 - Added standalone OBS Spotify Jam Control custom browser dock.
 - Added Copy OBS Dock URL button in Admin Studio.
