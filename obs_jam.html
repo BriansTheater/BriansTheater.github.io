@@ -772,19 +772,10 @@
       </div>
     </section>
 
-    <!-- Primary Paste & Go Live CTA -->
-    <button id="btnPasteGoLive" type="button" class="btn-primary-live">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <rect x="9" y="2" width="6" height="4" rx="1"/>
-        <path d="M9 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3"/>
-      </svg>
-      <span>Paste Link &amp; Go Live</span>
-    </button>
-
-    <!-- Manual Spotify Jam URL Card -->
-    <section class="card-box" aria-label="Manual Spotify Jam Link">
+    <!-- Manual Spotify Jam URL Card (Ctrl+V auto-saves & goes LIVE) -->
+    <section class="card-box" aria-label="Spotify Jam Link">
       <form id="jamUrlForm">
-        <label for="jamUrlInput" class="input-card-label">Tonight's Spotify Jam URL</label>
+        <label for="jamUrlInput" class="input-card-label">Tonight's Spotify Jam URL (Ctrl+V to Go Live)</label>
         <div class="url-form-row">
           <input
             id="jamUrlInput"
@@ -793,7 +784,7 @@
             autocomplete="off"
             spellcheck="false"
             class="jam-url-input"
-            placeholder="https://spotify.link/..."
+            placeholder="Click &amp; press Ctrl+V to paste Spotify Jam link..."
           />
           <button id="btnSaveJamUrl" type="submit" class="btn-save-url">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -803,9 +794,6 @@
             </svg>
             <span>Save</span>
           </button>
-        </div>
-        <div id="pasteFallbackBanner" class="paste-fallback-banner" hidden>
-          Clipboard access restricted in OBS — press <strong>Ctrl+V</strong> in the URL box above to paste &amp; go live!
         </div>
       </form>
     </section>
@@ -844,7 +832,7 @@
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script>
-    const OBS_JAM_VERSION = "4.11.77";
+    const OBS_JAM_VERSION = "4.11.80";
     window.OBS_JAM_VERSION = OBS_JAM_VERSION;
 
     const FIREBASE_JAM_ENDPOINT = "https://brianstheater-default-rtdb.firebaseio.com/theaterSync/spotifyJam.json";
@@ -886,11 +874,9 @@
     const displayUrlLabelEl = document.getElementById("jamDisplayUrlLabel");
     const btnCopyJamEl = document.getElementById("btnCopyJamLink");
     const copyJamStatusEl = document.getElementById("copyJamStatus");
-    const btnPasteGoLiveEl = document.getElementById("btnPasteGoLive");
     const jamUrlFormEl = document.getElementById("jamUrlForm");
     const jamUrlInputEl = document.getElementById("jamUrlInput");
     const btnSaveJamUrlEl = document.getElementById("btnSaveJamUrl");
-    const pasteFallbackBannerEl = document.getElementById("pasteFallbackBanner");
     const showOverlayToggleEl = document.getElementById("showOverlayToggle");
     const btnCloseRequestsEl = document.getElementById("btnCloseRequests");
     const dockToastEl = document.getElementById("dockToast");
@@ -950,7 +936,7 @@
 
     function setControlsLockedState(locked) {
       const disabled = Boolean(locked);
-      [btnPasteGoLiveEl, jamUrlInputEl, btnSaveJamUrlEl, showOverlayToggleEl, btnCloseRequestsEl].forEach((el) => {
+      [jamUrlInputEl, btnSaveJamUrlEl, showOverlayToggleEl, btnCloseRequestsEl].forEach((el) => {
         if (el) el.disabled = disabled;
       });
       if (unlockCardEl) unlockCardEl.hidden = !disabled;
@@ -1302,53 +1288,13 @@
         return false;
       }
       if (jamUrlInputEl) jamUrlInputEl.value = check.url;
-      clearPasteArmedState();
       const payload = buildPayload({
         enabled: true,
+        showOnOverlay: true,
         url: check.url,
         updatedAt: Date.now()
       });
       return persistJamPayload(payload, successMsg);
-    }
-
-    function armManualPasteFallback() {
-      if (!jamUrlInputEl) return;
-      jamUrlInputEl.setAttribute("data-paste-armed", "true");
-      if (pasteFallbackBannerEl) pasteFallbackBannerEl.hidden = false;
-      jamUrlInputEl.focus();
-      jamUrlInputEl.select();
-      clearTimeout(pasteArmedTimer);
-      pasteArmedTimer = setTimeout(clearPasteArmedState, 12000);
-    }
-
-    function clearPasteArmedState() {
-      clearTimeout(pasteArmedTimer);
-      if (jamUrlInputEl) jamUrlInputEl.removeAttribute("data-paste-armed");
-      if (pasteFallbackBannerEl) pasteFallbackBannerEl.hidden = true;
-    }
-
-    async function handlePasteAndGoLive() {
-      if (!authSession.unlocked) {
-        showToast("Unlock Admin controls first.", "warn");
-        adminKeyInputEl?.focus();
-        return;
-      }
-      if (!navigator.clipboard || typeof navigator.clipboard.readText !== "function") {
-        armManualPasteFallback();
-        return;
-      }
-      try {
-        const clipText = await navigator.clipboard.readText();
-        const check = normalizeJamUrl(clipText);
-        if (!check.ok) {
-          showToast("Clipboard has no valid Spotify Jam link — paste below.", "warn");
-          armManualPasteFallback();
-          return;
-        }
-        await goLiveWithUrl(check.url, "Pasted link & went LIVE on stream!");
-      } catch (_) {
-        armManualPasteFallback();
-      }
     }
 
     function legacyCopyText(text) {
@@ -1535,19 +1481,32 @@
     btnLockDockEl?.addEventListener("click", lockDock);
 
     btnCopyJamEl?.addEventListener("click", handleCopyJamLink);
-    btnPasteGoLiveEl?.addEventListener("click", handlePasteAndGoLive);
 
     jamUrlFormEl?.addEventListener("submit", (e) => {
       e.preventDefault();
       goLiveWithUrl(jamUrlInputEl?.value || "", "Spotify Jam link saved & LIVE!");
     });
 
+    jamUrlInputEl?.addEventListener("focus", () => {
+      jamUrlInputEl.select();
+    });
+
     jamUrlInputEl?.addEventListener("paste", (e) => {
-      if (jamUrlInputEl.getAttribute("data-paste-armed") === "true") {
-        const pasted = e.clipboardData?.getData("text");
-        if (pasted) {
-          e.preventDefault();
-          goLiveWithUrl(pasted, "Pasted link & went LIVE on stream!");
+      const pasted = (e.clipboardData?.getData("text") || "").trim();
+      if (!pasted) return;
+      const check = normalizeJamUrl(pasted);
+      if (check.ok) {
+        e.preventDefault();
+        jamUrlInputEl.value = check.url;
+        goLiveWithUrl(check.url, "Pasted link & went LIVE on stream!");
+      }
+    });
+
+    jamUrlInputEl?.addEventListener("input", (e) => {
+      if (e.inputType === "insertFromPaste") {
+        const check = normalizeJamUrl(jamUrlInputEl.value || "");
+        if (check.ok) {
+          goLiveWithUrl(check.url, "Pasted link & went LIVE on stream!");
         }
       }
     });

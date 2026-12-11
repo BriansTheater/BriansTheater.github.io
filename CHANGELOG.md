@@ -1,5 +1,8 @@
 # Changelog
 
+## [4.11.80] - 2026-12-10
+- Removed redundant Paste button; Ctrl+V auto-goes live.
+
 ## [4.11.79] - 2026-12-10
 - Respect manual Turn Jam ON when Spotify sync is stale.
 

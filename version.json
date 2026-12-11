@@ -1,9 +1,9 @@
 {
-  "version": "4.11.79",
+  "version": "4.11.80",
   "releaseDate": "2026-12-10",
-  "title": "Brian's Theater v4.11.79",
+  "title": "Brian's Theater v4.11.80",
   "forceReload": true,
   "notes": [
-    "Respect manual Turn Jam ON when Spotify sync is stale."
+    "Removed redundant Paste button; Ctrl+V auto-goes live."
   ]
 }
