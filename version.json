@@ -1,9 +1,9 @@
 {
-  "version": "4.11.81",
+  "version": "4.11.82",
   "releaseDate": "2026-12-10",
-  "title": "Brian's Theater v4.11.81",
+  "title": "Brian's Theater v4.11.82",
   "forceReload": true,
   "notes": [
-    "Redesigned OBS Jam Dock into zero-scroll Stream Deck Bento Console."
+    "Added 10-second countdown before Spotify Jam auto-redirect."
   ]
 }

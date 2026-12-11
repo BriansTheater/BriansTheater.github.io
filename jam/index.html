@@ -116,7 +116,14 @@
     const SPOTIFY_JAM_URL = "https://brianstheater-default-rtdb.firebaseio.com/theaterSync/spotifyJam.json?auth=VHTpghPbEcnrEoLsspt9h2XwXh63r6pPchCLEymd";
     const SPOTIFY_LIVE_URL = "https://brianstheater-default-rtdb.firebaseio.com/theaterSync/spotifyLive.json?auth=VHTpghPbEcnrEoLsspt9h2XwXh63r6pPchCLEymd";
 
+    let jamRedirectInterval = null;
+
     function showCard(mode, jamUrl = "") {
+      if (jamRedirectInterval) {
+        clearInterval(jamRedirectInterval);
+        jamRedirectInterval = null;
+      }
+
       document.getElementById("jamLoadingCard").classList.add("hidden");
       const liveCard = document.getElementById("jamLiveCard");
       const offlineCard = document.getElementById("jamOfflineCard");
@@ -129,13 +136,23 @@
         const openBtn = document.getElementById("jamOpenBtn");
         openBtn.href = jamUrl;
         const noteEl = document.getElementById("jamRedirectNote");
+        noteEl.classList.add("tabular-nums");
         if (isPreview) {
-          noteEl.textContent = "Preview mode active (auto-redirect paused)";
+          noteEl.textContent = "Preview mode active (10s auto-redirect paused)";
         } else {
-          noteEl.textContent = "Redirecting automatically...";
-          setTimeout(() => {
-            window.location.replace(jamUrl);
-          }, 900);
+          let secondsLeft = 10;
+          noteEl.textContent = `Redirecting automatically in ${secondsLeft}s...`;
+          jamRedirectInterval = setInterval(() => {
+            secondsLeft -= 1;
+            if (secondsLeft <= 0) {
+              clearInterval(jamRedirectInterval);
+              jamRedirectInterval = null;
+              noteEl.textContent = "Redirecting now...";
+              window.location.replace(jamUrl);
+              return;
+            }
+            noteEl.textContent = `Redirecting automatically in ${secondsLeft}s...`;
+          }, 1000);
         }
       } else {
         liveCard.classList.add("hidden");

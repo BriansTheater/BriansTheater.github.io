@@ -1,5 +1,8 @@
 # Changelog
 
+## [4.11.82] - 2026-12-10
+- Added 10-second countdown before Spotify Jam auto-redirect.
+
 ## [4.11.81] - 2026-12-10
 - Redesigned OBS Jam Dock into zero-scroll Stream Deck Bento Console.
 
