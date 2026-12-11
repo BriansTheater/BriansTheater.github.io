@@ -1,5 +1,8 @@
 # Changelog
 
+## [4.11.81] - 2026-12-10
+- Redesigned OBS Jam Dock into zero-scroll Stream Deck Bento Console.
+
 ## [4.11.80] - 2026-12-10
 - Removed redundant Paste button; Ctrl+V auto-goes live.
 

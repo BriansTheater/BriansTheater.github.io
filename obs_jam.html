@@ -50,59 +50,109 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: flex-start;
-      padding: clamp(8px, 2.5vw, 18px);
-    }
-
-    @media (min-width: 640px) {
-      body {
-        justify-content: center;
-      }
+      justify-content: center;
+      padding: 6px;
     }
 
     .dock-shell {
       width: 100%;
-      max-width: 400px;
+      max-width: 392px;
       min-width: 0;
-      background: linear-gradient(180deg, rgba(16, 25, 45, 0.96) 0%, rgba(11, 17, 32, 0.99) 100%);
-      border: 1.5px solid var(--border-subtle);
-      border-radius: 18px;
-      padding: clamp(12px, 3.2vw, 16px);
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.96) 0%, rgba(9, 14, 28, 0.99) 100%);
+      border: 1px solid rgba(71, 85, 105, 0.52);
+      border-radius: 16px;
+      padding: 8px 10px;
       box-shadow:
-        0 18px 42px rgba(0, 0, 0, 0.55),
-        0 0 26px rgba(16, 185, 129, 0.08);
+        0 16px 36px rgba(0, 0, 0, 0.58),
+        0 0 24px rgba(16, 185, 129, 0.08);
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 6px;
       transition: border-color 0.25s ease, box-shadow 0.25s ease;
     }
 
     .dock-shell.is-live {
       border-color: var(--border-emerald);
       box-shadow:
-        0 18px 42px rgba(0, 0, 0, 0.58),
-        0 0 32px rgba(16, 185, 129, 0.18),
-        inset 0 0 0 1px rgba(34, 211, 238, 0.12);
+        0 16px 36px rgba(0, 0, 0, 0.6),
+        0 0 28px rgba(16, 185, 129, 0.18),
+        inset 0 0 0 1px rgba(52, 211, 153, 0.12);
     }
 
-    /* Header */
+    /* Compact Bento Header */
     .dock-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      flex-wrap: wrap;
+      padding: 5px 8px;
+      border-radius: 11px;
+      background: rgba(18, 29, 51, 0.85);
+      border: 1px solid rgba(71, 85, 105, 0.45);
       min-width: 0;
+    }
+
+    .dock-brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .spotify-badge-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #032219;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.35);
     }
 
     .dock-title {
       margin: 0;
-      font-size: clamp(0.84rem, 0.7rem + 0.8vw, 1.12rem);
-      font-weight: 800;
-      letter-spacing: -0.02em;
+      font-size: 0.78rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
       color: #ffffff;
-      line-height: 1.2;
-      min-width: 0;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-lock-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 1px solid rgba(100, 116, 139, 0.45);
+      background: rgba(15, 23, 42, 0.85);
+      color: #94a3b8;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-lock-icon:hover {
+      background: #1e293b;
+      color: #f8fafc;
+      border-color: rgba(148, 163, 184, 0.65);
+    }
+
+    .btn-lock-icon[hidden] {
+      display: none !important;
     }
 
     .status-pill {
@@ -269,32 +319,35 @@
 
     /* Nested Dock Cards */
     .card-box {
-      background: rgba(18, 29, 51, 0.88);
-      border: 1px solid var(--border-subtle);
-      border-radius: 14px;
-      padding: 12px;
+      background: rgba(18, 29, 51, 0.86);
+      border: 1px solid rgba(71, 85, 105, 0.48);
+      border-radius: 12px;
+      padding: 6px 9px;
       min-width: 0;
     }
 
-    /* QR Card */
-    .qr-card {
-      display: flex;
-      align-items: center;
-      gap: 10px;
+    /* Stream Deck Bento Grid */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: 72px 1fr;
+      gap: 8px;
+      align-items: stretch;
+      min-width: 0;
     }
 
     .qr-thumb-frame {
-      width: clamp(64px, 19vw, 78px);
-      aspect-ratio: 1 / 1;
+      width: 72px;
+      height: 72px;
       background: #ffffff;
-      border-radius: 10px;
-      padding: 5px;
-      flex-shrink: 0;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      border-radius: 12px;
+      padding: 4px;
+      border: 1.5px solid rgba(52, 211, 153, 0.55);
+      box-shadow: 0 0 16px rgba(16, 185, 129, 0.22);
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
+      flex-shrink: 0;
     }
 
     .qr-thumb-frame img {
@@ -305,48 +358,42 @@
       image-rendering: pixelated;
     }
 
-    .qr-meta {
-      flex: 1;
-      min-width: 0;
+    .bento-right {
       display: flex;
       flex-direction: column;
-      gap: 8px;
-    }
-
-    .qr-domain {
-      font-size: clamp(0.78rem, 0.68rem + 0.5vw, 0.92rem);
-      font-weight: 800;
-      color: #f8fafc;
-      letter-spacing: -0.01em;
-      overflow-wrap: anywhere;
-      line-height: 1.25;
-    }
-
-    .copy-row {
-      display: flex;
-      align-items: center;
+      justify-content: space-between;
       gap: 6px;
-      flex-wrap: wrap;
       min-width: 0;
     }
 
-    .btn-copy-link {
+    .bento-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .btn-copy-link,
+    .btn-open-spotify {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 5px;
-      min-inline-size: 24px;
-      min-block-size: 30px;
-      padding: 5px 9px;
-      border-radius: 9px;
-      border: 1px solid rgba(100, 116, 139, 0.52);
-      background: #1e293b;
-      color: #f1f5f9;
+      min-height: 34px;
+      padding: 5px 8px;
+      border-radius: 10px;
       font-size: 0.72rem;
       font-weight: 700;
       white-space: nowrap;
+      text-decoration: none;
       cursor: pointer;
       transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-copy-link {
+      border: 1px solid rgba(100, 116, 139, 0.48);
+      background: rgba(30, 41, 59, 0.9);
+      color: #f1f5f9;
     }
 
     .btn-copy-link:hover {
@@ -354,10 +401,34 @@
       border-color: rgba(148, 163, 184, 0.68);
     }
 
+    .btn-open-spotify {
+      border: 1px solid rgba(52, 211, 153, 0.42);
+      background: rgba(6, 78, 59, 0.48);
+      color: #6ee7b7;
+    }
+
+    .btn-open-spotify:hover {
+      background: rgba(16, 185, 129, 0.25);
+      border-color: rgba(52, 211, 153, 0.68);
+      color: #ecfdf5;
+    }
+
     .btn-copy-link[data-copied] {
       border-color: rgba(52, 211, 153, 0.65);
       background: rgba(16, 185, 129, 0.2);
       color: #a7f3d0;
+    }
+
+    .sr-only-url {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
     }
 
     .copy-status-tip {
@@ -411,32 +482,33 @@
       transform: scale(0.985);
     }
 
-    /* Input Card */
+    /* Compact Input Card */
     .input-card-label {
       display: block;
-      font-size: 0.74rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-      margin-bottom: 8px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
     }
 
     .url-form-row {
       display: flex;
       align-items: stretch;
-      gap: 8px;
+      gap: 6px;
       min-width: 0;
     }
 
     .jam-url-input {
       flex: 1;
       min-width: 0;
+      height: 32px;
       background: var(--bg-input);
       border: 1px solid rgba(71, 85, 105, 0.72);
-      border-radius: 9px;
-      padding: 9px 10px;
+      border-radius: 8px;
+      padding: 4px 8px;
       color: #f8fafc;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.76rem;
+      font-size: 0.72rem;
       outline: none;
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
@@ -450,32 +522,28 @@
       box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.22);
     }
 
-    .jam-url-input[data-paste-armed="true"] {
-      border-color: var(--cyan);
-      box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.32);
-    }
-
     .btn-save-url {
       flex-shrink: 0;
-      min-height: 38px;
-      padding: 0 12px;
-      border-radius: 9px;
-      border: 1px solid rgba(100, 116, 139, 0.55);
-      background: #1e293b;
-      color: #f8fafc;
-      font-size: 0.78rem;
-      font-weight: 700;
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 8px;
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      background: rgba(6, 78, 59, 0.45);
+      color: #6ee7b7;
+      font-size: 0.74rem;
+      font-weight: 800;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
+      gap: 4px;
       cursor: pointer;
       transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
     }
 
     .btn-save-url:hover:not(:disabled) {
-      background: #334155;
-      border-color: rgba(148, 163, 184, 0.7);
+      background: rgba(16, 185, 129, 0.28);
+      border-color: rgba(110, 231, 183, 0.72);
+      color: #ecfdf5;
     }
 
     .paste-fallback-banner {
@@ -499,17 +567,19 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 11px 13px;
+      gap: 8px;
+      padding: 6px 10px;
+      min-height: 36px;
     }
 
     .toggle-label {
-      font-size: clamp(0.78rem, 0.72rem + 0.35vw, 0.86rem);
+      font-size: 0.74rem;
       font-weight: 700;
       color: #f1f5f9;
       cursor: pointer;
       user-select: none;
-      line-height: 1.25;
+      line-height: 1.2;
+      white-space: nowrap;
     }
 
     .jam-switch {
@@ -556,21 +626,21 @@
       outline-offset: 2px;
     }
 
-    /* Close Button */
+    /* Close / Go Live Power Bar */
     .btn-close-requests {
       width: 100%;
-      min-height: 44px;
-      padding: 10px 14px;
-      border-radius: 12px;
+      min-height: 32px;
+      padding: 5px 10px;
+      border-radius: 10px;
       border: 1px solid var(--rose-border);
       background: var(--rose-bg);
       color: var(--rose-text);
-      font-size: 0.84rem;
-      font-weight: 700;
+      font-size: 0.8rem;
+      font-weight: 800;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 7px;
       cursor: pointer;
       transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease, opacity 0.18s ease;
     }
@@ -703,11 +773,21 @@
   <main id="obsJamDock" class="dock-shell" aria-label="Spotify Jam Control OBS Dock">
     <!-- Header -->
     <header class="dock-header">
-      <h1 class="dock-title">Spotify Song Requests</h1>
-      <span id="jamStatusBadge" class="status-pill" aria-live="polite">
-        <span class="status-dot" aria-hidden="true"></span>
-        <span id="jamStatusText">OFFLINE</span>
-      </span>
+      <div class="dock-brand">
+        <span class="spotify-badge-icon" aria-hidden="true">
+          <svg width="13" height="13" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.6 0 12 0zm5.5 17.3c-.2.3-.6.4-.9.2-2.8-1.7-6.4-2.1-10.6-1.1-.4.1-.7-.1-.8-.5-.1-.4.1-.7.5-.8 4.6-1.1 8.5-.6 11.6 1.3.3.2.4.6.2.9zm1.5-3.3c-.3.4-.8.5-1.2.3-3.2-2-8.1-2.6-11.9-1.4-.4.1-.9-.1-1-.5-.1-.4.1-.9.5-1 4.4-1.3 9.7-.7 13.3 1.5.4.2.5.7.3 1.1zm.1-3.4C15.2 8.4 8.8 8.2 5.1 9.3c-.6.2-1.2-.2-1.4-.7-.2-.6.2-1.2.7-1.4 4.3-1.3 11.3-1.1 15.8 1.6.5.3.7 1 .4 1.5-.3.5-1 .7-1.5.3z"/>
+          </svg>
+        </span>
+        <h1 class="dock-title">Spotify Jam</h1>
+        <span id="jamStatusBadge" class="status-pill" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="jamStatusText">OFFLINE</span>
+        </span>
+      </div>
+      <div class="header-actions">
+        <button id="btnLockDock" type="button" class="btn-lock-icon" title="Lock OBS Dock controls" hidden>🔒</button>
+      </div>
     </header>
 
     <!-- Persistent OBS CEF Admin Unlock Bar (Hidden automatically once unlocked) -->
@@ -742,40 +822,51 @@
       <div id="adminAuthError" class="auth-error" role="alert" hidden></div>
     </section>
 
-    <!-- Compact QR Card -->
-    <section class="card-box qr-card" aria-label="Permanent Jam QR Link">
-      <div class="qr-thumb-frame">
+    <!-- Stream Deck Bento Grid: QR Left + Quick Actions & Toggle Right -->
+    <section class="bento-grid" aria-label="Spotify Jam Controls">
+      <div class="qr-thumb-frame" title="brianstheater.web.app/jam">
         <img
           id="jamQrImg"
           src="https://api.qrserver.com/v1/create-qr-code/?ecc=L&size=240x240&margin=6&data=https%3A%2F%2Fbrianstheater.web.app%2Fjam"
           alt="QR code for brianstheater.web.app/jam"
-          width="80"
-          height="80"
+          width="78"
+          height="78"
         />
+        <span id="jamDisplayUrlLabel" class="sr-only-url">brianstheater.web.app/jam</span>
       </div>
-      <div class="qr-meta">
-        <div id="jamDisplayUrlLabel" class="qr-domain">brianstheater.web.app/jam</div>
-        <div class="copy-row">
-          <button id="btnCopyJamLink" type="button" class="btn-copy-link">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <div class="bento-right">
+        <div class="bento-btn-row">
+          <button id="btnCopyJamLink" type="button" class="btn-copy-link" title="Copy brianstheater.web.app/jam">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
               <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
             </svg>
-            <span>Copy /jam Link</span>
+            <span>Copy /jam</span>
           </button>
           <a id="btnOpenSpotifyApp" href="spotify:" class="btn-open-spotify" title="Open Spotify Desktop App to start a Jam">
             <span>🎧</span>
-            <span>Open Spotify</span>
+            <span>Spotify</span>
           </a>
-          <span id="copyJamStatus" class="copy-status-tip" role="status" aria-live="polite"></span>
+          <span id="copyJamStatus" class="sr-only-url" role="status" aria-live="polite"></span>
+        </div>
+        <div class="card-box toggle-card" aria-label="Twitch Overlay Visibility">
+          <label for="showOverlayToggle" class="toggle-label">QR on Twitch</label>
+          <input
+            id="showOverlayToggle"
+            type="checkbox"
+            role="switch"
+            aria-checked="true"
+            checked
+            class="jam-switch"
+          />
         </div>
       </div>
     </section>
 
-    <!-- Manual Spotify Jam URL Card (Ctrl+V auto-saves & goes LIVE) -->
+    <!-- Compact URL Bar (Ctrl+V auto-saves & goes LIVE) -->
     <section class="card-box" aria-label="Spotify Jam Link">
       <form id="jamUrlForm">
-        <label for="jamUrlInput" class="input-card-label">Tonight's Spotify Jam URL (Ctrl+V to Go Live)</label>
+        <label for="jamUrlInput" class="input-card-label">Ctrl+V Jam URL to Go Live</label>
         <div class="url-form-row">
           <input
             id="jamUrlInput"
@@ -784,36 +875,16 @@
             autocomplete="off"
             spellcheck="false"
             class="jam-url-input"
-            placeholder="Click &amp; press Ctrl+V to paste Spotify Jam link..."
+            placeholder="Click &amp; press Ctrl+V..."
           />
-          <button id="btnSaveJamUrl" type="submit" class="btn-save-url">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
-              <polyline points="17 21 17 13 7 13 7 21"/>
-              <polyline points="7 3 7 8 15 8"/>
-            </svg>
-            <span>Save</span>
-          </button>
+          <button id="btnSaveJamUrl" type="submit" class="btn-save-url">Save</button>
         </div>
       </form>
     </section>
 
-    <!-- Show QR Overlay Toggle Card -->
-    <section class="card-box toggle-card" aria-label="Twitch Overlay Visibility">
-      <label for="showOverlayToggle" class="toggle-label">Show QR Overlay on Twitch</label>
-      <input
-        id="showOverlayToggle"
-        type="checkbox"
-        role="switch"
-        aria-checked="true"
-        checked
-        class="jam-switch"
-      />
-    </section>
-
-    <!-- Close Song Requests -->
+    <!-- Close / Turn ON Power Bar -->
     <button id="btnCloseRequests" type="button" class="btn-close-requests">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         <rect x="4" y="4" width="16" height="16" rx="2.5"/>
       </svg>
       <span>Close Song Requests</span>
@@ -822,17 +893,16 @@
     <!-- Live Status Toast -->
     <div id="dockToast" class="dock-toast" role="status" aria-live="polite" hidden></div>
 
-    <!-- Sync Footer -->
-    <footer class="dock-footer">
+    <!-- Compact Sync Footer -->
+    <footer class="dock-footer" style="justify-content: center; font-size: 0.64rem; opacity: 0.72;">
       <span id="syncFooterText">Connecting to Firebase...</span>
-      <button id="btnLockDock" type="button" class="btn-lock-dock" title="Lock OBS Dock controls" hidden>Lock</button>
     </footer>
   </main>
 
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script>
-    const OBS_JAM_VERSION = "4.11.80";
+    const OBS_JAM_VERSION = "4.11.81";
     window.OBS_JAM_VERSION = OBS_JAM_VERSION;
 
     const FIREBASE_JAM_ENDPOINT = "https://brianstheater-default-rtdb.firebaseio.com/theaterSync/spotifyJam.json";
@@ -1190,7 +1260,7 @@
 
       if (dockEl) dockEl.classList.toggle("is-live", jamState.enabled);
       if (statusPillEl) statusPillEl.classList.toggle("is-live", jamState.enabled);
-      if (statusTextEl) statusTextEl.textContent = jamState.enabled ? "LIVE ON STREAM" : "OFFLINE";
+      if (statusTextEl) statusTextEl.textContent = jamState.enabled ? "LIVE" : "OFFLINE";
 
       if (displayUrlLabelEl) displayUrlLabelEl.textContent = jamState.displayUrl;
       renderQrImage(jamState.qrTargetUrl, jamState.displayUrl);
