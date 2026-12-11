@@ -5617,15 +5617,20 @@
       const isExpired = updatedAtMs > 0 && (Date.now() - updatedAtMs > 6 * 60 * 60 * 1000);
 
       if (jamData.autoSensePlayback !== false) {
-        const isFresh = Boolean(liveData && liveData.updatedAt && (Date.now() - Number(liveData.updatedAt) < 120000));
-        const isPlayingNow = Boolean(liveData && liveData.isActive && liveData.isPlaying && isFresh);
+        const isLiveTelemetryFresh = Boolean(liveData && liveData.updatedAt && (Date.now() - Number(liveData.updatedAt) < 120000));
+        const isPlayingNow = Boolean(isLiveTelemetryFresh && liveData.isActive && liveData.isPlaying);
+        const isConfirmedPaused = Boolean(isLiveTelemetryFresh && (!liveData.isActive || !liveData.isPlaying));
         if (isPlayingNow) {
           lastSpotifyPlayingAtMs = Date.now();
           return true;
         }
         if (isExpired) return false;
-        // Keep visible briefly (8s) between tracks, then auto-hide promptly when stopped/paused
-        return lastSpotifyPlayingAtMs > 0 && (Date.now() - lastSpotifyPlayingAtMs < SPOTIFY_HIDE_GRACE_MS);
+        if (isConfirmedPaused) {
+          // Only auto-hide when live Spotify sync is fresh AND explicitly paused/stopped
+          return lastSpotifyPlayingAtMs > 0 && (Date.now() - lastSpotifyPlayingAtMs < SPOTIFY_HIDE_GRACE_MS);
+        }
+        // If live playback sync isn't running/fresh, respect Brian's manual Turn Jam ON toggle
+        return true;
       }
 
       return !isExpired;
@@ -5681,6 +5686,7 @@
         jamSec.classList.add('hidden');
         jamSec.classList.remove('flex');
       }
+      updateSpotifyCornerWidgetVisibility(currentSpotifyLive);
     }
     window.applySpotifyJamState = applySpotifyJamState;
 
@@ -5694,7 +5700,8 @@
       if (isPlayingNow) {
         lastSpotifyPlayingAtMs = Date.now();
       }
-      const shouldShow = inStudioPreview || isPlayingNow || (lastSpotifyPlayingAtMs > 0 && (Date.now() - lastSpotifyPlayingAtMs < SPOTIFY_HIDE_GRACE_MS));
+      const isJamLive = isSpotifyJamEffectivelyLive(currentSpotifyJamData, liveData);
+      const shouldShow = inStudioPreview || isPlayingNow || isJamLive || (lastSpotifyPlayingAtMs > 0 && (Date.now() - lastSpotifyPlayingAtMs < SPOTIFY_HIDE_GRACE_MS));
       if (shouldShow) {
         cornerWidget.classList.remove('hidden');
         cornerWidget.classList.add('flex');

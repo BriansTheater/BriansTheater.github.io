@@ -168,15 +168,15 @@
           const updatedAtMs = Number(data.updatedAt || 0);
           const isExpired = updatedAtMs > 0 && (Date.now() - updatedAtMs > 6 * 60 * 60 * 1000);
           const autoSense = data.autoSensePlayback !== false;
-          const isLivePlaying = Boolean(
+          const isLiveTelemetryFresh = Boolean(
             liveData &&
-            liveData.isActive &&
-            liveData.isPlaying &&
             liveData.updatedAt &&
             (Date.now() - Number(liveData.updatedAt) < 180000)
           );
+          const isLivePlaying = Boolean(isLiveTelemetryFresh && liveData.isActive && liveData.isPlaying);
+          const isConfirmedPaused = Boolean(isLiveTelemetryFresh && (!liveData.isActive || !liveData.isPlaying));
 
-          if (autoSense && !isLivePlaying) {
+          if (autoSense && isConfirmedPaused) {
             showCard("offline");
             return;
           }

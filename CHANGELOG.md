@@ -1,5 +1,8 @@
 # Changelog
 
+## [4.11.79] - 2026-12-10
+- Respect manual Turn Jam ON when Spotify sync is stale.
+
 ## [4.11.78] - 2026-12-10
 - Flash red dot and OFFLINE label when Jam or player offline.
 
