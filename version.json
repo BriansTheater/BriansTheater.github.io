@@ -1,9 +1,9 @@
 {
-  "version": "4.11.83",
+  "version": "4.11.84",
   "releaseDate": "2026-12-13",
-  "title": "Brian's Theater v4.11.83",
+  "title": "Brian's Theater v4.11.84",
   "forceReload": true,
   "notes": [
-    "Switched OBS Jam Dock from Ctrl+V to Right-Click Paste."
+    "Added live version number display to OBS Jam Dock footer."
   ]
 }

@@ -895,14 +895,14 @@
 
     <!-- Compact Sync Footer -->
     <footer class="dock-footer" style="justify-content: center; font-size: 0.64rem; opacity: 0.72;">
-      <span id="syncFooterText">Connecting to Firebase...</span>
+      <span id="syncFooterText">v4.11.84 • Connecting to Firebase...</span>
     </footer>
   </main>
 
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script>
-    const OBS_JAM_VERSION = "4.11.83";
+    const OBS_JAM_VERSION = "4.11.84";
     window.OBS_JAM_VERSION = OBS_JAM_VERSION;
 
     const FIREBASE_JAM_ENDPOINT = "https://brianstheater-default-rtdb.firebaseio.com/theaterSync/spotifyJam.json";
@@ -1227,9 +1227,9 @@
       if (!syncFooterTextEl) return;
       const refTime = Number(jamState.updatedAt || 0) || lastSyncedAtMs;
       if (!refTime) {
-        syncFooterTextEl.textContent = `${syncStatusLabel} • Waiting for sync`;
+        syncFooterTextEl.textContent = `v${OBS_JAM_VERSION} • ${syncStatusLabel} • Waiting for sync`;
       } else {
-        syncFooterTextEl.textContent = `${syncStatusLabel} • Updated ${formatRelativeTime(refTime)}`;
+        syncFooterTextEl.textContent = `v${OBS_JAM_VERSION} • ${syncStatusLabel} • Updated ${formatRelativeTime(refTime)}`;
       }
     }
 

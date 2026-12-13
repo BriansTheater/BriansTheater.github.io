@@ -1,5 +1,8 @@
 # Changelog
 
+## [4.11.84] - 2026-12-13
+- Added live version number display to OBS Jam Dock footer.
+
 ## [4.11.83] - 2026-12-13
 - Switched OBS Jam Dock from Ctrl+V to Right-Click Paste.
 
