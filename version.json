@@ -1,9 +1,9 @@
 {
-  "version": "4.11.82",
-  "releaseDate": "2026-12-10",
-  "title": "Brian's Theater v4.11.82",
+  "version": "4.11.83",
+  "releaseDate": "2026-12-13",
+  "title": "Brian's Theater v4.11.83",
   "forceReload": true,
   "notes": [
-    "Added 10-second countdown before Spotify Jam auto-redirect."
+    "Switched OBS Jam Dock from Ctrl+V to Right-Click Paste."
   ]
 }

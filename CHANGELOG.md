@@ -1,5 +1,8 @@
 # Changelog
 
+## [4.11.83] - 2026-12-13
+- Switched OBS Jam Dock from Ctrl+V to Right-Click Paste.
+
 ## [4.11.82] - 2026-12-10
 - Added 10-second countdown before Spotify Jam auto-redirect.
 

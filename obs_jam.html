@@ -863,10 +863,10 @@
       </div>
     </section>
 
-    <!-- Compact URL Bar (Ctrl+V auto-saves & goes LIVE) -->
+    <!-- Compact URL Bar (Right-Click → Paste auto-saves & goes LIVE; avoids OBS Ctrl+V Text GDI+ bug) -->
     <section class="card-box" aria-label="Spotify Jam Link">
       <form id="jamUrlForm">
-        <label for="jamUrlInput" class="input-card-label">Ctrl+V Jam URL to Go Live</label>
+        <label for="jamUrlInput" class="input-card-label">Right-Click → Paste Jam URL to Go Live</label>
         <div class="url-form-row">
           <input
             id="jamUrlInput"
@@ -875,7 +875,7 @@
             autocomplete="off"
             spellcheck="false"
             class="jam-url-input"
-            placeholder="Click &amp; press Ctrl+V..."
+            placeholder="Right-click here → Paste..."
           />
           <button id="btnSaveJamUrl" type="submit" class="btn-save-url">Save</button>
         </div>
@@ -902,7 +902,7 @@
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script>
-    const OBS_JAM_VERSION = "4.11.81";
+    const OBS_JAM_VERSION = "4.11.83";
     window.OBS_JAM_VERSION = OBS_JAM_VERSION;
 
     const FIREBASE_JAM_ENDPOINT = "https://brianstheater-default-rtdb.firebaseio.com/theaterSync/spotifyJam.json";
@@ -1578,6 +1578,17 @@
         if (check.ok) {
           goLiveWithUrl(check.url, "Pasted link & went LIVE on stream!");
         }
+      }
+    });
+
+    jamUrlInputEl?.addEventListener("drop", (e) => {
+      const dropped = (e.dataTransfer?.getData("text") || "").trim();
+      if (!dropped) return;
+      const check = normalizeJamUrl(dropped);
+      if (check.ok) {
+        e.preventDefault();
+        jamUrlInputEl.value = check.url;
+        goLiveWithUrl(check.url, "Dropped link & went LIVE on stream!");
       }
     });
 
