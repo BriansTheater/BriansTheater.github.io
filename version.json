@@ -1,9 +1,9 @@
 {
-  "version": "4.11.84",
+  "version": "4.11.85",
   "releaseDate": "2026-12-13",
-  "title": "Brian's Theater v4.11.84",
+  "title": "Brian's Theater v4.11.85",
   "forceReload": true,
   "notes": [
-    "Added live version number display to OBS Jam Dock footer."
+    "Added automatic TV Series badges and optional episode tags."
   ]
 }

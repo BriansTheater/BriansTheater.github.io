@@ -603,6 +603,7 @@
       <span id="screeningStatusBadge" class="text-[11px] sm:text-xs font-mono font-bold tracking-[0.26em] text-purple-300/90 uppercase">
         NEXT SCHEDULED SCREENING
       </span>
+      <span id="movieTvSeriesBadge" class="hidden inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-purple-500/25 text-purple-200 border border-purple-400/60 text-[11px] sm:text-xs font-extrabold uppercase tracking-wider shadow-[0_0_15px_rgba(168,85,247,0.45)]">📺 TV SERIES</span>
 
       <h2 id="movieTitle" class="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight flex items-center justify-center text-center text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-purple-500 to-fuchsia-400 filter drop-shadow-[0_0_20px_rgba(52,211,153,0.35)] drop-shadow-[0_0_35px_rgba(168,85,247,0.75)] drop-shadow-[0_0_55px_rgba(192,132,252,0.5)] transition-all duration-300 max-w-full">
         <span id="movieTitleText">AHS: s13 e9: the devils is in the Details</span>
@@ -4813,7 +4814,7 @@
     }
 
     function isTvShowTitle(title, item) {
-      if (item && (item.type === 'tv' || item.category === 'tv' || item.isTv === true)) return true;
+      if (item && (item.mediaType === 'tv' || item.type === 'tv' || item.category === 'tv' || item.isTv === true)) return true;
       if (!title) return false;
       const clean = String(title).replace(/^[🎬🎭🎞️🍿📽️📺\s]+/, '').trim();
       if (!clean) return false;
@@ -5283,6 +5284,18 @@
       applySmartMovieTitleSizing(cleanTitle);
       if (showtimeEl) showtimeEl.textContent = activeMovie.showtimeText;
 
+      const tvBadgeEl = document.getElementById('movieTvSeriesBadge');
+      if (tvBadgeEl) {
+        const isTv = Boolean(activeMovie.isTv || activeMovie.mediaType === 'tv' || isTvShowTitle(cleanTitle, activeMovie));
+        if (isTv) {
+          const ep = activeMovie.episodeLabel ? String(activeMovie.episodeLabel).trim() : '';
+          tvBadgeEl.textContent = ep ? `📺 TV SERIES • ${ep}` : '📺 TV SERIES';
+          tvBadgeEl.classList.remove('hidden');
+        } else {
+          tvBadgeEl.classList.add('hidden');
+        }
+      }
+
       // Check poster error condition
       if (activeMovie.isPosterError || !activeMovie.posterUrl || activeMovie.posterUrl === DEFAULT_FALLBACK_POSTER) {
         showPosterErrorBadge(true);
@@ -5455,10 +5468,17 @@
       if (target) {
         const cleanTargetTitle = target.title.replace(/^🎬\s*/, '').trim();
         const nextShowtimeText = formatShowtime(target.startMs, target.date, target.time);
+        const nextIsTv = isTvShowTitle(cleanTargetTitle, target);
+        const nextMediaType = nextIsTv ? 'tv' : (target.mediaType || 'movie');
+        const nextEpisodeLabel = target.episodeLabel ? String(target.episodeLabel).trim() : '';
         const hasTitleChanged = (activeMovie.title !== cleanTargetTitle);
         const hasTimeChanged = (activeMovie.startMs !== target.startMs) || (activeMovie.showtimeText !== nextShowtimeText);
+        const hasTvChanged = (Boolean(activeMovie.isTv) !== nextIsTv) || ((activeMovie.episodeLabel || '') !== nextEpisodeLabel);
 
         activeMovie.title = cleanTargetTitle;
+        activeMovie.isTv = nextIsTv;
+        activeMovie.mediaType = nextMediaType;
+        activeMovie.episodeLabel = nextEpisodeLabel;
         if (target.startMs) activeMovie.startMs = target.startMs;
         if (target.endMs) activeMovie.endMs = target.endMs;
         activeMovie.isNowPlaying = Boolean(foundNow);
@@ -5505,7 +5525,7 @@
         const hasTrailerChanged = (activeMovie.trailerId !== (resolvedTrailer || ''));
         activeMovie.trailerId = resolvedTrailer || '';
 
-        if (hasTitleChanged || hasTimeChanged || hasPosterChanged || hasTrailerChanged) {
+        if (hasTitleChanged || hasTimeChanged || hasPosterChanged || hasTrailerChanged || hasTvChanged) {
           console.log(`[TwitchAutoProgression] Transitioned active movie to: ${activeMovie.title} (${activeMovie.showtimeText})`);
           renderMovieState();
         }

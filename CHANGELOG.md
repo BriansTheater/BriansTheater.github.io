@@ -1,5 +1,8 @@
 # Changelog
 
+## [4.11.85] - 2026-12-13
+- Added automatic TV Series badges and optional episode tags.
+
 ## [4.11.84] - 2026-12-13
 - Added live version number display to OBS Jam Dock footer.
 
