@@ -1,5 +1,8 @@
 # Changelog
 
+## [4.11.86] - 2026-12-13
+- Refreshed PWA service worker cache and synced TV Series badges.
+
 ## [4.11.85] - 2026-12-13
 - Added automatic TV Series badges and optional episode tags.
 
