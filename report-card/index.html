@@ -52,12 +52,22 @@
       </div>
 
       <div class="flex items-center gap-2.5 flex-wrap">
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-slate-950/85 border border-amber-400/35 text-xs font-bold text-slate-200">
+          <label for="seasonSelect" class="text-[11px] uppercase tracking-wider text-amber-300 font-extrabold">Season:</label>
+          <select id="seasonSelect" class="bg-transparent text-white font-black text-xs sm:text-sm focus:outline-none cursor-pointer"></select>
+        </div>
+
         <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-slate-950/80 border border-slate-800 text-xs font-bold text-slate-200">
-          <span class="text-slate-400">Total Screenings:</span>
+          <span id="hdrScreeningsLabel" class="text-slate-400">2026 Screenings:</span>
           <span id="hdrTotalMovies" class="font-mono text-amber-300 text-sm font-black">175</span>
           <button id="btnBumpTotalMovies" type="button" title="Add +1 screening" class="hidden admin-only ml-1 px-2 py-0.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-300 border border-emerald-500/40 text-[11px] font-black transition">+1</button>
           <button id="btnEditTotalMovies" type="button" title="Edit total screenings" class="hidden admin-only px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[11px] font-bold transition">Edit</button>
         </div>
+
+        <button id="btnOpenNewYearModal" type="button" class="hidden admin-only px-3.5 py-2.5 rounded-2xl font-black text-xs sm:text-sm bg-gradient-to-r from-amber-400 via-yellow-400 to-orange-400 hover:brightness-110 text-slate-950 shadow-lg shadow-amber-500/20 transition flex items-center gap-1.5">
+          <span>🎆</span>
+          <span>Start New Year</span>
+        </button>
 
         <button id="btnOpenLogModal" type="button" class="hidden admin-only px-4 py-2.5 rounded-2xl font-black text-xs sm:text-sm bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 hover:from-amber-400 hover:to-rose-400 text-slate-950 shadow-lg shadow-amber-500/20 transition flex items-center gap-1.5">
           <span>+</span>
@@ -115,6 +125,9 @@
 
     <!-- Monthly Trends Head-to-Head Chart -->
     <section id="monthlyTrendsCard" class="glass-card rounded-3xl border border-slate-800/90 p-4 sm:p-6 shadow-xl flex flex-col gap-4"></section>
+
+    <!-- Yearly Hall of Fame & Career History -->
+    <section id="hallOfFameCard" class="glass-card rounded-3xl border border-slate-800/90 p-4 sm:p-6 shadow-xl flex flex-col gap-4"></section>
   </main>
 
   <!-- Modal: Add / Edit Incident -->
@@ -216,6 +229,36 @@
     </div>
   </div>
 
+  <!-- Modal: Archive Year & Start New Year -->
+  <div id="rcNewYearModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card w-full max-w-md rounded-3xl border border-amber-500/40 p-5 sm:p-6 shadow-2xl flex flex-col gap-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h2 class="text-lg font-black text-amber-300 flex items-center gap-2"><span>🎆</span><span>Archive &amp; Start New Year</span></h2>
+        <button id="btnCloseNewYearModal" type="button" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
+      </div>
+      <div id="nyArchiveSummary" class="rounded-2xl bg-slate-950/85 border border-slate-800 p-3.5 text-xs text-slate-300 leading-relaxed"></div>
+      <form id="rcNewYearForm" class="flex flex-col gap-3.5">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">New Season Year</label>
+            <input id="nyTargetYearInput" type="number" min="2025" max="2100" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm font-mono font-black text-amber-300" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Starting Screenings</label>
+            <input id="nyStartMoviesInput" type="number" min="0" value="0" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm font-mono font-black text-emerald-300" />
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-400 leading-relaxed">
+          All historical logs and grades remain permanently archived under their year. Everyone starts the new season fresh at 100% (A+).
+        </p>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
+          <button id="btnCancelNewYearModal" type="button" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-300">Cancel</button>
+          <button id="btnConfirmNewYear" type="submit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:brightness-110 text-xs font-black text-slate-950 shadow-lg">Archive &amp; Reset</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Modal: Edit Total Screenings -->
   <div id="rcTotalModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-card w-full max-w-sm rounded-3xl border border-slate-700/80 p-5 shadow-2xl flex flex-col gap-4">
@@ -234,6 +277,7 @@
   </div>
 
   <script>
+    const REPORT_CARD_VERSION = "4.11.87";
     const FIREBASE_SECRET_KEY = "VHTpghPbEcnrEoLsspt9h2XwXh63r6pPchCLEymd";
     const RTDB_BASE = "https://brianstheater-default-rtdb.firebaseio.com/theaterSync";
     const AUTHORIZED_ADMIN_EMAILS = [
@@ -259,15 +303,16 @@
       violet:  { border: "border-violet-500/35",  ring: "ring-violet-400/50",  grad: "from-violet-500 to-fuchsia-500", text: "text-violet-300", bar: "bg-violet-400" }
     };
 
-    let state = { totalMovies: 175, updatedAt: 0, members: {} };
+    let state = { activeSeason: "2026", totalMovies: 175, updatedAt: 0, seasons: {}, members: {} };
     let screeningDates = [];
     let vsLeftId = "dwarf";
     let vsRightId = "soul";
+    let selectedSeason = "2026";
+    let chartMode = "all";
     let cardUi = {
       left:  { filter: "all", search: "" },
       right: { filter: "all", search: "" }
     };
-    let chartYear = "2026";
     let isAdmin = false;
     let authInstance = null;
 
@@ -288,6 +333,7 @@
     }
 
     function getLetterGrade(pct) {
+      if (pct >= 99.995) return { letter: "A+", badge: "bg-emerald-500/25 text-emerald-200 border-emerald-400/60" };
       if (pct >= 95) return { letter: "A", badge: "bg-emerald-500/20 text-emerald-300 border-emerald-400/50" };
       if (pct >= 90) return { letter: "B", badge: "bg-sky-500/20 text-sky-300 border-sky-400/50" };
       if (pct >= 85) return { letter: "C", badge: "bg-amber-500/20 text-amber-300 border-amber-400/50" };
@@ -295,25 +341,136 @@
       return { letter: "F", badge: "bg-rose-500/20 text-rose-300 border-rose-500/50" };
     }
 
-    function computeMemberStats(member) {
-      const logs = Array.isArray(member?.logs) ? member.logs : Object.values(member?.logs || {});
-      const total = Math.max(1, Number(state.totalMovies || 175) - Number(member?.joinedAtTotal || 0));
+    function parseMinutesLate(arrivalTime) {
+      const raw = String(arrivalTime || "").trim();
+      if (!raw) return null;
+      const m = raw.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)$/i);
+      if (!m) return null;
+      let h = parseInt(m[1], 10);
+      const min = parseInt(m[2], 10);
+      const sec = m[3] ? parseInt(m[3], 10) : 0;
+      const ap = m[4].toUpperCase();
+      if (ap === "PM" && h < 12) h += 12;
+      if (ap === "AM" && h === 12) h = 0;
+      const minsSinceMidnight = h * 60 + min + (sec / 60);
+      const showtimeMins = 19 * 60; // Standard 7:00 PM showtime
+      const diff = minsSinceMidnight - showtimeMins;
+      if (diff <= 0 || diff > 240) return null;
+      return Math.round(diff);
+    }
+
+    function getMemberLogsArray(member) {
+      return Array.isArray(member?.logs) ? member.logs : Object.values(member?.logs || {});
+    }
+
+    function ensureSeasonsSchema(raw) {
+      const data = Object.assign({ totalMovies: 175, updatedAt: 0, members: {} }, raw || {});
+      const seasons = Object.assign({}, data.seasons || {});
+      const yearSet = new Set(Object.keys(seasons));
+      Object.values(data.members || {}).forEach(m => {
+        getMemberLogsArray(m).forEach(l => {
+          if (l && typeof l.date === "string" && /^\d{4}-\d{2}-\d{2}/.test(l.date)) {
+            yearSet.add(l.date.slice(0, 4));
+          }
+        });
+      });
+      const currentYr = String(new Date().getFullYear());
+      if (yearSet.size === 0) yearSet.add(currentYr);
+      const sortedYearsDesc = [...yearSet].sort((a, b) => b.localeCompare(a));
+      const activeSeason = String(data.activeSeason || sortedYearsDesc[0]);
+
+      sortedYearsDesc.forEach(yr => {
+        if (!seasons[yr]) {
+          const isActive = yr === activeSeason;
+          seasons[yr] = {
+            year: yr,
+            totalMovies: isActive ? Number(data.totalMovies || 175) : 0,
+            archived: !isActive
+          };
+        } else {
+          seasons[yr] = Object.assign({
+            year: yr,
+            totalMovies: yr === activeSeason ? Number(data.totalMovies || 0) : 0,
+            archived: yr !== activeSeason
+          }, seasons[yr]);
+        }
+      });
+
+      data.activeSeason = activeSeason;
+      data.seasons = seasons;
+      if (seasons[activeSeason]) {
+        data.totalMovies = Number(seasons[activeSeason].totalMovies ?? data.totalMovies ?? 0);
+      }
+      return data;
+    }
+
+    function getSortedSeasonKeys() {
+      return Object.keys(state.seasons || {}).sort((a, b) => b.localeCompare(a));
+    }
+
+    function getSeasonTotalMovies(seasonKey) {
+      if (seasonKey === "all") {
+        const keys = getSortedSeasonKeys();
+        const sum = keys.reduce((acc, k) => acc + Math.max(0, Number(state.seasons[k]?.totalMovies || 0)), 0);
+        return sum > 0 ? sum : Math.max(0, Number(state.totalMovies || 0));
+      }
+      const sObj = state.seasons && state.seasons[seasonKey];
+      if (sObj && typeof sObj.totalMovies === "number") return Math.max(0, sObj.totalMovies);
+      return seasonKey === state.activeSeason ? Math.max(0, Number(state.totalMovies || 0)) : 0;
+    }
+
+    function computeMemberStats(member, seasonKey = selectedSeason) {
+      const allLogs = getMemberLogsArray(member);
+      const logs = seasonKey === "all"
+        ? allLogs
+        : allLogs.filter(l => l && typeof l.date === "string" && l.date.startsWith(seasonKey + "-"));
+
+      const seasonTotal = getSeasonTotalMovies(seasonKey);
+      const joinedOffset = seasonKey === "all"
+        ? Number(member?.joinedAtTotal || 0)
+        : Number(member?.seasonJoinedAt?.[seasonKey] ?? (seasonKey === state.activeSeason ? (member?.joinedAtTotal || 0) : 0));
+      const rawTotal = Math.max(0, seasonTotal - joinedOffset);
+      const hasScreenings = rawTotal > 0;
+      const denom = Math.max(1, rawTotal);
+
       const lateCount = logs.filter(l => l && l.late).length;
       const missedCount = logs.filter(l => l && l.missed).length;
-      const attendedCount = Math.max(0, total - missedCount);
-      const rate = (attendedCount / total) * 100;
-      const lateRate = (lateCount / total) * 100;
-      const missedRate = (missedCount / total) * 100;
+      const attendedCount = hasScreenings ? Math.max(0, rawTotal - missedCount) : 0;
+      const onTimeCount = hasScreenings ? Math.max(0, attendedCount - lateCount) : 0;
+
+      const rate = hasScreenings ? (attendedCount / denom) * 100 : 100;
+      const onTimeRate = hasScreenings ? (onTimeCount / denom) * 100 : 100;
+      const lateRate = hasScreenings ? (lateCount / denom) * 100 : 0;
+      const missedRate = hasScreenings ? (missedCount / denom) * 100 : 0;
       const grade = getLetterGrade(rate);
+
+      // Late arrival analytics from logged arrivalTime strings
+      let lateMinsSum = 0;
+      let lateMinsCount = 0;
+      let latestArrivalMins = -1;
+      let latestArrivalStr = "";
+      logs.forEach(l => {
+        if (!l || !l.late || !l.arrivalTime) return;
+        const mins = parseMinutesLate(l.arrivalTime);
+        if (mins !== null) {
+          lateMinsSum += mins;
+          lateMinsCount++;
+          if (mins > latestArrivalMins) {
+            latestArrivalMins = mins;
+            latestArrivalStr = l.arrivalTime;
+          }
+        }
+      });
+      const avgMinutesLate = lateMinsCount > 0 ? Math.round(lateMinsSum / lateMinsCount) : null;
 
       // Streak Counter: Consecutive movies watched without missing (and on-time streak)
       const sortedDesc = [...logs].filter(l => l && l.date).sort((a, b) => b.date.localeCompare(a.date));
       const todayIso = new Date().toISOString().slice(0, 10);
-      const screeningSet = new Set(screeningDates.filter(d => d <= todayIso));
+      const inSeason = (d) => seasonKey === "all" || (typeof d === "string" && d.startsWith(seasonKey + "-"));
+      const screeningSet = new Set(screeningDates.filter(d => d <= todayIso && inSeason(d)));
       Object.values(state.members || {}).forEach(m => {
-        const mLogs = Array.isArray(m?.logs) ? m.logs : Object.values(m?.logs || {});
-        mLogs.forEach(l => {
-          if (l && l.date && /^\d{4}-\d{2}-\d{2}$/.test(l.date) && l.date <= todayIso) {
+        getMemberLogsArray(m).forEach(l => {
+          if (l && l.date && /^\d{4}-\d{2}-\d{2}$/.test(l.date) && l.date <= todayIso && inSeason(l.date)) {
             screeningSet.add(l.date);
           }
         });
@@ -322,24 +479,83 @@
       const lastIncident = sortedDesc[0] || null;
       const lastMiss = sortedDesc.find(l => l.missed) || null;
       const lastMissDate = lastMiss ? lastMiss.date : null;
-      const watchedStreak = !lastMiss
-        ? attendedCount
-        : Math.min(attendedCount, allScreenings.filter(d => d > lastMiss.date && d <= todayIso).length);
-      const onTimeStreak = !lastIncident
-        ? attendedCount
-        : Math.min(attendedCount, allScreenings.filter(d => d > lastIncident.date && d <= todayIso).length);
+      const watchedStreak = !hasScreenings
+        ? 0
+        : (!lastMiss ? attendedCount : Math.min(attendedCount, allScreenings.filter(d => d > lastMiss.date && d <= todayIso).length));
+      const onTimeStreak = !hasScreenings
+        ? 0
+        : (!lastIncident ? attendedCount : Math.min(attendedCount, allScreenings.filter(d => d > lastIncident.date && d <= todayIso).length));
 
       // Fun Cinema Award Badges
       const badges = [];
-      if (rate >= 95) badges.push({ icon: "⭐", label: "Honor Roll", cls: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30" });
-      else if (rate >= 90) badges.push({ icon: "🎟️", label: "VIP Regular", cls: "bg-sky-500/15 text-sky-300 border-sky-500/30" });
-      if (!lastMiss && attendedCount >= 5) badges.push({ icon: "🔥", label: "Perfect Attendance", cls: "bg-amber-500/15 text-amber-300 border-amber-500/30" });
-      else if (watchedStreak >= 5) badges.push({ icon: "🔥", label: `${watchedStreak}-Movie Streak`, cls: "bg-amber-500/15 text-amber-300 border-amber-500/30" });
-      if (lateCount >= 10) badges.push({ icon: "⏰", label: "Fashionably Late", cls: "bg-orange-500/15 text-orange-300 border-orange-500/30" });
-      if (missedCount >= 30) badges.push({ icon: "👻", label: "Ghost Mode", cls: "bg-rose-500/15 text-rose-300 border-rose-500/30" });
-      if (logs.some(l => /2nd showing/i.test(l.notes || ""))) badges.push({ icon: "🎬", label: "2nd Showing Save", cls: "bg-violet-500/15 text-violet-300 border-violet-500/30" });
+      if (!hasScreenings) {
+        badges.push({ icon: "✨", label: "Fresh Season", cls: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30" });
+      } else {
+        if (rate >= 95) badges.push({ icon: "⭐", label: "Honor Roll", cls: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30" });
+        else if (rate >= 90) badges.push({ icon: "🎟️", label: "VIP Regular", cls: "bg-sky-500/15 text-sky-300 border-sky-500/30" });
+        if (!lastMiss && attendedCount >= 5) badges.push({ icon: "🔥", label: "Perfect Attendance", cls: "bg-amber-500/15 text-amber-300 border-amber-500/30" });
+        else if (watchedStreak >= 5) badges.push({ icon: "🔥", label: `${watchedStreak}-Movie Streak`, cls: "bg-amber-500/15 text-amber-300 border-amber-500/30" });
+        if (onTimeRate >= 90 && attendedCount >= 5) badges.push({ icon: "⏱️", label: "Always On Time", cls: "bg-teal-500/15 text-teal-300 border-teal-500/30" });
+        if (lateCount >= 10) badges.push({ icon: "⏰", label: "Fashionably Late", cls: "bg-orange-500/15 text-orange-300 border-orange-500/30" });
+        if (missedCount >= 30) badges.push({ icon: "👻", label: "Ghost Mode", cls: "bg-rose-500/15 text-rose-300 border-rose-500/30" });
+        if (logs.some(l => /2nd showing/i.test(l.notes || ""))) badges.push({ icon: "🎬", label: "2nd Showing Save", cls: "bg-violet-500/15 text-violet-300 border-violet-500/30" });
+      }
 
-      return { logs: sortedDesc, total, lateCount, missedCount, attendedCount, rate, lateRate, missedRate, grade, watchedStreak, onTimeStreak, lastMissDate, badges };
+      return {
+        logs: sortedDesc,
+        total: rawTotal,
+        hasScreenings,
+        lateCount,
+        missedCount,
+        attendedCount,
+        onTimeCount,
+        rate,
+        onTimeRate,
+        lateRate,
+        missedRate,
+        avgMinutesLate,
+        latestArrivalStr,
+        latestArrivalMins,
+        grade,
+        watchedStreak,
+        onTimeStreak,
+        lastMissDate,
+        badges
+      };
+    }
+
+    function getSeasonChampion(seasonKey) {
+      const seasonObj = state.seasons && state.seasons[seasonKey];
+      const ids = Object.keys(state.members || {});
+      if (ids.length === 0) return null;
+      if (seasonObj && seasonObj.championId && state.members[seasonObj.championId]) {
+        const m = state.members[seasonObj.championId];
+        return { id: m.id, name: m.name, avatar: m.avatar || "🎬", stats: computeMemberStats(m, seasonKey) };
+      }
+      const total = getSeasonTotalMovies(seasonKey);
+      if (total <= 0) return null;
+      const ranked = ids.map(id => {
+        const m = state.members[id];
+        return { id, name: m.name, avatar: m.avatar || "🎬", stats: computeMemberStats(m, seasonKey) };
+      }).sort((a, b) => (b.stats.rate - a.stats.rate) || (b.stats.onTimeRate - a.stats.onTimeRate));
+      return ranked[0] || null;
+    }
+
+    function getMemberCareerSummary(memberId) {
+      const member = state.members && state.members[memberId];
+      if (!member) return { careerRate: 100, champCount: 0, prevYear: null, prevGrade: null };
+      const careerStats = computeMemberStats(member, "all");
+      const years = getSortedSeasonKeys();
+      let champCount = 0;
+      years.forEach(yr => {
+        if (state.seasons[yr]?.archived) {
+          const champ = getSeasonChampion(yr);
+          if (champ && champ.id === memberId) champCount++;
+        }
+      });
+      const prevYear = years.find(yr => yr !== state.activeSeason) || null;
+      const prevGrade = prevYear ? computeMemberStats(member, prevYear).grade.letter : null;
+      return { careerRate: careerStats.rate, champCount, prevYear, prevGrade };
     }
 
     function updateAdminUI() {
@@ -373,7 +589,25 @@
       if (!membersMap[vsLeftId]) vsLeftId = memberIds[0];
       if (!membersMap[vsRightId]) vsRightId = memberIds[1] || memberIds[0];
 
-      document.getElementById("hdrTotalMovies").textContent = String(state.totalMovies || 175);
+      // Season Selector Dropdown
+      const seasonSel = document.getElementById("seasonSelect");
+      const seasonKeys = getSortedSeasonKeys();
+      if (!seasonKeys.includes(selectedSeason) && selectedSeason !== "all") {
+        selectedSeason = state.activeSeason || seasonKeys[0] || "2026";
+      }
+      if (seasonSel) {
+        seasonSel.innerHTML = seasonKeys.map(yr => {
+          const isAct = yr === state.activeSeason;
+          return `<option value="${esc(yr)}" ${yr === selectedSeason ? "selected" : ""} class="bg-slate-950 text-white">${isAct ? `🏆 ${yr} Season (Live)` : `📅 ${yr} Archive`}</option>`;
+        }).join("") + `<option value="all" ${selectedSeason === "all" ? "selected" : ""} class="bg-slate-950 text-white">🌟 All-Time Career</option>`;
+      }
+
+      const seasonTotal = getSeasonTotalMovies(selectedSeason);
+      const hdrLabel = document.getElementById("hdrScreeningsLabel");
+      if (hdrLabel) {
+        hdrLabel.textContent = selectedSeason === "all" ? "All-Time Screenings:" : `${selectedSeason} Screenings:`;
+      }
+      document.getElementById("hdrTotalMovies").textContent = String(seasonTotal);
 
       // Roster Strip
       const rosterEl = document.getElementById("memberRosterStrip");
@@ -449,7 +683,14 @@
       renderSideCard("vsCardLeft", "left", mL, sL, thL);
       renderSideCard("vsCardRight", "right", mR, sR, thR);
       renderMonthlyChart(mL, sL, thL, mR, sR, thR);
+      renderHallOfFame();
       updateAdminUI();
+      const bumpBtn = document.getElementById("btnBumpTotalMovies");
+      const editTotBtn = document.getElementById("btnEditTotalMovies");
+      if (selectedSeason === "all") {
+        if (bumpBtn) bumpBtn.classList.add("hidden");
+        if (editTotBtn) editTotBtn.classList.add("hidden");
+      }
     }
 
     function renderSideCard(elId, sideKey, member, stats, theme) {
@@ -469,23 +710,48 @@
       const streakSub = !stats.lastMissDate
         ? "0 misses logged"
         : (stats.watchedStreak === 0 ? `Missed ${stats.lastMissDate}` : `${stats.onTimeStreak} on-time · miss ${stats.lastMissDate}`);
+      const career = getMemberCareerSummary(member.id);
+      const onTimeBarPct = stats.hasScreenings ? Math.max(0, Math.min(100, (stats.onTimeCount / Math.max(1, stats.total)) * 100)) : 100;
+      const lateBarPct = stats.hasScreenings ? Math.max(0, Math.min(100 - onTimeBarPct, (stats.lateCount / Math.max(1, stats.total)) * 100)) : 0;
+      const missedBarPct = stats.hasScreenings ? Math.max(0, 100 - onTimeBarPct - lateBarPct) : 0;
+      const avgLateText = stats.avgMinutesLate !== null ? `Avg +${stats.avgMinutesLate}m` : "No timestamps";
+      const latestText = stats.latestArrivalStr || "None logged";
 
       container.innerHTML = `
         <div class="flex items-start justify-between gap-3">
-          <div class="flex items-center gap-3">
+          <div class="flex items-center gap-3 min-w-0">
             <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${theme.grad} flex items-center justify-center text-2xl shadow-lg text-slate-950 font-black shrink-0">
               ${esc(member.avatar || "🎬")}
             </div>
-            <div>
-              <h2 class="text-lg sm:text-xl font-black text-white flex items-center gap-2">
-                <span>${esc(member.name)}'s Report Card</span>
+            <div class="min-w-0">
+              <h2 class="text-lg sm:text-xl font-black text-white flex items-center gap-2 truncate">
+                <span class="truncate">${esc(member.name)}'s Report Card</span>
               </h2>
-              <p class="text-xs text-slate-400">${stats.attendedCount} attended out of ${stats.total} screenings</p>
+              <p class="text-xs text-slate-400">${stats.attendedCount} attended out of ${stats.total} screenings (${selectedSeason === "all" ? "All-Time" : selectedSeason})</p>
+              <div class="flex items-center gap-1.5 flex-wrap mt-1 text-[10px] font-bold">
+                ${career.prevYear ? `<span class="px-2 py-0.5 rounded-full bg-slate-900 border border-slate-700 text-slate-300">${esc(career.prevYear)}: ${esc(career.prevGrade)}</span>` : ""}
+                <span class="px-2 py-0.5 rounded-full bg-slate-900 border border-slate-700 text-sky-300">Career: ${career.careerRate.toFixed(1)}%</span>
+                ${career.champCount > 0 ? `<span class="px-2 py-0.5 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-300">🏆 ${career.champCount}x Champ</span>` : ""}
+              </div>
             </div>
           </div>
           <div class="px-3.5 py-1.5 rounded-2xl border ${stats.grade.badge} flex flex-col items-center leading-tight shrink-0">
-            <span class="text-[10px] font-extrabold uppercase tracking-wider opacity-80">Grade</span>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider opacity-80">${selectedSeason === "all" ? "Career" : esc(selectedSeason)}</span>
             <span class="text-2xl font-black">${stats.grade.letter}</span>
+          </div>
+        </div>
+
+        <!-- 3-Color Punctuality & Attendance Breakdown Bar -->
+        <div class="rounded-2xl bg-slate-950/80 border border-slate-800/90 p-2.5 flex flex-col gap-1.5">
+          <div class="flex items-center justify-between text-[10px] font-bold text-slate-300 flex-wrap gap-1.5">
+            <span class="text-emerald-300">🟢 On-Time ${stats.onTimeCount} (${stats.onTimeRate.toFixed(1)}%)</span>
+            <span class="text-amber-300">🟡 Late ${stats.lateCount} (${stats.lateRate.toFixed(1)}%)</span>
+            <span class="text-rose-300">🔴 Missed ${stats.missedCount} (${stats.missedRate.toFixed(1)}%)</span>
+          </div>
+          <div class="h-2.5 w-full rounded-full bg-slate-900 overflow-hidden flex border border-slate-800">
+            <div class="h-full bg-emerald-400 transition-all duration-500" style="width:${onTimeBarPct.toFixed(1)}%"></div>
+            <div class="h-full bg-amber-400 transition-all duration-500" style="width:${lateBarPct.toFixed(1)}%"></div>
+            <div class="h-full bg-rose-500 transition-all duration-500" style="width:${missedBarPct.toFixed(1)}%"></div>
           </div>
         </div>
 
@@ -496,20 +762,36 @@
             <div class="text-lg font-black ${theme.text} font-mono">${stats.rate.toFixed(2)}%</div>
             <div class="text-[10px] text-slate-500">${stats.attendedCount} / ${stats.total}</div>
           </div>
+          <div class="rounded-2xl bg-slate-950/80 border border-emerald-500/25 p-3">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-300/90">⏱️ On-Time</div>
+            <div class="text-lg font-black text-emerald-300 font-mono">${stats.onTimeRate.toFixed(1)}%</div>
+            <div class="text-[10px] text-slate-400">${stats.onTimeCount} punctually</div>
+          </div>
           <div class="rounded-2xl bg-slate-950/80 border border-amber-500/25 p-3">
-            <div class="text-[10px] font-bold uppercase tracking-wider text-amber-300/90">🔥 Watch Streak</div>
-            <div class="text-lg font-black text-amber-300 font-mono">${streakMain}</div>
-            <div class="text-[10px] text-slate-400 truncate">${streakSub}</div>
-          </div>
-          <div class="rounded-2xl bg-slate-950/80 border border-slate-800/90 p-3">
-            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">⏰ Late</div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-amber-300/90">⏰ Late</div>
             <div class="text-lg font-black text-amber-200 font-mono">${stats.lateCount}</div>
-            <div class="text-[10px] text-slate-500">${stats.lateRate.toFixed(2)}%</div>
+            <div class="text-[10px] text-amber-300/80 truncate">${esc(avgLateText)}</div>
           </div>
-          <div class="rounded-2xl bg-slate-950/80 border border-slate-800/90 p-3">
-            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">👻 Missed</div>
+          <div class="rounded-2xl bg-slate-950/80 border border-rose-500/25 p-3">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-rose-300/90">👻 Missed</div>
             <div class="text-lg font-black text-rose-300 font-mono">${stats.missedCount}</div>
             <div class="text-[10px] text-slate-500">${stats.missedRate.toFixed(2)}%</div>
+          </div>
+        </div>
+
+        <!-- Punctuality & Streak Analytics Strip -->
+        <div class="grid grid-cols-3 gap-2 rounded-2xl bg-slate-950/70 border border-slate-800/80 px-3 py-2 text-[11px]">
+          <div class="min-w-0">
+            <div class="text-[10px] uppercase tracking-wider text-slate-500 font-bold">🔥 Watch Streak</div>
+            <div class="font-extrabold text-amber-300 truncate">${esc(streakMain)}</div>
+          </div>
+          <div class="min-w-0">
+            <div class="text-[10px] uppercase tracking-wider text-slate-500 font-bold">⏱️ Avg Late</div>
+            <div class="font-extrabold text-amber-200 truncate">${stats.avgMinutesLate !== null ? `+${stats.avgMinutesLate} min` : "—"}</div>
+          </div>
+          <div class="min-w-0">
+            <div class="text-[10px] uppercase tracking-wider text-slate-500 font-bold">🌙 Latest Arrival</div>
+            <div class="font-extrabold text-slate-200 truncate">${esc(latestText)}</div>
           </div>
         </div>
 
@@ -588,42 +870,66 @@
 
     function renderMonthlyChart(mL, sL, thL, mR, sR, thR) {
       const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-      const countByMonth = (logs) => {
-        const arr = new Array(12).fill(0);
+      const countSplitByMonth = (logs) => {
+        const lateArr = new Array(12).fill(0);
+        const missArr = new Array(12).fill(0);
         logs.forEach(l => {
           if (!l || !l.date) return;
-          if (chartYear !== "all" && !l.date.startsWith(chartYear + "-")) return;
+          if (selectedSeason !== "all" && !l.date.startsWith(selectedSeason + "-")) return;
           const mIdx = parseInt(l.date.slice(5, 7), 10) - 1;
-          if (mIdx >= 0 && mIdx < 12) arr[mIdx]++;
+          if (mIdx >= 0 && mIdx < 12) {
+            if (l.late) lateArr[mIdx]++;
+            if (l.missed) missArr[mIdx]++;
+          }
         });
-        return arr;
+        return { lateArr, missArr };
       };
-      const cL = countByMonth(sL.logs);
-      const cR = countByMonth(sR.logs);
-      const maxVal = Math.max(1, ...cL, ...cR);
+      const spL = countSplitByMonth(sL.logs);
+      const spR = countSplitByMonth(sR.logs);
+      const valAt = (sp, idx) => chartMode === "late" ? sp.lateArr[idx] : (chartMode === "missed" ? sp.missArr[idx] : (sp.lateArr[idx] + sp.missArr[idx]));
+      const maxVal = Math.max(1, ...months.map((_, i) => Math.max(valAt(spL, i), valAt(spR, i))));
 
       const el = document.getElementById("monthlyTrendsCard");
       el.innerHTML = `
         <div class="flex items-center justify-between gap-3 flex-wrap">
           <div>
-            <h3 class="text-base sm:text-lg font-black text-white">📊 Monthly Incidents Comparison</h3>
-            <p class="text-xs text-slate-400">Lower bars mean fewer late arrivals &amp; misses.</p>
+            <h3 class="text-base sm:text-lg font-black text-white">📊 Monthly Late &amp; Missed Breakdown (${selectedSeason === "all" ? "All-Time" : esc(selectedSeason)})</h3>
+            <p class="text-xs text-slate-400">🟡 Amber = Late Arrivals • 🔴 Rose = Missed Screenings.</p>
           </div>
           <div class="flex items-center gap-1.5">
-            ${["2026", "2025", "all"].map(yr => `
-              <button type="button" data-yr="${yr}" class="rc-yr-btn px-3 py-1 rounded-xl text-xs font-extrabold border transition ${chartYear === yr ? "bg-amber-400/20 text-amber-300 border-amber-400/40" : "bg-slate-950 text-slate-400 border-slate-800 hover:text-white"}">${yr === "all" ? "All Years" : yr}</button>
+            ${[
+              { id: "all", lbl: "All" },
+              { id: "late", lbl: "⏰ Late" },
+              { id: "missed", lbl: "👻 Missed" }
+            ].map(m => `
+              <button type="button" data-cmode="${m.id}" class="rc-cmode-btn px-3 py-1 rounded-xl text-xs font-extrabold border transition ${chartMode === m.id ? "bg-amber-400/20 text-amber-300 border-amber-400/40" : "bg-slate-950 text-slate-400 border-slate-800 hover:text-white"}">${m.lbl}</button>
             `).join("")}
           </div>
         </div>
         <div class="grid grid-cols-12 gap-1.5 sm:gap-3 items-end h-40 pt-4 border-t border-slate-800/80">
           ${months.map((mn, idx) => {
-            const hL = Math.round((cL[idx] / maxVal) * 100);
-            const hR = Math.round((cR[idx] / maxVal) * 100);
+            const renderBarStack = (name, sp) => {
+              const lVal = chartMode === "missed" ? 0 : sp.lateArr[idx];
+              const mVal = chartMode === "late" ? 0 : sp.missArr[idx];
+              const tot = lVal + mVal;
+              if (tot === 0) {
+                return `<div class="w-2.5 sm:w-3.5 rounded-t-md bg-slate-800/70" style="height:4%" title="${esc(name)} ${mn}: 0"></div>`;
+              }
+              const totPct = Math.max(8, Math.round((tot / maxVal) * 100));
+              const lShare = Math.round((lVal / tot) * 100);
+              const mShare = 100 - lShare;
+              return `
+                <div class="w-2.5 sm:w-3.5 rounded-t-md overflow-hidden flex flex-col justify-end bg-slate-900" style="height:${totPct}%" title="${esc(name)} ${mn}: ${lVal} late, ${mVal} missed">
+                  ${mVal > 0 ? `<div class="w-full bg-rose-500" style="height:${mShare}%"></div>` : ""}
+                  ${lVal > 0 ? `<div class="w-full bg-amber-400" style="height:${lShare}%"></div>` : ""}
+                </div>
+              `;
+            };
             return `
               <div class="flex flex-col items-center gap-1.5 h-full justify-end">
                 <div class="w-full flex items-end justify-center gap-1 flex-1 min-h-0">
-                  <div class="w-2.5 sm:w-3.5 rounded-t-md ${thL.bar} transition-all" style="height:${Math.max(4, hL)}%" title="${esc(mL.name)} ${mn}: ${cL[idx]}"></div>
-                  <div class="w-2.5 sm:w-3.5 rounded-t-md ${thR.bar} transition-all" style="height:${Math.max(4, hR)}%" title="${esc(mR.name)} ${mn}: ${cR[idx]}"></div>
+                  ${renderBarStack(mL.name, spL)}
+                  ${renderBarStack(mR.name, spR)}
                 </div>
                 <span class="text-[10px] font-bold text-slate-400">${mn}</span>
               </div>
@@ -631,10 +937,72 @@
           }).join("")}
         </div>
       `;
-      el.querySelectorAll(".rc-yr-btn").forEach(btn => {
+      el.querySelectorAll(".rc-cmode-btn").forEach(btn => {
         btn.addEventListener("click", () => {
-          chartYear = btn.getAttribute("data-yr");
+          chartMode = btn.getAttribute("data-cmode");
           renderMonthlyChart(mL, sL, thL, mR, sR, thR);
+        });
+      });
+    }
+
+    function renderHallOfFame() {
+      const el = document.getElementById("hallOfFameCard");
+      if (!el) return;
+      const memberIds = Object.keys(state.members || {});
+      const rows = [...getSortedSeasonKeys(), "all"];
+      el.innerHTML = `
+        <div class="flex items-center justify-between gap-3 flex-wrap">
+          <div>
+            <h3 class="text-base sm:text-lg font-black text-white flex items-center gap-2"><span>🏆</span><span>Yearly Hall of Fame &amp; Career History</span></h3>
+            <p class="text-xs text-slate-400">Click any season row to inspect that year's full report cards and logs.</p>
+          </div>
+          <span class="text-[11px] font-mono text-amber-300/90">${getSortedSeasonKeys().length} Seasons Tracked</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-800 text-[10px] uppercase tracking-wider text-slate-400">
+                <th class="py-2.5 pr-3">Season</th>
+                <th class="py-2.5 px-3">Screenings</th>
+                ${memberIds.map(id => `<th class="py-2.5 px-3">${esc(state.members[id].avatar || "🎬")} ${esc(state.members[id].name)}</th>`).join("")}
+                <th class="py-2.5 pl-3">Season Leader</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/70">
+              ${rows.map(key => {
+                const isAll = key === "all";
+                const isAct = key === state.activeSeason;
+                const isSel = key === selectedSeason;
+                const tot = getSeasonTotalMovies(key);
+                const champ = getSeasonChampion(key);
+                const seasonLabel = isAll
+                  ? "🌟 All-Time Career"
+                  : (isAct ? `🏆 ${key} (Live)` : `📅 ${key} Archive`);
+                return `
+                  <tr data-hof-season="${esc(key)}" class="rc-hof-row cursor-pointer transition ${isSel ? "bg-amber-400/10" : "hover:bg-slate-900/70"}">
+                    <td class="py-2.5 pr-3 font-extrabold text-white whitespace-nowrap">${seasonLabel}</td>
+                    <td class="py-2.5 px-3 font-mono font-bold text-amber-300">${tot}</td>
+                    ${memberIds.map(id => {
+                      const st = computeMemberStats(state.members[id], key);
+                      return `
+                        <td class="py-2.5 px-3 whitespace-nowrap">
+                          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] font-black ${st.grade.badge}">${st.grade.letter} · ${st.rate.toFixed(1)}%</span>
+                          <span class="text-[10px] text-slate-400 ml-1">${st.onTimeRate.toFixed(0)}% on-time (${st.lateCount}L / ${st.missedCount}M)</span>
+                        </td>
+                      `;
+                    }).join("")}
+                    <td class="py-2.5 pl-3 font-bold text-amber-300 whitespace-nowrap">${champ ? `👑 ${esc(champ.avatar)} ${esc(champ.name)}` : "—"}</td>
+                  </tr>
+                `;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+      el.querySelectorAll(".rc-hof-row").forEach(tr => {
+        tr.addEventListener("click", () => {
+          selectedSeason = tr.getAttribute("data-hof-season");
+          renderAll();
         });
       });
     }
@@ -693,7 +1061,8 @@
         if (res.ok) {
           const data = await res.json();
           if (data && data.members) {
-            state = data;
+            state = ensureSeasonsSchema(data);
+            selectedSeason = state.activeSeason;
             renderAll();
             return;
           }
@@ -702,7 +1071,8 @@
       try {
         const seedRes = await fetch("seed_data.json");
         if (seedRes.ok) {
-          state = await seedRes.json();
+          state = ensureSeasonsSchema(await seedRes.json());
+          selectedSeason = state.activeSeason;
           renderAll();
         }
       } catch (err) {
@@ -812,9 +1182,66 @@
     }
 
     // Event Bindings
+    document.getElementById("seasonSelect").addEventListener("change", (e) => {
+      selectedSeason = e.target.value;
+      renderAll();
+    });
     document.getElementById("vsSelectLeft").addEventListener("change", (e) => { vsLeftId = e.target.value; renderAll(); });
     document.getElementById("vsSelectRight").addEventListener("change", (e) => { vsRightId = e.target.value; renderAll(); });
     document.getElementById("btnSwapVs").addEventListener("click", () => { [vsLeftId, vsRightId] = [vsRightId, vsLeftId]; renderAll(); });
+
+    document.getElementById("btnOpenNewYearModal").addEventListener("click", () => {
+      const curYr = state.activeSeason || "2026";
+      const nextYr = (parseInt(curYr, 10) || 2026) + 1;
+      const tot = getSeasonTotalMovies(curYr);
+      const champ = getSeasonChampion(curYr);
+      document.getElementById("nyArchiveSummary").innerHTML = `
+        <div>Archiving <strong class="text-white">${esc(curYr)} Season</strong> (${tot} screenings).</div>
+        <div class="mt-1">Season Champion: <strong class="text-amber-300">${champ ? `${esc(champ.avatar)} ${esc(champ.name)} (${champ.stats.grade.letter} · ${champ.stats.rate.toFixed(1)}%)` : "N/A"}</strong></div>
+      `;
+      document.getElementById("nyTargetYearInput").value = nextYr;
+      document.getElementById("nyStartMoviesInput").value = 0;
+      document.getElementById("rcNewYearModal").classList.remove("hidden");
+    });
+    document.getElementById("btnCloseNewYearModal").addEventListener("click", () => document.getElementById("rcNewYearModal").classList.add("hidden"));
+    document.getElementById("btnCancelNewYearModal").addEventListener("click", () => document.getElementById("rcNewYearModal").classList.add("hidden"));
+    document.getElementById("rcNewYearForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const curYr = state.activeSeason || "2026";
+      const nextYr = String(parseInt(document.getElementById("nyTargetYearInput").value, 10) || 2027);
+      const startMovies = Math.max(0, parseInt(document.getElementById("nyStartMoviesInput").value, 10) || 0);
+      const champ = getSeasonChampion(curYr);
+
+      state.seasons = state.seasons || {};
+      state.seasons[curYr] = Object.assign({}, state.seasons[curYr], {
+        year: curYr,
+        totalMovies: getSeasonTotalMovies(curYr),
+        archived: true,
+        archivedAt: Date.now(),
+        championId: champ ? champ.id : ""
+      });
+      state.seasons[nextYr] = {
+        year: nextYr,
+        totalMovies: startMovies,
+        archived: false,
+        startedAt: Date.now()
+      };
+      state.activeSeason = nextYr;
+      state.totalMovies = startMovies;
+      Object.values(state.members || {}).forEach(m => {
+        m.seasonJoinedAt = m.seasonJoinedAt || {};
+        m.seasonJoinedAt[nextYr] = 0;
+      });
+      selectedSeason = nextYr;
+      document.getElementById("rcNewYearModal").classList.add("hidden");
+      renderAll();
+      try {
+        await saveStateToFirebase();
+        showToast(`🎆 Archived ${curYr} and started ${nextYr} Season!`, "success");
+      } catch (err) {
+        showToast("Error starting new year: " + err.message, "error");
+      }
+    });
 
     document.getElementById("btnAdminAuth").addEventListener("click", async () => {
       if (!authInstance) return;
@@ -832,24 +1259,31 @@
     });
 
     document.getElementById("btnBumpTotalMovies").addEventListener("click", async () => {
-      state.totalMovies = Number(state.totalMovies || 175) + 1;
+      const targetYr = selectedSeason === "all" ? state.activeSeason : selectedSeason;
+      const nextVal = getSeasonTotalMovies(targetYr) + 1;
+      state.seasons[targetYr] = Object.assign({}, state.seasons[targetYr], { year: targetYr, totalMovies: nextVal });
+      if (targetYr === state.activeSeason) state.totalMovies = nextVal;
       renderAll();
-      try { await saveStateToFirebase(); showToast(`Total screenings updated to ${state.totalMovies}!`, "success"); }
+      try { await saveStateToFirebase(); showToast(`${targetYr} screenings updated to ${nextVal}!`, "success"); }
       catch (e) { showToast(e.message, "error"); }
     });
 
     document.getElementById("btnEditTotalMovies").addEventListener("click", () => {
-      document.getElementById("totMoviesInput").value = state.totalMovies || 175;
+      const targetYr = selectedSeason === "all" ? state.activeSeason : selectedSeason;
+      document.getElementById("totMoviesInput").value = getSeasonTotalMovies(targetYr);
       document.getElementById("rcTotalModal").classList.remove("hidden");
     });
     document.getElementById("btnCloseTotalModal").addEventListener("click", () => document.getElementById("rcTotalModal").classList.add("hidden"));
     document.getElementById("btnCancelTotalModal").addEventListener("click", () => document.getElementById("rcTotalModal").classList.add("hidden"));
     document.getElementById("rcTotalForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      state.totalMovies = Math.max(1, parseInt(document.getElementById("totMoviesInput").value, 10) || 175);
+      const targetYr = selectedSeason === "all" ? state.activeSeason : selectedSeason;
+      const nextVal = Math.max(0, parseInt(document.getElementById("totMoviesInput").value, 10) || 0);
+      state.seasons[targetYr] = Object.assign({}, state.seasons[targetYr], { year: targetYr, totalMovies: nextVal });
+      if (targetYr === state.activeSeason) state.totalMovies = nextVal;
       document.getElementById("rcTotalModal").classList.add("hidden");
       renderAll();
-      try { await saveStateToFirebase(); showToast(`Total screenings set to ${state.totalMovies}`, "success"); }
+      try { await saveStateToFirebase(); showToast(`${targetYr} screenings set to ${nextVal}`, "success"); }
       catch (err) { showToast(err.message, "error"); }
     });
 
@@ -926,9 +1360,41 @@
       catch (err) { showToast(err.message, "error"); }
     });
 
+    window.__setReportCardStateForTest = (mockData, opts = {}) => {
+      state = ensureSeasonsSchema(mockData);
+      selectedSeason = opts.selectedSeason || state.activeSeason;
+      if (typeof opts.isAdmin === "boolean") isAdmin = opts.isAdmin;
+      renderAll();
+    };
+    window.__getReportCardSnapshotForTest = () => ({
+      activeSeason: state.activeSeason,
+      selectedSeason,
+      seasons: state.seasons,
+      totalMovies: state.totalMovies,
+      membersCount: Object.keys(state.members || {}).length
+    });
+
+    async function checkReportCardVersionUpdate() {
+      try {
+        const lastReload = parseInt(localStorage.getItem("brian_rc_last_reload_ts") || "0", 10);
+        if (Date.now() - lastReload < 60000) return;
+        const res = await fetch(`../version.json?_t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) return;
+        const vData = await res.json();
+        if (vData && vData.version && vData.version !== REPORT_CARD_VERSION && (vData.forceReload === true || document.visibilityState === "hidden")) {
+          if (sessionStorage.getItem("brian_rc_reloaded_version") === vData.version) return;
+          localStorage.setItem("brian_rc_last_reload_ts", String(Date.now()));
+          sessionStorage.setItem("brian_rc_reloaded_version", vData.version);
+          window.location.reload();
+        }
+      } catch (_) {}
+    }
+
     initFirebaseAuth();
     loadInitialData().then(() => refreshMonthMovieTitles());
     loadScreeningDates();
+    checkReportCardVersionUpdate();
+    setInterval(checkReportCardVersionUpdate, 60000);
   </script>
 </body>
 </html>

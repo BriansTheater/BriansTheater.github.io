@@ -1,9 +1,9 @@
 {
-  "version": "4.11.86",
-  "releaseDate": "2026-12-13",
-  "title": "Brian's Theater v4.11.86",
+  "version": "4.11.87",
+  "releaseDate": "2026-12-14",
+  "title": "Brian's Theater v4.11.87",
   "forceReload": true,
   "notes": [
-    "Refreshed PWA service worker cache and synced TV Series badges."
+    "Remodeled Report Card with yearly seasons, trophies, and punctuality stats."
   ]
 }

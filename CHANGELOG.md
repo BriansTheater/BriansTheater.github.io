@@ -1,5 +1,8 @@
 # Changelog
 
+## [4.11.87] - 2026-12-14
+- Remodeled Report Card with yearly seasons, trophies, and punctuality stats.
+
 ## [4.11.86] - 2026-12-13
 - Refreshed PWA service worker cache and synced TV Series badges.
 
