@@ -1,9 +1,9 @@
 {
-  "version": "4.11.89",
+  "version": "4.11.90",
   "releaseDate": "2026-12-14",
-  "title": "Brian's Theater v4.11.89",
+  "title": "Brian's Theater v4.11.90",
   "forceReload": true,
   "notes": [
-    "Auto-counted exact 2025 & 2026 screenings from vault and schedule."
+    "Fixed Report Card vault script load order for 2025/2026 counts."
   ]
 }

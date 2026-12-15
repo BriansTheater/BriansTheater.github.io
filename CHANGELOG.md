@@ -1,5 +1,8 @@
 # Changelog
 
+## [4.11.90] - 2026-12-14
+- Fixed Report Card vault script load order for 2025/2026 counts.
+
 ## [4.11.89] - 2026-12-14
 - Auto-counted exact 2025 & 2026 screenings from vault and schedule.
 
