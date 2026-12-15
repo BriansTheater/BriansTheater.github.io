@@ -4,7 +4,7 @@
   <base target="_top">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Brian's Theater v4.11.90 — Virtual Cinema</title>
+  <title>Brian's Theater v4.11.91 — Virtual Cinema</title>
   
   <!-- High-Priority Resource Preconnects for Accelerated Network Delivery -->
   <link rel="preconnect" href="https://image.tmdb.org" crossorigin>
@@ -993,7 +993,7 @@
         <div class="grid grid-cols-3 gap-2 sm:gap-4 p-2.5 sm:p-3 rounded-xl bg-slate-950/70 border border-slate-800/80 shadow-inner">
           <div class="flex flex-col items-center sm:items-start px-2 py-1">
             <span class="text-[10px] uppercase font-bold tracking-wider text-slate-400">🍿 Movies</span>
-            <span id="vaultStatMovies" class="text-sm sm:text-base font-black text-emerald-400 font-mono">404 Movies</span>
+            <span id="vaultStatMovies" class="text-sm sm:text-base font-black text-emerald-400 font-mono">467 Movies</span>
           </div>
           <div class="flex flex-col items-center sm:items-start px-2 py-1">
             <span class="text-[10px] uppercase font-bold tracking-wider text-slate-400">📺 TV Shows</span>
@@ -1782,7 +1782,7 @@
               <h2 class="text-sm sm:text-base font-bold text-slate-100 truncate">Brian's Admin Control Studio</h2>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <span id="adminAppVersionBadge" class="app-version-badge text-[11px] px-2 py-0.5 rounded-lg bg-slate-800 text-sky-400 font-mono font-bold border border-slate-700">v4.11.90</span>
+              <span id="adminAppVersionBadge" class="app-version-badge text-[11px] px-2 py-0.5 rounded-lg bg-slate-800 text-sky-400 font-mono font-bold border border-slate-700">v4.11.91</span>
               <span class="text-[11px] px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-300 font-semibold border border-emerald-500/30 flex items-center gap-1 whitespace-nowrap">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
                 <span>Live Synced</span>
@@ -3317,7 +3317,7 @@
           <span>•</span>
           <span>Virtual Cinema Experience</span>
           <span>•</span>
-          <span id="footerAppVersionBadge" class="app-version-badge font-mono text-slate-400 font-bold bg-slate-900 px-2 py-0.5 rounded border border-slate-800">v4.11.90</span>
+          <span id="footerAppVersionBadge" class="app-version-badge font-mono text-slate-400 font-bold bg-slate-900 px-2 py-0.5 rounded border border-slate-800">v4.11.91</span>
           <span>•</span>
           <button type="button" onclick="showAppUpdateToast({ isUpdateAvailable: false, isUserInitiated: true })" class="text-amber-400 hover:text-amber-300 font-semibold cursor-pointer underline underline-offset-2 flex items-center gap-1 transition">
             <span>✨</span> <span>What's New</span>
@@ -3381,7 +3381,7 @@
         <div class="grid grid-cols-2 gap-2.5">
           <div class="p-3 rounded-xl bg-slate-900/60 border border-slate-800/80 flex flex-col gap-1 shadow-sm">
             <span class="text-xs">🍿 Movies</span>
-            <span id="sidebarStatMovies" class="text-lg font-black text-emerald-400 font-mono">404</span>
+            <span id="sidebarStatMovies" class="text-lg font-black text-emerald-400 font-mono">467</span>
             <span class="text-[10px] text-slate-400">Screened in vault</span>
           </div>
           <div class="p-3 rounded-xl bg-slate-900/60 border border-slate-800/80 flex flex-col gap-1 shadow-sm">
@@ -3419,7 +3419,7 @@
           <button id="sidebarNav-vault" onclick="switchTab('vault'); toggleSidebar(false);" class="w-full text-left px-3 py-2 rounded-xl bg-slate-900/70 hover:bg-slate-800 text-slate-200 border border-slate-800/80 text-xs font-semibold transition flex items-center gap-2.5 group">
             <span id="sidebarNavIcon-vault" class="text-sm group-hover:scale-110 transition-transform">🔍</span>
             <span id="sidebarNavLabel-vault" class="flex-1">Vault</span>
-            <span id="sidebarVaultCountBadge" class="text-[10px] text-slate-500 font-mono">457+</span>
+            <span id="sidebarVaultCountBadge" class="text-[10px] text-slate-500 font-mono">467+</span>
           </button>
           <button id="sidebarNav-requests" onclick="switchTab('requests'); toggleSidebar(false);" class="w-full text-left px-3 py-2 rounded-xl bg-slate-900/70 hover:bg-slate-800 text-slate-200 border border-slate-800/80 text-xs font-semibold transition flex items-center gap-2.5 group">
             <span id="sidebarNavIcon-requests" class="text-sm group-hover:scale-110 transition-transform">📝</span>
@@ -3492,7 +3492,7 @@
           <span>🔄</span> <span>Update</span>
         </button>
       </div>
-      <span id="sidebarAppVersionBadge" class="app-version-badge px-2 py-0.5 rounded-md bg-slate-900 text-sky-400 border border-slate-800">v4.11.90</span>
+      <span id="sidebarAppVersionBadge" class="app-version-badge px-2 py-0.5 rounded-md bg-slate-900 text-sky-400 border border-slate-800">v4.11.91</span>
     </div>
   </aside>
 
@@ -5071,7 +5071,7 @@
           <div>
             <div class="flex items-center gap-2">
               <h3 id="updateToastTitle" class="text-base sm:text-lg font-black text-slate-100">Update Alerts</h3>
-              <span id="updateToastBadge" class="app-version-badge text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/40">v4.11.90</span>
+              <span id="updateToastBadge" class="app-version-badge text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/40">v4.11.91</span>
             </div>
             <p id="updateToastSubtitle" class="text-xs text-slate-400 mt-0.5">Summary of latest updates:</p>
           </div>
@@ -5335,7 +5335,7 @@
   <!-- 459+ Past Movies Catalog Data is dynamically hydrated asynchronously via ensurePastMoviesCatalogLoaded() without blocking initial render -->
 
   <script>
-    const APP_VERSION = "4.11.90";
+    const APP_VERSION = "4.11.91";
     window.APP_VERSION = APP_VERSION;
 
     // =========================================================================
@@ -7089,6 +7089,9 @@
 
     // App Store Style Release Notes for Brian's Theater
     const APP_STORE_RELEASES = {
+      "4.11.91": [
+        "Unified total movies screened counter across site and Report Card."
+      ],
       "4.11.90": [
         "Fixed Report Card vault script load order for 2025/2026 counts."
       ],
@@ -10657,7 +10660,7 @@
                 <span>🍿</span> <span>Suggest ${escapeHtml(monthInfo.upcomingMonth)}'s Movies</span>
               </button>
               <button type="button" onclick="switchTab('vault')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold text-xs transition flex items-center justify-center gap-2 shadow-md active:scale-95 cursor-pointer">
-                <span>🏛️</span> <span>Browse 398+ Vault Films</span>
+                <span>🏛️</span> <span>Browse ${window.__unifiedScreenedCount || 467}+ Vault Films</span>
               </button>
             </div>
           `;
@@ -20155,14 +20158,16 @@
           }
         }
 
-        // Align with official theater records (404 movies, 37 TV shows)
-        if (movieCount === 0 || !overrideStats || !overrideStats.moviesCount || String(overrideStats.moviesCount).includes('#REF')) {
-          movieCount = 404;
+        // Align with unified theater records (Report Card seasons + concluded schedule)
+        if (window.__unifiedScreenedCount > 0) {
+          movieCount = window.__unifiedScreenedCount;
+        } else if (movieCount === 0 || !overrideStats || !overrideStats.moviesCount || String(overrideStats.moviesCount).includes('#REF') || movieCount < 100) {
+          movieCount = 467;
         }
         if (tvCount === 0 || !overrideStats || !overrideStats.tvCount || String(overrideStats.tvCount).includes('#REF')) {
           tvCount = 37;
         }
-        if (totalCount === 0) totalCount = movieCount + tvCount;
+        totalCount = movieCount + tvCount;
 
         let daysOpenStr = "";
         if (overrideStats && overrideStats.daysOpen && typeof overrideStats.daysOpen === 'string' && !overrideStats.daysOpen.includes('#REF') && !overrideStats.daysOpen.includes('undefined')) {
@@ -20194,6 +20199,86 @@
         console.warn("Theater stats update error:", e);
       }
     }
+
+    async function syncUnifiedTheaterScreenedCount() {
+      try {
+        const nowMs = Date.now();
+        const todayIso = new Date(nowMs).toISOString().slice(0, 10);
+        const [seasonsRes, schedRes, plannerRes] = await Promise.allSettled([
+          fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/attendanceReportCard/seasons.json?_t=${nowMs}`),
+          fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/officialSchedule.json?_t=${nowMs}`),
+          fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/seasonPlanner/moviesByDate.json?_t=${nowMs}`)
+        ]);
+        if (seasonsRes.status !== 'fulfilled' || !seasonsRes.value.ok) return null;
+        const seasons = await seasonsRes.value.json();
+        if (!seasons || typeof seasons !== 'object') return null;
+
+        const concludedByYear = {};
+        const seen = new Set();
+        const addConcluded = (dk, title, endMs, status) => {
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(dk)) return;
+          if (status === 'POSTPONED' || status === 'CANCELLED') return;
+          const done = Number(endMs) > 0 ? Number(endMs) <= nowMs : dk < todayIso;
+          if (!done) return;
+          const tk = String(title || dk).toLowerCase().replace(/^[🎬🎭🎞️🍿📽️📺\s]+/, '').replace(/[^a-z0-9]/g, '') || dk;
+          const key = `${dk}__${tk}`;
+          if (seen.has(key)) return;
+          seen.add(key);
+          const yr = dk.slice(0, 4);
+          if (!concludedByYear[yr]) concludedByYear[yr] = [];
+          concludedByYear[yr].push({ dateKey: dk, titleKey: tk });
+        };
+
+        if (schedRes.status === 'fulfilled' && schedRes.value.ok) {
+          const sd = await schedRes.value.json();
+          const list = Array.isArray(sd) ? sd : Object.values(sd || {});
+          list.forEach(item => { if (item && item.dateKey) addConcluded(item.dateKey, item.title, item.endMs, item.status); });
+        }
+        if (plannerRes.status === 'fulfilled' && plannerRes.value.ok) {
+          const pd = await plannerRes.value.json();
+          if (pd && typeof pd === 'object') {
+            Object.entries(pd).forEach(([dk, val]) => {
+              const list = Array.isArray(val) ? val : [val];
+              list.forEach(entry => {
+                if (!entry) return;
+                const title = typeof entry === 'string' ? entry : (entry.title || entry.movieTitle || entry.name);
+                addConcluded(dk, title, entry.endMs, entry.status);
+              });
+            });
+          }
+        }
+
+        let totalScreened = 0;
+        Object.keys(seasons).forEach(yr => {
+          const s = seasons[yr];
+          if (!s || typeof s !== 'object') return;
+          if (s.autoCount === false) {
+            totalScreened += Math.max(0, Number(s.totalMovies || 0));
+          } else {
+            const base = Number(s.baseCount ?? s.totalMovies ?? 0);
+            const after = s.autoCountAfter ? String(s.autoCountAfter) : '';
+            const extra = (concludedByYear[yr] || []).filter(e => !after || e.dateKey > after).length;
+            totalScreened += Math.max(0, base + extra);
+          }
+        });
+
+        if (totalScreened > 0) {
+          window.__unifiedScreenedCount = totalScreened;
+          const elSideMovies = document.getElementById('sidebarStatMovies');
+          const elVaultMovies = document.getElementById('vaultStatMovies');
+          const elSideVaultBadge = document.getElementById('sidebarVaultCountBadge');
+          const tvVal = parseInt((document.getElementById('sidebarStatTv')?.textContent || '37'), 10) || 37;
+          if (elSideMovies) elSideMovies.textContent = totalScreened;
+          if (elVaultMovies) elVaultMovies.textContent = `${totalScreened} Movies`;
+          if (elSideVaultBadge) elSideVaultBadge.textContent = `${totalScreened + tvVal}+`;
+        }
+        return totalScreened;
+      } catch (_) {
+        return null;
+      }
+    }
+    window.syncUnifiedTheaterScreenedCount = syncUnifiedTheaterScreenedCount;
+    setTimeout(() => { syncUnifiedTheaterScreenedCount(); }, 50);
 
     function setVaultMediaType(type) {
       vMediaType = type;
@@ -25173,7 +25258,7 @@
                   <span>🍿</span> <span>Suggest a Title for ${escapeHtml(monthInfo.upcomingMonth)} ↗️</span>
                 </button>
                 <button type="button" onclick="switchTab('vault')" class="px-5 py-3 rounded-2xl bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-700 text-xs sm:text-sm font-bold transition flex items-center gap-2 active:scale-95 cursor-pointer">
-                  <span>🏛️</span> <span>Browse 398+ Past Vault Screenings</span>
+                  <span>🏛️</span> <span>Browse ${window.__unifiedScreenedCount || 467}+ Past Vault Screenings</span>
                 </button>
               </div>
             </div>

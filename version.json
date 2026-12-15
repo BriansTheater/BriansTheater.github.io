@@ -1,9 +1,9 @@
 {
-  "version": "4.11.90",
+  "version": "4.11.91",
   "releaseDate": "2026-12-14",
-  "title": "Brian's Theater v4.11.90",
+  "title": "Brian's Theater v4.11.91",
   "forceReload": true,
   "notes": [
-    "Fixed Report Card vault script load order for 2025/2026 counts."
+    "Unified total movies screened counter across site and Report Card."
   ]
 }

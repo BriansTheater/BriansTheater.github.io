@@ -1,5 +1,8 @@
 # Changelog
 
+## [4.11.91] - 2026-12-14
+- Unified total movies screened counter across site and Report Card.
+
 ## [4.11.90] - 2026-12-14
 - Fixed Report Card vault script load order for 2025/2026 counts.
 
