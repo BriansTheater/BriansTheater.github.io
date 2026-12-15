@@ -1,9 +1,9 @@
 {
-  "version": "4.11.87",
+  "version": "4.11.88",
   "releaseDate": "2026-12-14",
-  "title": "Brian's Theater v4.11.87",
+  "title": "Brian's Theater v4.11.88",
   "forceReload": true,
   "notes": [
-    "Remodeled Report Card with yearly seasons, trophies, and punctuality stats."
+    "Auto-counted screenings, removed +1, moved Year selector near data."
   ]
 }

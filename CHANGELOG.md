@@ -1,5 +1,8 @@
 # Changelog
 
+## [4.11.88] - 2026-12-14
+- Auto-counted screenings, removed +1, moved Year selector near data.
+
 ## [4.11.87] - 2026-12-14
 - Remodeled Report Card with yearly seasons, trophies, and punctuality stats.
 

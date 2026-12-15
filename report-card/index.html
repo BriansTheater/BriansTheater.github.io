@@ -52,18 +52,6 @@
       </div>
 
       <div class="flex items-center gap-2.5 flex-wrap">
-        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-slate-950/85 border border-amber-400/35 text-xs font-bold text-slate-200">
-          <label for="seasonSelect" class="text-[11px] uppercase tracking-wider text-amber-300 font-extrabold">Season:</label>
-          <select id="seasonSelect" class="bg-transparent text-white font-black text-xs sm:text-sm focus:outline-none cursor-pointer"></select>
-        </div>
-
-        <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-slate-950/80 border border-slate-800 text-xs font-bold text-slate-200">
-          <span id="hdrScreeningsLabel" class="text-slate-400">2026 Screenings:</span>
-          <span id="hdrTotalMovies" class="font-mono text-amber-300 text-sm font-black">175</span>
-          <button id="btnBumpTotalMovies" type="button" title="Add +1 screening" class="hidden admin-only ml-1 px-2 py-0.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-300 border border-emerald-500/40 text-[11px] font-black transition">+1</button>
-          <button id="btnEditTotalMovies" type="button" title="Edit total screenings" class="hidden admin-only px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[11px] font-bold transition">Edit</button>
-        </div>
-
         <button id="btnOpenNewYearModal" type="button" class="hidden admin-only px-3.5 py-2.5 rounded-2xl font-black text-xs sm:text-sm bg-gradient-to-r from-amber-400 via-yellow-400 to-orange-400 hover:brightness-110 text-slate-950 shadow-lg shadow-amber-500/20 transition flex items-center gap-1.5">
           <span>🎆</span>
           <span>Start New Year</span>
@@ -86,10 +74,22 @@
     </header>
 
     <!-- User-Selectable VS Arena Bar + Quick Roster -->
-    <section class="glass-card rounded-3xl border border-slate-800/90 p-4 sm:p-5 shadow-xl flex flex-col gap-4">
-      <!-- All-Members Roster Strip -->
+    <section id="rcDataControlCard" class="glass-card rounded-3xl border border-slate-800/90 p-4 sm:p-5 shadow-xl flex flex-col gap-4">
+      <!-- All-Members Roster Strip + Season & Auto Screenings Controls Near Data -->
       <div class="flex items-center justify-between gap-3 flex-wrap">
-        <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Tracked Viewers Roster</span>
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Tracked Viewers Roster</span>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-2xl bg-slate-950/90 border border-amber-400/40 text-xs font-bold text-slate-200 shadow-sm">
+            <label for="seasonSelect" class="text-[10px] uppercase tracking-wider text-amber-300 font-extrabold">Season:</label>
+            <select id="seasonSelect" class="bg-transparent text-white font-black text-xs focus:outline-none cursor-pointer"></select>
+          </div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-2xl bg-slate-950/85 border border-slate-800 text-xs font-bold text-slate-200">
+            <span id="hdrScreeningsLabel" class="text-slate-400">2026 Screenings:</span>
+            <span id="hdrTotalMovies" class="font-mono text-amber-300 text-sm font-black">175</span>
+            <span id="hdrAutoBadge" class="px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 text-[10px] font-extrabold">⚡ Auto</span>
+            <button id="btnEditTotalMovies" type="button" title="Override total screenings" class="hidden admin-only px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[10px] font-bold transition">Edit</button>
+          </div>
+        </div>
         <span id="liveSyncBadge" class="text-[11px] font-mono text-emerald-400/90">● Live Synced</span>
       </div>
       <div id="memberRosterStrip" class="flex items-center gap-2 flex-wrap"></div>
@@ -277,7 +277,7 @@
   </div>
 
   <script>
-    const REPORT_CARD_VERSION = "4.11.87";
+    const REPORT_CARD_VERSION = "4.11.88";
     const FIREBASE_SECRET_KEY = "VHTpghPbEcnrEoLsspt9h2XwXh63r6pPchCLEymd";
     const RTDB_BASE = "https://brianstheater-default-rtdb.firebaseio.com/theaterSync";
     const AUTHORIZED_ADMIN_EMAILS = [
@@ -305,6 +305,7 @@
 
     let state = { activeSeason: "2026", totalMovies: 175, updatedAt: 0, seasons: {}, members: {} };
     let screeningDates = [];
+    let concludedScreeningsByYear = {};
     let vsLeftId = "dwarf";
     let vsRightId = "soul";
     let selectedSeason = "2026";
@@ -408,15 +409,31 @@
       return Object.keys(state.seasons || {}).sort((a, b) => b.localeCompare(a));
     }
 
+    function getAutoAddedScreeningsCount(seasonKey) {
+      if (!seasonKey || seasonKey === "all") return 0;
+      const sObj = state.seasons && state.seasons[seasonKey];
+      if (sObj && sObj.autoCount === false) return 0;
+      const list = concludedScreeningsByYear[seasonKey] || [];
+      const afterDate = (sObj && sObj.autoCountAfter) ? String(sObj.autoCountAfter) : "";
+      if (!afterDate) return list.length;
+      return list.filter(item => item && item.dateKey && item.dateKey > afterDate).length;
+    }
+
     function getSeasonTotalMovies(seasonKey) {
       if (seasonKey === "all") {
         const keys = getSortedSeasonKeys();
-        const sum = keys.reduce((acc, k) => acc + Math.max(0, Number(state.seasons[k]?.totalMovies || 0)), 0);
+        const sum = keys.reduce((acc, k) => acc + getSeasonTotalMovies(k), 0);
         return sum > 0 ? sum : Math.max(0, Number(state.totalMovies || 0));
       }
       const sObj = state.seasons && state.seasons[seasonKey];
-      if (sObj && typeof sObj.totalMovies === "number") return Math.max(0, sObj.totalMovies);
-      return seasonKey === state.activeSeason ? Math.max(0, Number(state.totalMovies || 0)) : 0;
+      if (!sObj) {
+        return seasonKey === state.activeSeason ? Math.max(0, Number(state.totalMovies || 0)) : 0;
+      }
+      if (sObj.autoCount === false) {
+        return Math.max(0, Number(sObj.totalMovies || 0));
+      }
+      const base = Number(sObj.baseCount ?? sObj.totalMovies ?? 0);
+      return Math.max(0, base + getAutoAddedScreeningsCount(seasonKey));
     }
 
     function computeMemberStats(member, seasonKey = selectedSeason) {
@@ -685,11 +702,9 @@
       renderMonthlyChart(mL, sL, thL, mR, sR, thR);
       renderHallOfFame();
       updateAdminUI();
-      const bumpBtn = document.getElementById("btnBumpTotalMovies");
       const editTotBtn = document.getElementById("btnEditTotalMovies");
-      if (selectedSeason === "all") {
-        if (bumpBtn) bumpBtn.classList.add("hidden");
-        if (editTotBtn) editTotBtn.classList.add("hidden");
+      if (selectedSeason === "all" && editTotBtn) {
+        editTotBtn.classList.add("hidden");
       }
     }
 
@@ -1123,9 +1138,27 @@
     };
 
     async function loadScreeningDates() {
-      const todayIso = new Date().toISOString().slice(0, 10);
+      const nowMs = Date.now();
+      const todayIso = new Date(nowMs).toISOString().slice(0, 10);
       const dateSet = new Set();
       moviesByMonth = {};
+      concludedScreeningsByYear = {};
+      const concludedSeen = new Set();
+
+      const registerConcludedScreening = (dateKey, title, endMs, status) => {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return;
+        if (status === "POSTPONED" || status === "CANCELLED") return;
+        const isConcluded = (Number(endMs) > 0) ? (Number(endMs) <= nowMs) : (dateKey < todayIso);
+        if (!isConcluded) return;
+        const cleanTitleKey = String(title || dateKey).toLowerCase().replace(/^[🎬🎭🎞️🍿📽️📺\s]+/, "").replace(/[^a-z0-9]/g, "") || dateKey;
+        const dedupKey = `${dateKey}__${cleanTitleKey}`;
+        if (concludedSeen.has(dedupKey)) return;
+        concludedSeen.add(dedupKey);
+        const yr = dateKey.slice(0, 4);
+        if (!concludedScreeningsByYear[yr]) concludedScreeningsByYear[yr] = [];
+        concludedScreeningsByYear[yr].push({ dateKey, titleKey: cleanTitleKey });
+      };
+
       try {
         const [schedRes, plannerRes] = await Promise.allSettled([
           fetch(`${RTDB_BASE}/officialSchedule.json?auth=${FIREBASE_SECRET_KEY}`),
@@ -1142,6 +1175,7 @@
             if (/^\d{4}-\d{2}-\d{2}$/.test(item.dateKey) && item.dateKey <= todayIso && item.status !== "POSTPONED" && item.status !== "CANCELLED") {
               dateSet.add(item.dateKey);
             }
+            registerConcludedScreening(item.dateKey, item.title, item.endMs, item.status);
           });
         }
         if (plannerRes.status === "fulfilled" && plannerRes.value.ok) {
@@ -1153,6 +1187,9 @@
               list.forEach(entry => {
                 const title = typeof entry === "string" ? entry : (entry && (entry.title || entry.movieTitle || entry.name));
                 if (title) addMonthMovieEntry(k, title);
+                const endMs = entry && typeof entry === "object" ? entry.endMs : 0;
+                const status = entry && typeof entry === "object" ? entry.status : "";
+                registerConcludedScreening(k, title, endMs, status);
               });
               if (k <= todayIso) {
                 dateSet.add(k);
@@ -1223,6 +1260,9 @@
       state.seasons[nextYr] = {
         year: nextYr,
         totalMovies: startMovies,
+        baseCount: startMovies,
+        autoCount: true,
+        autoCountAfter: "",
         archived: false,
         startedAt: Date.now()
       };
@@ -1258,16 +1298,6 @@
       }
     });
 
-    document.getElementById("btnBumpTotalMovies").addEventListener("click", async () => {
-      const targetYr = selectedSeason === "all" ? state.activeSeason : selectedSeason;
-      const nextVal = getSeasonTotalMovies(targetYr) + 1;
-      state.seasons[targetYr] = Object.assign({}, state.seasons[targetYr], { year: targetYr, totalMovies: nextVal });
-      if (targetYr === state.activeSeason) state.totalMovies = nextVal;
-      renderAll();
-      try { await saveStateToFirebase(); showToast(`${targetYr} screenings updated to ${nextVal}!`, "success"); }
-      catch (e) { showToast(e.message, "error"); }
-    });
-
     document.getElementById("btnEditTotalMovies").addEventListener("click", () => {
       const targetYr = selectedSeason === "all" ? state.activeSeason : selectedSeason;
       document.getElementById("totMoviesInput").value = getSeasonTotalMovies(targetYr);
@@ -1279,7 +1309,13 @@
       e.preventDefault();
       const targetYr = selectedSeason === "all" ? state.activeSeason : selectedSeason;
       const nextVal = Math.max(0, parseInt(document.getElementById("totMoviesInput").value, 10) || 0);
-      state.seasons[targetYr] = Object.assign({}, state.seasons[targetYr], { year: targetYr, totalMovies: nextVal });
+      const autoAdded = getAutoAddedScreeningsCount(targetYr);
+      state.seasons[targetYr] = Object.assign({}, state.seasons[targetYr], {
+        year: targetYr,
+        totalMovies: nextVal,
+        baseCount: Math.max(0, nextVal - autoAdded),
+        autoCount: true
+      });
       if (targetYr === state.activeSeason) state.totalMovies = nextVal;
       document.getElementById("rcTotalModal").classList.add("hidden");
       renderAll();
@@ -1364,6 +1400,10 @@
       state = ensureSeasonsSchema(mockData);
       selectedSeason = opts.selectedSeason || state.activeSeason;
       if (typeof opts.isAdmin === "boolean") isAdmin = opts.isAdmin;
+      renderAll();
+    };
+    window.__setConcludedScreeningsForTest = (mapByYear) => {
+      concludedScreeningsByYear = mapByYear || {};
       renderAll();
     };
     window.__getReportCardSnapshotForTest = () => ({
