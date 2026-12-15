@@ -1,5 +1,8 @@
 # Changelog
 
+## [4.11.89] - 2026-12-14
+- Auto-counted exact 2025 & 2026 screenings from vault and schedule.
+
 ## [4.11.88] - 2026-12-14
 - Auto-counted screenings, removed +1, moved Year selector near data.
 

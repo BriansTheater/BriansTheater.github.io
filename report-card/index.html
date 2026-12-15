@@ -8,6 +8,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script defer src="../past_movies_data.js"></script>
   <style>
     body {
       background: radial-gradient(circle at top left, rgba(16,185,129,0.08), transparent 38%),
@@ -277,7 +278,7 @@
   </div>
 
   <script>
-    const REPORT_CARD_VERSION = "4.11.88";
+    const REPORT_CARD_VERSION = "4.11.89";
     const FIREBASE_SECRET_KEY = "VHTpghPbEcnrEoLsspt9h2XwXh63r6pPchCLEymd";
     const RTDB_BASE = "https://brianstheater-default-rtdb.firebaseio.com/theaterSync";
     const AUTHORIZED_ADMIN_EMAILS = [
@@ -443,10 +444,19 @@
         : allLogs.filter(l => l && typeof l.date === "string" && l.date.startsWith(seasonKey + "-"));
 
       const seasonTotal = getSeasonTotalMovies(seasonKey);
-      const joinedOffset = seasonKey === "all"
-        ? Number(member?.joinedAtTotal || 0)
-        : Number(member?.seasonJoinedAt?.[seasonKey] ?? (seasonKey === state.activeSeason ? (member?.joinedAtTotal || 0) : 0));
-      const rawTotal = Math.max(0, seasonTotal - joinedOffset);
+      let rawTotal = 0;
+      if (seasonKey === "all") {
+        const keys = getSortedSeasonKeys();
+        rawTotal = keys.reduce((acc, yr) => {
+          const yrTot = getSeasonTotalMovies(yr);
+          const yrOffset = Number(member?.seasonJoinedAt?.[yr] ?? (yr === state.activeSeason ? (member?.joinedAtTotal || 0) : 0));
+          return acc + Math.max(0, yrTot - yrOffset);
+        }, 0);
+      } else {
+        const joinedOffset = Number(member?.seasonJoinedAt?.[seasonKey] ?? (seasonKey === state.activeSeason ? (member?.joinedAtTotal || 0) : 0));
+        rawTotal = Math.max(0, seasonTotal - joinedOffset);
+      }
+      const notTracked = (seasonKey !== "all" && seasonTotal > 0 && rawTotal === 0 && logs.length === 0);
       const hasScreenings = rawTotal > 0;
       const denom = Math.max(1, rawTotal);
 
@@ -459,7 +469,9 @@
       const onTimeRate = hasScreenings ? (onTimeCount / denom) * 100 : 100;
       const lateRate = hasScreenings ? (lateCount / denom) * 100 : 0;
       const missedRate = hasScreenings ? (missedCount / denom) * 100 : 0;
-      const grade = getLetterGrade(rate);
+      const grade = notTracked
+        ? { letter: "N/A", badge: "bg-slate-800/80 text-slate-400 border-slate-700" }
+        : getLetterGrade(rate);
 
       // Late arrival analytics from logged arrivalTime strings
       let lateMinsSum = 0;
@@ -505,7 +517,9 @@
 
       // Fun Cinema Award Badges
       const badges = [];
-      if (!hasScreenings) {
+      if (notTracked) {
+        badges.push({ icon: "🕰️", label: "Joined After Season", cls: "bg-slate-800/80 text-slate-300 border-slate-700" });
+      } else if (!hasScreenings) {
         badges.push({ icon: "✨", label: "Fresh Season", cls: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30" });
       } else {
         if (rate >= 95) badges.push({ icon: "⭐", label: "Honor Roll", cls: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30" });
@@ -521,6 +535,7 @@
       return {
         logs: sortedDesc,
         total: rawTotal,
+        notTracked,
         hasScreenings,
         lateCount,
         missedCount,
@@ -554,7 +569,7 @@
       const ranked = ids.map(id => {
         const m = state.members[id];
         return { id, name: m.name, avatar: m.avatar || "🎬", stats: computeMemberStats(m, seasonKey) };
-      }).sort((a, b) => (b.stats.rate - a.stats.rate) || (b.stats.onTimeRate - a.stats.onTimeRate));
+      }).filter(r => !r.stats.notTracked).sort((a, b) => (b.stats.rate - a.stats.rate) || (b.stats.onTimeRate - a.stats.onTimeRate));
       return ranked[0] || null;
     }
 
@@ -571,7 +586,8 @@
         }
       });
       const prevYear = years.find(yr => yr !== state.activeSeason) || null;
-      const prevGrade = prevYear ? computeMemberStats(member, prevYear).grade.letter : null;
+      const prevStats = prevYear ? computeMemberStats(member, prevYear) : null;
+      const prevGrade = prevStats && !prevStats.notTracked ? prevStats.grade.letter : (prevStats ? "N/A" : null);
       return { careerRate: careerStats.rate, champCount, prevYear, prevGrade };
     }
 
@@ -742,7 +758,7 @@
               <h2 class="text-lg sm:text-xl font-black text-white flex items-center gap-2 truncate">
                 <span class="truncate">${esc(member.name)}'s Report Card</span>
               </h2>
-              <p class="text-xs text-slate-400">${stats.attendedCount} attended out of ${stats.total} screenings (${selectedSeason === "all" ? "All-Time" : selectedSeason})</p>
+              <p class="text-xs text-slate-400">${stats.notTracked ? `Not tracked in ${esc(selectedSeason)} (joined later)` : `${stats.attendedCount} attended out of ${stats.total} screenings (${selectedSeason === "all" ? "All-Time" : selectedSeason})`}</p>
               <div class="flex items-center gap-1.5 flex-wrap mt-1 text-[10px] font-bold">
                 ${career.prevYear ? `<span class="px-2 py-0.5 rounded-full bg-slate-900 border border-slate-700 text-slate-300">${esc(career.prevYear)}: ${esc(career.prevGrade)}</span>` : ""}
                 <span class="px-2 py-0.5 rounded-full bg-slate-900 border border-slate-700 text-sky-300">Career: ${career.careerRate.toFixed(1)}%</span>
@@ -999,6 +1015,9 @@
                     <td class="py-2.5 px-3 font-mono font-bold text-amber-300">${tot}</td>
                     ${memberIds.map(id => {
                       const st = computeMemberStats(state.members[id], key);
+                      if (st.notTracked) {
+                        return `<td class="py-2.5 px-3 whitespace-nowrap text-slate-500 text-[11px] font-semibold">— Not tracked</td>`;
+                      }
                       return `
                         <td class="py-2.5 px-3 whitespace-nowrap">
                           <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] font-black ${st.grade.badge}">${st.grade.letter} · ${st.rate.toFixed(1)}%</span>
@@ -1145,6 +1164,14 @@
       concludedScreeningsByYear = {};
       const concludedSeen = new Set();
 
+      const toIsoDateKey = (rawDate) => {
+        const s = String(rawDate || "").trim();
+        if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+        const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+        if (m) return `${m[3]}-${m[1].padStart(2, "0")}-${m[2].padStart(2, "0")}`;
+        return "";
+      };
+
       const registerConcludedScreening = (dateKey, title, endMs, status) => {
         if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return;
         if (status === "POSTPONED" || status === "CANCELLED") return;
@@ -1158,6 +1185,21 @@
         if (!concludedScreeningsByYear[yr]) concludedScreeningsByYear[yr] = [];
         concludedScreeningsByYear[yr].push({ dateKey, titleKey: cleanTitleKey });
       };
+
+      if (Array.isArray(window.PAST_MOVIES_DATA)) {
+        window.PAST_MOVIES_DATA.forEach(m => {
+          if (!m || m.source !== "past") return;
+          const dk = toIsoDateKey(m.watchDate || m.date);
+          const yr = String(m.screeningYear || (dk ? dk.slice(0, 4) : ""));
+          if (!/^\d{4}$/.test(yr)) return;
+          const cleanTitleKey = String(m.title || dk || yr).toLowerCase().replace(/^[🎬🎭🎞️🍿📽️📺\s]+/, "").replace(/[^a-z0-9]/g, "") || yr;
+          const dedupKey = `${dk || yr}__${cleanTitleKey}`;
+          if (concludedSeen.has(dedupKey)) return;
+          concludedSeen.add(dedupKey);
+          if (!concludedScreeningsByYear[yr]) concludedScreeningsByYear[yr] = [];
+          concludedScreeningsByYear[yr].push({ dateKey: dk || `${yr}-01-01`, titleKey: cleanTitleKey });
+        });
+      }
 
       try {
         const [schedRes, plannerRes] = await Promise.allSettled([
