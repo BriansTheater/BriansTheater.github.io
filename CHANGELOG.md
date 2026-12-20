@@ -1,5 +1,8 @@
 # Changelog
 
+## [4.11.94] - 2026-12-20
+- Removed duplicate VS controls and fixed 2025 Not Tracked leader.
+
 ## [4.11.93] - 2026-12-20
 - Added mobile bottom navigation and viewer switcher to Report Card.
 

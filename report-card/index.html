@@ -39,15 +39,15 @@
             <span>&larr;</span>
             <span>Back to Brian's Theater</span>
           </a>
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-amber-400/15 text-amber-300 border border-amber-400/30">
+          <span class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-amber-400/15 text-amber-300 border border-amber-400/30">
             <span>🎓</span>
             <span>Live Attendance &amp; Punctuality</span>
           </span>
         </div>
-        <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white flex items-center gap-2.5">
+        <h1 class="text-xl sm:text-3xl font-black tracking-tight text-white flex items-center gap-2">
           <span>🎬 Theater Attendance Report Card</span>
         </h1>
-        <p class="text-xs sm:text-sm text-slate-400">
+        <p class="hidden md:block text-xs sm:text-sm text-slate-400">
           Compare attendance grades, punctuality streaks, and screening logs head-to-head across any tracked viewers.
         </p>
       </div>
@@ -88,19 +88,21 @@
           <button id="btnEditTotalMovies" type="button" title="Override total screenings" class="hidden admin-only px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[10px] font-bold transition">Edit</button>
         </div>
       </div>
-      <span id="liveSyncBadge" class="text-[11px] font-mono text-emerald-400/90">● Live Synced</span>
+      <span id="liveSyncBadge" class="hidden sm:inline text-[11px] font-mono text-emerald-400/90">● Live Synced</span>
     </section>
 
     <!-- User-Selectable VS Arena Bar + Quick Roster -->
     <section id="rcDataControlCard" class="hidden md:flex glass-card rounded-3xl border border-slate-800/90 p-4 sm:p-5 shadow-xl flex-col gap-4">
-      <!-- All-Members Roster Strip -->
-      <div class="flex items-center justify-between gap-3 flex-wrap">
-        <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Tracked Viewers Roster</span>
+      <!-- All-Members Roster Strip (hidden automatically when <= 2 members and not Admin) -->
+      <div id="rcRosterWrapper" class="flex flex-col gap-2">
+        <div class="flex items-center justify-between gap-3 flex-wrap">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Tracked Viewers Roster</span>
+        </div>
+        <div id="memberRosterStrip" class="flex items-center gap-2 flex-wrap"></div>
       </div>
-      <div id="memberRosterStrip" class="flex items-center gap-2 flex-wrap"></div>
 
-      <!-- Selectors + VS Tug-of-War Bar -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center pt-2 border-t border-slate-800/80">
+      <!-- Selectors (hidden automatically when <= 2 members — zero redundant rows!) -->
+      <div id="rcVsSelectorsRow" class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center pt-2 border-t border-slate-800/80">
         <div class="lg:col-span-4 flex items-center gap-2">
           <label for="vsSelectLeft" class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 shrink-0">Left:</label>
           <select id="vsSelectLeft" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/60"></select>
@@ -311,7 +313,7 @@
   </div>
 
   <script>
-    const REPORT_CARD_VERSION = "4.11.93";
+    const REPORT_CARD_VERSION = "4.11.94";
     const FIREBASE_SECRET_KEY = "VHTpghPbEcnrEoLsspt9h2XwXh63r6pPchCLEymd";
     const RTDB_BASE = "https://brianstheater-default-rtdb.firebaseio.com/theaterSync";
     const AUTHORIZED_ADMIN_EMAILS = [
@@ -678,19 +680,34 @@
       }
       document.getElementById("hdrTotalMovies").textContent = String(seasonTotal);
 
+      // Hide redundant Roster & Dropdowns when only 2 viewers exist
+      const rosterWrapper = document.getElementById("rcRosterWrapper");
+      const selectorsRow = document.getElementById("rcVsSelectorsRow");
+      const showSelectors = memberIds.length > 2;
+      if (selectorsRow) {
+        selectorsRow.classList.toggle("hidden", !showSelectors);
+        selectorsRow.classList.toggle("grid", showSelectors);
+      }
+      if (rosterWrapper) {
+        const showRoster = showSelectors || isAdmin;
+        rosterWrapper.classList.toggle("hidden", !showRoster);
+        rosterWrapper.classList.toggle("flex", showRoster);
+      }
+
       // Roster Strip
       const rosterEl = document.getElementById("memberRosterStrip");
       rosterEl.innerHTML = memberIds.map(id => {
         const m = membersMap[id];
         const st = computeMemberStats(m);
         const isSelected = id === vsLeftId || id === vsRightId;
+        const badgeText = st.notTracked ? `N/A · Not tracked` : `${st.grade.letter} · ${st.rate.toFixed(1)}%`;
         return `
           <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-2xl border text-xs font-bold transition ${isSelected ? "bg-slate-900 border-amber-400/50 text-white shadow" : "bg-slate-950/70 border-slate-800 text-slate-300"}">
-            <button type="button" class="roster-pick-btn flex items-center gap-1.5" data-id="${esc(id)}" title="${st.watchedStreak} consecutive movies watched">
+            <button type="button" class="roster-pick-btn flex items-center gap-1.5" data-id="${esc(id)}" title="${st.notTracked ? 'Not tracked in this season' : `${st.watchedStreak} consecutive movies watched`}">
               <span>${esc(m.avatar || "🎬")}</span>
               <span>${esc(m.name)}</span>
-              <span class="px-1.5 py-0.5 rounded-md border text-[10px] font-black ${st.grade.badge}">${st.grade.letter} · ${st.rate.toFixed(1)}%</span>
-              <span class="text-[10px] text-amber-300 font-mono">🔥 ${st.watchedStreak} mov</span>
+              <span class="px-1.5 py-0.5 rounded-md border text-[10px] font-black ${st.grade.badge}">${badgeText}</span>
+              ${st.notTracked ? "" : `<span class="text-[10px] text-amber-300 font-mono">🔥 ${st.watchedStreak} mov</span>`}
             </button>
             ${isAdmin ? `<button type="button" class="roster-edit-btn text-slate-400 hover:text-white text-[11px] pl-1 border-l border-slate-800" data-edit-member="${esc(id)}" title="Edit member">✏️</button>` : ""}
           </div>
@@ -716,7 +733,10 @@
         sel.innerHTML = memberIds.map(id => {
           const m = membersMap[id];
           const st = computeMemberStats(m);
-          return `<option value="${esc(id)}" ${id === selected ? "selected" : ""}>${esc(m.avatar || "🎬")} ${esc(m.name)} (${st.rate.toFixed(2)}% · Grade ${st.grade.letter})</option>`;
+          const lbl = st.notTracked
+            ? `${m.avatar || "🎬"} ${m.name} (Not tracked in ${selectedSeason})`
+            : `${m.avatar || "🎬"} ${m.name} (${st.rate.toFixed(2)}% · Grade ${st.grade.letter})`;
+          return `<option value="${esc(id)}" ${id === selected ? "selected" : ""}>${esc(lbl)}</option>`;
         }).join("");
       };
       fillSelect("vsSelectLeft", vsLeftId);
@@ -729,18 +749,39 @@
       const sR = computeMemberStats(mR);
       const thL = ACCENT_THEMES[mL.accent] || ACCENT_THEMES.emerald;
       const thR = ACCENT_THEMES[mR.accent] || ACCENT_THEMES.rose;
-      const diff = Math.abs(sL.rate - sR.rate).toFixed(2);
-      const leaderTxt = sL.rate === sR.rate
-        ? "🤝 Deadlocked Tie!"
-        : (sL.rate > sR.rate ? `👑 ${mL.name} leads by +${diff}%` : `👑 ${mR.name} leads by +${diff}%`);
-      const sumRates = Math.max(1, sL.rate + sR.rate);
-      const leftPctWidth = ((sL.rate / sumRates) * 100).toFixed(1);
+
+      let leaderTxt = "🤝 Deadlocked Tie!";
+      let leftPctWidth = "50.0";
+      if (sL.notTracked && sR.notTracked) {
+        leaderTxt = `⏳ No tracked data for ${selectedSeason}`;
+        leftPctWidth = "50.0";
+      } else if (sR.notTracked) {
+        leaderTxt = `👑 ${mL.name} leads (${mR.name} not tracked)`;
+        leftPctWidth = "100.0";
+      } else if (sL.notTracked) {
+        leaderTxt = `👑 ${mR.name} leads (${mL.name} not tracked)`;
+        leftPctWidth = "0.0";
+      } else {
+        const diff = Math.abs(sL.rate - sR.rate).toFixed(2);
+        leaderTxt = sL.rate === sR.rate
+          ? "🤝 Deadlocked Tie!"
+          : (sL.rate > sR.rate ? `👑 ${mL.name} leads by +${diff}%` : `👑 ${mR.name} leads by +${diff}%`);
+        const sumRates = Math.max(1, sL.rate + sR.rate);
+        leftPctWidth = ((sL.rate / sumRates) * 100).toFixed(1);
+      }
+
+      const leftStatLine = sL.notTracked
+        ? `${esc(mL.avatar || "🎬")} ${esc(mL.name)}: Not tracked`
+        : `${esc(mL.avatar || "🎬")} ${esc(mL.name)}: ${sL.rate.toFixed(2)}% • ${sL.onTimeRate.toFixed(0)}% on-time (${sL.lateCount}L / ${sL.missedCount}M)`;
+      const rightStatLine = sR.notTracked
+        ? `${esc(mR.avatar || "🎬")} ${esc(mR.name)}: Not tracked`
+        : `${esc(mR.avatar || "🎬")} ${esc(mR.name)}: ${sR.rate.toFixed(2)}% • ${sR.onTimeRate.toFixed(0)}% on-time (${sR.lateCount}L / ${sR.missedCount}M)`;
 
       document.getElementById("vsCompareBar").innerHTML = `
         <div class="flex items-center justify-between gap-2 text-xs font-extrabold flex-wrap">
-          <span class="${thL.text}">${esc(mL.avatar || "🎬")} ${esc(mL.name)}: ${sL.rate.toFixed(2)}% (🔥 ${sL.watchedStreak} ${sL.watchedStreak === 1 ? "movie" : "movies"})</span>
+          <span class="${thL.text}">${leftStatLine}</span>
           <span class="px-2.5 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30">${esc(leaderTxt)}</span>
-          <span class="${thR.text}">${esc(mR.avatar || "🎬")} ${esc(mR.name)}: ${sR.rate.toFixed(2)}% (🔥 ${sR.watchedStreak} ${sR.watchedStreak === 1 ? "movie" : "movies"})</span>
+          <span class="${thR.text}">${rightStatLine}</span>
         </div>
         <div class="h-3 w-full rounded-full bg-slate-900 overflow-hidden flex border border-slate-800">
           <div class="h-full ${thL.bar} transition-all duration-500" style="width:${leftPctWidth}%"></div>

@@ -1,9 +1,9 @@
 {
-  "version": "4.11.93",
+  "version": "4.11.94",
   "releaseDate": "2026-12-20",
-  "title": "Brian's Theater v4.11.93",
+  "title": "Brian's Theater v4.11.94",
   "forceReload": true,
   "notes": [
-    "Added mobile bottom navigation and viewer switcher to Report Card."
+    "Removed duplicate VS controls and fixed 2025 Not Tracked leader."
   ]
 }
