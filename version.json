@@ -1,9 +1,9 @@
 {
-  "version": "4.11.92",
+  "version": "4.11.93",
   "releaseDate": "2026-12-20",
-  "title": "Brian's Theater v4.11.92",
+  "title": "Brian's Theater v4.11.93",
   "forceReload": true,
   "notes": [
-    "Added mobile bottom navigation bar to Cinemark tracker."
+    "Added mobile bottom navigation and viewer switcher to Report Card."
   ]
 }

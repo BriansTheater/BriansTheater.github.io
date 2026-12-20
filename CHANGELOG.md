@@ -1,5 +1,8 @@
 # Changelog
 
+## [4.11.93] - 2026-12-20
+- Added mobile bottom navigation and viewer switcher to Report Card.
+
 ## [4.11.92] - 2026-12-20
 - Added mobile bottom navigation bar to Cinemark tracker.
 

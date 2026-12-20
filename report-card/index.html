@@ -30,7 +30,7 @@
 <body class="min-h-screen antialiased selection:bg-amber-400/30 selection:text-amber-200 overflow-x-hidden">
   <div id="toastBox" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none"></div>
 
-  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-5 sm:py-7 flex flex-col gap-5">
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-5 pb-24 md:py-7 flex flex-col gap-5">
     <!-- Top Header -->
     <header class="glass-card rounded-3xl border border-slate-800/90 p-4 sm:p-6 shadow-2xl flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
       <div class="flex flex-col gap-2">
@@ -74,24 +74,28 @@
       </div>
     </header>
 
-    <!-- User-Selectable VS Arena Bar + Quick Roster -->
-    <section id="rcDataControlCard" class="glass-card rounded-3xl border border-slate-800/90 p-4 sm:p-5 shadow-xl flex flex-col gap-4">
-      <!-- All-Members Roster Strip + Season & Auto Screenings Controls Near Data -->
-      <div class="flex items-center justify-between gap-3 flex-wrap">
-        <div class="flex items-center gap-2.5 flex-wrap">
-          <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Tracked Viewers Roster</span>
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-2xl bg-slate-950/90 border border-amber-400/40 text-xs font-bold text-slate-200 shadow-sm">
-            <label for="seasonSelect" class="text-[10px] uppercase tracking-wider text-amber-300 font-extrabold">Season:</label>
-            <select id="seasonSelect" class="bg-transparent text-white font-black text-xs focus:outline-none cursor-pointer"></select>
-          </div>
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-2xl bg-slate-950/85 border border-slate-800 text-xs font-bold text-slate-200">
-            <span id="hdrScreeningsLabel" class="text-slate-400">2026 Screenings:</span>
-            <span id="hdrTotalMovies" class="font-mono text-amber-300 text-sm font-black">175</span>
-            <span id="hdrAutoBadge" class="px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 text-[10px] font-extrabold">⚡ Auto</span>
-            <button id="btnEditTotalMovies" type="button" title="Override total screenings" class="hidden admin-only px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[10px] font-bold transition">Edit</button>
-          </div>
+    <!-- Season & Auto Screenings Bar (visible on all mobile tabs + above data on desktop) -->
+    <section id="rcSeasonBar" class="glass-card rounded-2xl border border-slate-800/90 px-3.5 py-2.5 shadow-lg flex items-center justify-between gap-2.5 flex-wrap">
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-2xl bg-slate-950/90 border border-amber-400/40 text-xs font-bold text-slate-200 shadow-sm">
+          <label for="seasonSelect" class="text-[10px] uppercase tracking-wider text-amber-300 font-extrabold">Season:</label>
+          <select id="seasonSelect" class="bg-transparent text-white font-black text-xs focus:outline-none cursor-pointer"></select>
         </div>
-        <span id="liveSyncBadge" class="text-[11px] font-mono text-emerald-400/90">● Live Synced</span>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-2xl bg-slate-950/85 border border-slate-800 text-xs font-bold text-slate-200">
+          <span id="hdrScreeningsLabel" class="text-slate-400">2026 Screenings:</span>
+          <span id="hdrTotalMovies" class="font-mono text-amber-300 text-sm font-black">175</span>
+          <span id="hdrAutoBadge" class="px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 text-[10px] font-extrabold">⚡ Auto</span>
+          <button id="btnEditTotalMovies" type="button" title="Override total screenings" class="hidden admin-only px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[10px] font-bold transition">Edit</button>
+        </div>
+      </div>
+      <span id="liveSyncBadge" class="text-[11px] font-mono text-emerald-400/90">● Live Synced</span>
+    </section>
+
+    <!-- User-Selectable VS Arena Bar + Quick Roster -->
+    <section id="rcDataControlCard" class="hidden md:flex glass-card rounded-3xl border border-slate-800/90 p-4 sm:p-5 shadow-xl flex-col gap-4">
+      <!-- All-Members Roster Strip -->
+      <div class="flex items-center justify-between gap-3 flex-wrap">
+        <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Tracked Viewers Roster</span>
       </div>
       <div id="memberRosterStrip" class="flex items-center gap-2 flex-wrap"></div>
 
@@ -118,18 +122,47 @@
       <div id="vsCompareBar" class="rounded-2xl bg-slate-950/80 border border-slate-800/90 p-3.5 flex flex-col gap-2"></div>
     </section>
 
+    <!-- Mobile Single-Viewer Switcher (visible only on mobile Cards tab) -->
+    <div id="rcMobileViewerSwitcher" class="md:hidden grid grid-cols-2 gap-2" role="tablist" aria-label="Select Viewer Card"></div>
+
     <!-- Side-by-Side VS Report Cards -->
-    <section class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+    <section id="rcCardsSection" class="grid grid-cols-1 xl:grid-cols-2 gap-5">
       <article id="vsCardLeft" class="glass-card rounded-3xl border border-emerald-500/30 p-4 sm:p-6 shadow-2xl flex flex-col gap-4"></article>
-      <article id="vsCardRight" class="glass-card rounded-3xl border border-rose-500/30 p-4 sm:p-6 shadow-2xl flex flex-col gap-4"></article>
+      <article id="vsCardRight" class="hidden md:flex glass-card rounded-3xl border border-rose-500/30 p-4 sm:p-6 shadow-2xl flex-col gap-4"></article>
     </section>
 
     <!-- Monthly Trends Head-to-Head Chart -->
-    <section id="monthlyTrendsCard" class="glass-card rounded-3xl border border-slate-800/90 p-4 sm:p-6 shadow-xl flex flex-col gap-4"></section>
+    <section id="monthlyTrendsCard" class="hidden md:flex glass-card rounded-3xl border border-slate-800/90 p-4 sm:p-6 shadow-xl flex-col gap-4"></section>
 
     <!-- Yearly Hall of Fame & Career History -->
-    <section id="hallOfFameCard" class="glass-card rounded-3xl border border-slate-800/90 p-4 sm:p-6 shadow-xl flex flex-col gap-4"></section>
+    <section id="hallOfFameCard" class="hidden md:flex glass-card rounded-3xl border border-slate-800/90 p-4 sm:p-6 shadow-xl flex-col gap-4"></section>
   </main>
+
+  <!-- Fixed Mobile Bottom Navigation Bar (Option A) -->
+  <nav id="rcMobileBottomNav" aria-label="Mobile Report Card Navigation" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-950/95 backdrop-blur-md border-t border-slate-800/90 shadow-[0_-8px_24px_rgba(0,0,0,0.45)]" style="padding-bottom: env(safe-area-inset-bottom, 0px);">
+    <div class="grid grid-cols-4 items-stretch max-w-lg mx-auto px-1 py-1.5">
+      <button type="button" data-rc-mtab="cards" aria-current="page" class="rc-mtab-btn relative flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-amber-300 font-bold transition">
+        <span class="rc-mtab-ind absolute top-0 left-1/2 -translate-x-1/2 w-8 h-0.5 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.85)]"></span>
+        <span class="text-base leading-none">🎓</span>
+        <span class="text-[10px] leading-tight">Cards</span>
+      </button>
+      <button type="button" data-rc-mtab="vs" class="rc-mtab-btn relative flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-slate-400 font-medium transition">
+        <span class="rc-mtab-ind hidden absolute top-0 left-1/2 -translate-x-1/2 w-8 h-0.5 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.85)]"></span>
+        <span class="text-base leading-none">⚔️</span>
+        <span class="text-[10px] leading-tight">VS</span>
+      </button>
+      <button type="button" data-rc-mtab="trends" class="rc-mtab-btn relative flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-slate-400 font-medium transition">
+        <span class="rc-mtab-ind hidden absolute top-0 left-1/2 -translate-x-1/2 w-8 h-0.5 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.85)]"></span>
+        <span class="text-base leading-none">📊</span>
+        <span class="text-[10px] leading-tight">Trends</span>
+      </button>
+      <button type="button" data-rc-mtab="trophies" class="rc-mtab-btn relative flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-slate-400 font-medium transition">
+        <span class="rc-mtab-ind hidden absolute top-0 left-1/2 -translate-x-1/2 w-8 h-0.5 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.85)]"></span>
+        <span class="text-base leading-none">🏆</span>
+        <span class="text-[10px] leading-tight">Trophies</span>
+      </button>
+    </div>
+  </nav>
 
   <!-- Modal: Add / Edit Incident -->
   <div id="rcIncidentModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
@@ -278,7 +311,7 @@
   </div>
 
   <script>
-    const REPORT_CARD_VERSION = "4.11.92";
+    const REPORT_CARD_VERSION = "4.11.93";
     const FIREBASE_SECRET_KEY = "VHTpghPbEcnrEoLsspt9h2XwXh63r6pPchCLEymd";
     const RTDB_BASE = "https://brianstheater-default-rtdb.firebaseio.com/theaterSync";
     const AUTHORIZED_ADMIN_EMAILS = [
@@ -315,6 +348,9 @@
       left:  { filter: "all", search: "" },
       right: { filter: "all", search: "" }
     };
+    let mobileTab = "cards";
+    let mobileViewerSide = "left";
+    let mobileLogsExpanded = { left: false, right: false };
     let isAdmin = false;
     let authInstance = null;
 
@@ -715,13 +751,79 @@
       // Render Both Report Cards
       renderSideCard("vsCardLeft", "left", mL, sL, thL);
       renderSideCard("vsCardRight", "right", mR, sR, thR);
+      renderMobileViewerSwitcher(mL, sL, thL, mR, sR, thR);
       renderMonthlyChart(mL, sL, thL, mR, sR, thR);
       renderHallOfFame();
+      applyMobileTabVisibility();
       updateAdminUI();
       const editTotBtn = document.getElementById("btnEditTotalMovies");
       if (selectedSeason === "all" && editTotBtn) {
         editTotBtn.classList.add("hidden");
       }
+    }
+
+    function renderMobileViewerSwitcher(mL, sL, thL, mR, sR, thR) {
+      const sw = document.getElementById("rcMobileViewerSwitcher");
+      if (!sw) return;
+      const items = [
+        { side: "left", m: mL, s: sL, th: thL },
+        { side: "right", m: mR, s: sR, th: thR }
+      ];
+      sw.innerHTML = items.map(({ side, m, s, th }) => {
+        const active = mobileViewerSide === side;
+        return `
+          <button type="button" data-mviewer="${side}" role="tab" aria-selected="${active ? "true" : "false"}" class="rc-mviewer-btn flex items-center justify-center gap-1.5 px-3 py-2 rounded-2xl border text-xs font-extrabold transition ${active ? `bg-slate-900 ${th.border} ${th.text} shadow-lg` : "bg-slate-950/75 border-slate-800 text-slate-400"}">
+            <span>${esc(m.avatar || "🎬")}</span>
+            <span class="truncate">${esc(m.name)}</span>
+            <span class="px-1.5 py-0.5 rounded-md border text-[10px] font-black ${s.grade.badge}">${s.grade.letter}</span>
+          </button>
+        `;
+      }).join("");
+      sw.querySelectorAll(".rc-mviewer-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          mobileViewerSide = btn.getAttribute("data-mviewer");
+          renderMobileViewerSwitcher(mL, sL, thL, mR, sR, thR);
+          applyMobileTabVisibility();
+        });
+      });
+    }
+
+    function applyMobileTabVisibility() {
+      const dataCard = document.getElementById("rcDataControlCard");
+      const switcher = document.getElementById("rcMobileViewerSwitcher");
+      const cardsSec = document.getElementById("rcCardsSection");
+      const leftCard = document.getElementById("vsCardLeft");
+      const rightCard = document.getElementById("vsCardRight");
+      const trendsCard = document.getElementById("monthlyTrendsCard");
+      const hofCard = document.getElementById("hallOfFameCard");
+
+      if (dataCard) dataCard.classList.toggle("hidden", mobileTab !== "vs");
+      if (switcher) switcher.classList.toggle("hidden", mobileTab !== "cards");
+      if (cardsSec) {
+        cardsSec.classList.toggle("hidden", mobileTab !== "cards");
+        cardsSec.classList.toggle("md:grid", true);
+      }
+      if (leftCard) {
+        leftCard.classList.toggle("hidden", mobileTab === "cards" && mobileViewerSide !== "left");
+        leftCard.classList.toggle("md:flex", true);
+      }
+      if (rightCard) {
+        rightCard.classList.toggle("hidden", mobileTab === "cards" && mobileViewerSide !== "right");
+        rightCard.classList.toggle("md:flex", true);
+      }
+      if (trendsCard) trendsCard.classList.toggle("hidden", mobileTab !== "trends");
+      if (hofCard) hofCard.classList.toggle("hidden", mobileTab !== "trophies");
+
+      document.querySelectorAll(".rc-mtab-btn").forEach(btn => {
+        const isAct = btn.getAttribute("data-rc-mtab") === mobileTab;
+        btn.setAttribute("aria-current", isAct ? "page" : "false");
+        btn.classList.toggle("text-amber-300", isAct);
+        btn.classList.toggle("font-bold", isAct);
+        btn.classList.toggle("text-slate-400", !isAct);
+        btn.classList.toggle("font-medium", !isAct);
+        const ind = btn.querySelector(".rc-mtab-ind");
+        if (ind) ind.classList.toggle("hidden", !isAct);
+      });
     }
 
     function renderSideCard(elId, sideKey, member, stats, theme) {
@@ -833,6 +935,14 @@
           </div>
         ` : ""}
 
+        <!-- Mobile Incident Log Drawer Toggle -->
+        <button type="button" data-logs-side="${sideKey}" class="rc-mobile-logs-toggle md:hidden w-full py-2.5 px-3.5 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-xs font-extrabold text-amber-300 flex items-center justify-between transition">
+          <span>📋 ${mobileLogsExpanded[sideKey] ? "Hide" : "View"} ${stats.logs.length} Incident Logs</span>
+          <span>${mobileLogsExpanded[sideKey] ? "▴" : "▾"}</span>
+        </button>
+
+        <!-- Filter & Search + Incident Log List (always visible on md+, collapsible on mobile) -->
+        <div class="rc-logs-panel ${mobileLogsExpanded[sideKey] ? "flex" : "hidden"} md:flex flex-col gap-3">
         <!-- Filter & Search -->
         <div class="flex flex-col sm:flex-row sm:items-center gap-2 pt-1">
           <div class="flex items-center gap-1.5">
@@ -867,7 +977,16 @@
               </div>
             `).join("")}
         </div>
+        </div>
       `;
+
+      container.querySelectorAll(".rc-mobile-logs-toggle").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const sk = btn.getAttribute("data-logs-side");
+          mobileLogsExpanded[sk] = !mobileLogsExpanded[sk];
+          renderAll();
+        });
+      });
 
       container.querySelectorAll(".rc-filter-btn").forEach(btn => {
         btn.addEventListener("click", () => {
@@ -1261,6 +1380,13 @@
     }
 
     // Event Bindings
+    document.querySelectorAll(".rc-mtab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        mobileTab = btn.getAttribute("data-rc-mtab");
+        applyMobileTabVisibility();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
     document.getElementById("seasonSelect").addEventListener("change", (e) => {
       selectedSeason = e.target.value;
       renderAll();
