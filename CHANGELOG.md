@@ -1,5 +1,8 @@
 # Changelog
 
+## [4.11.92] - 2026-12-20
+- Added mobile bottom navigation bar to Cinemark tracker.
+
 ## [4.11.91] - 2026-12-14
 - Unified total movies screened counter across site and Report Card.
 

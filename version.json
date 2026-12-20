@@ -1,9 +1,9 @@
 {
-  "version": "4.11.91",
-  "releaseDate": "2026-12-14",
-  "title": "Brian's Theater v4.11.91",
+  "version": "4.11.92",
+  "releaseDate": "2026-12-20",
+  "title": "Brian's Theater v4.11.92",
   "forceReload": true,
   "notes": [
-    "Unified total movies screened counter across site and Report Card."
+    "Added mobile bottom navigation bar to Cinemark tracker."
   ]
 }
