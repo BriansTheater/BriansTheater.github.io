@@ -1,9 +1,9 @@
 {
-  "version": "4.11.98",
+  "version": "4.11.99",
   "releaseDate": "2026-12-20",
-  "title": "Brian's Theater v4.11.98",
+  "title": "Brian's Theater v4.11.99",
   "forceReload": true,
   "notes": [
-    "Removed redundant bottom footer bar from main theater page."
+    "Removed decorative Evergreen badge from Menu Days Open card."
   ]
 }

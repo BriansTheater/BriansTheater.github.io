@@ -1,5 +1,8 @@
 # Changelog
 
+## [4.11.99] - 2026-12-20
+- Removed decorative Evergreen badge from Menu Days Open card.
+
 ## [4.11.98] - 2026-12-20
 - Removed redundant bottom footer bar from main theater page.
 
