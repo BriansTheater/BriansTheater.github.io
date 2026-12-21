@@ -1,5 +1,9 @@
 # Changelog
 
+## [4.11.95] - 2026-12-20
+- Added custom Brian's Theater link preview banner for shared URLs.
+- Added mobile bottom icon navigation bar to main theater site.
+
 ## [4.11.94] - 2026-12-20
 - Removed duplicate VS controls and fixed 2025 Not Tracked leader.
 

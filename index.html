@@ -4,7 +4,19 @@
   <base target="_top">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Brian's Theater v4.11.94 — Virtual Cinema</title>
+  <title>Brian's Theater v4.11.95 — Virtual Cinema</title>
+  <meta name="description" content="Live virtual cinema screenings, schedule, movie vault, song requests, and VIP watch parties.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Brian's Theater">
+  <meta property="og:title" content="Brian's Theater — Live Virtual Cinema">
+  <meta property="og:description" content="Live virtual cinema screenings, schedule, movie vault, song requests, and VIP watch parties.">
+  <meta property="og:url" content="https://brianstheater.web.app/">
+  <meta property="og:image" content="https://brianstheater.web.app/images/og_brians_theater.jpg?v=4.11.95">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Brian's Theater — Live Virtual Cinema">
+  <meta name="twitter:description" content="Live virtual cinema screenings, schedule, movie vault, song requests, and VIP watch parties.">
+  <meta name="twitter:image" content="https://brianstheater.web.app/images/og_brians_theater.jpg?v=4.11.95">
   
   <!-- High-Priority Resource Preconnects for Accelerated Network Delivery -->
   <link rel="preconnect" href="https://image.tmdb.org" crossorigin>
@@ -1782,7 +1794,7 @@
               <h2 class="text-sm sm:text-base font-bold text-slate-100 truncate">Brian's Admin Control Studio</h2>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <span id="adminAppVersionBadge" class="app-version-badge text-[11px] px-2 py-0.5 rounded-lg bg-slate-800 text-sky-400 font-mono font-bold border border-slate-700">v4.11.94</span>
+              <span id="adminAppVersionBadge" class="app-version-badge text-[11px] px-2 py-0.5 rounded-lg bg-slate-800 text-sky-400 font-mono font-bold border border-slate-700">v4.11.95</span>
               <span class="text-[11px] px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-300 font-semibold border border-emerald-500/30 flex items-center gap-1 whitespace-nowrap">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
                 <span>Live Synced</span>
@@ -3308,7 +3320,7 @@
   </main>
 
   <!-- GLOBAL FOOTER -->
-  <footer class="border-t border-slate-800/80 bg-[#0f172a]/95 backdrop-blur-md mt-12 py-8 px-4 sm:px-6">
+  <footer class="border-t border-slate-800/80 bg-[#0f172a]/95 backdrop-blur-md mt-12 pt-8 pb-24 sm:pb-8 px-4 sm:px-6">
     <div class="max-w-5xl mx-auto flex flex-col gap-6">
 
       <div class="flex flex-col sm:flex-row items-center justify-center text-xs text-slate-500 gap-2">
@@ -3317,7 +3329,7 @@
           <span>•</span>
           <span>Virtual Cinema Experience</span>
           <span>•</span>
-          <span id="footerAppVersionBadge" class="app-version-badge font-mono text-slate-400 font-bold bg-slate-900 px-2 py-0.5 rounded border border-slate-800">v4.11.94</span>
+          <span id="footerAppVersionBadge" class="app-version-badge font-mono text-slate-400 font-bold bg-slate-900 px-2 py-0.5 rounded border border-slate-800">v4.11.95</span>
           <span>•</span>
           <button type="button" onclick="showAppUpdateToast({ isUpdateAvailable: false, isUserInitiated: true })" class="text-amber-400 hover:text-amber-300 font-semibold cursor-pointer underline underline-offset-2 flex items-center gap-1 transition">
             <span>✨</span> <span>What's New</span>
@@ -3331,6 +3343,42 @@
 
     </div>
   </footer>
+
+  <!-- FIXED MOBILE BOTTOM ICON NAVIGATION BAR -->
+  <nav id="mainMobileBottomNav" aria-label="Mobile Navigation" class="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-950/95 backdrop-blur-md border-t border-slate-800/90 shadow-[0_-8px_24px_rgba(0,0,0,0.45)]" style="padding-bottom: env(safe-area-inset-bottom, 0px);">
+    <div class="grid grid-cols-6 items-stretch max-w-lg mx-auto px-1 py-1.5">
+      <button type="button" id="mnav-screening" data-mtab="screening" onclick="switchTab('screening')" aria-current="page" class="main-mtab-btn relative flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-sky-300 font-bold transition">
+        <span class="main-mtab-ind absolute top-0 left-1/2 -translate-x-1/2 w-7 h-0.5 rounded-full bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.85)]"></span>
+        <span class="text-base leading-none">🎬</span>
+        <span class="text-[10px] leading-tight truncate max-w-full">Theater</span>
+      </button>
+      <button type="button" id="mnav-schedule" data-mtab="schedule" onclick="switchTab('schedule')" class="main-mtab-btn relative flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-slate-400 font-medium transition">
+        <span class="main-mtab-ind hidden absolute top-0 left-1/2 -translate-x-1/2 w-7 h-0.5 rounded-full bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.85)]"></span>
+        <span class="text-base leading-none">📅</span>
+        <span class="text-[10px] leading-tight truncate max-w-full">Schedule</span>
+      </button>
+      <button type="button" id="mnav-vault" data-mtab="vault" onclick="switchTab('vault')" class="main-mtab-btn relative flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-slate-400 font-medium transition">
+        <span class="main-mtab-ind hidden absolute top-0 left-1/2 -translate-x-1/2 w-7 h-0.5 rounded-full bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.85)]"></span>
+        <span class="text-base leading-none">🔍</span>
+        <span class="text-[10px] leading-tight truncate max-w-full">Vault</span>
+      </button>
+      <button type="button" id="mnav-requests" data-mtab="requests" onclick="switchTab('requests')" class="main-mtab-btn relative flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-slate-400 font-medium transition">
+        <span class="main-mtab-ind hidden absolute top-0 left-1/2 -translate-x-1/2 w-7 h-0.5 rounded-full bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.85)]"></span>
+        <span class="text-base leading-none">📝</span>
+        <span class="text-[10px] leading-tight truncate max-w-full">Request</span>
+      </button>
+      <button type="button" id="mnav-plex" data-mtab="plex" aria-label="Plex VIP" onclick="switchTab('plex')" class="main-mtab-btn relative flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-slate-400 font-medium transition">
+        <span class="main-mtab-ind hidden absolute top-0 left-1/2 -translate-x-1/2 w-7 h-0.5 rounded-full bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.85)]"></span>
+        <span class="text-base leading-none">🎟️</span>
+        <span class="text-[10px] leading-tight truncate max-w-full">Plex</span>
+      </button>
+      <button type="button" id="mnav-other" data-mtab="other" onclick="switchTab('other')" class="main-mtab-btn relative flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-slate-400 font-medium transition">
+        <span class="main-mtab-ind hidden absolute top-0 left-1/2 -translate-x-1/2 w-7 h-0.5 rounded-full bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.85)]"></span>
+        <span class="text-base leading-none">🧟‍♂️</span>
+        <span class="text-[10px] leading-tight truncate max-w-full">Other</span>
+      </button>
+    </div>
+  </nav>
 
   <!-- SLIDING SIDEBAR DRAWER BACKDROP & PANEL -->
   <div id="sidebarBackdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 transition-opacity duration-300 opacity-0 pointer-events-none"></div>
@@ -3492,7 +3540,7 @@
           <span>🔄</span> <span>Update</span>
         </button>
       </div>
-      <span id="sidebarAppVersionBadge" class="app-version-badge px-2 py-0.5 rounded-md bg-slate-900 text-sky-400 border border-slate-800">v4.11.94</span>
+      <span id="sidebarAppVersionBadge" class="app-version-badge px-2 py-0.5 rounded-md bg-slate-900 text-sky-400 border border-slate-800">v4.11.95</span>
     </div>
   </aside>
 
@@ -5071,7 +5119,7 @@
           <div>
             <div class="flex items-center gap-2">
               <h3 id="updateToastTitle" class="text-base sm:text-lg font-black text-slate-100">Update Alerts</h3>
-              <span id="updateToastBadge" class="app-version-badge text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/40">v4.11.94</span>
+              <span id="updateToastBadge" class="app-version-badge text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/40">v4.11.95</span>
             </div>
             <p id="updateToastSubtitle" class="text-xs text-slate-400 mt-0.5">Summary of latest updates:</p>
           </div>
@@ -5335,7 +5383,7 @@
   <!-- 459+ Past Movies Catalog Data is dynamically hydrated asynchronously via ensurePastMoviesCatalogLoaded() without blocking initial render -->
 
   <script>
-    const APP_VERSION = "4.11.94";
+    const APP_VERSION = "4.11.95";
     window.APP_VERSION = APP_VERSION;
 
     // =========================================================================
@@ -7089,6 +7137,10 @@
 
     // App Store Style Release Notes for Brian's Theater
     const APP_STORE_RELEASES = {
+      "4.11.95": [
+        "Added custom Brian's Theater link preview banner for shared URLs.",
+        "Added mobile bottom icon navigation bar to main theater site."
+      ],
       "4.11.94": [
         "Removed duplicate VS controls and fixed 2025 Not Tracked leader."
       ],
@@ -8081,11 +8133,18 @@
       allViews.forEach(tab => {
         const view = document.getElementById(`view-${tab}`);
         const btn = document.getElementById(`nav-${tab}`);
+        const mBtn = document.getElementById(`mnav-${tab}`);
         if (!view) return;
         if (tab === targetTab) {
           view.classList.remove('hidden');
           if (btn) {
             btn.className = "tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-500 text-slate-950 shadow-md transition flex items-center gap-2";
+          }
+          if (mBtn) {
+            mBtn.setAttribute('aria-current', 'page');
+            mBtn.className = "main-mtab-btn relative flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-sky-300 font-bold transition";
+            const ind = mBtn.querySelector('.main-mtab-ind');
+            if (ind) ind.classList.remove('hidden');
           }
           if (tab === 'screening') {
             if (typeof applySeasonalTheme === 'function') applySeasonalTheme();
@@ -8120,6 +8179,12 @@
           view.classList.add('hidden');
           if (btn) {
             btn.className = "tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition flex items-center gap-2";
+          }
+          if (mBtn) {
+            mBtn.removeAttribute('aria-current');
+            mBtn.className = "main-mtab-btn relative flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-slate-400 font-medium transition";
+            const ind = mBtn.querySelector('.main-mtab-ind');
+            if (ind) ind.classList.add('hidden');
           }
         }
       });
