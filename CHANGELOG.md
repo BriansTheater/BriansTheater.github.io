@@ -1,5 +1,8 @@
 # Changelog
 
+## [4.11.98] - 2026-12-20
+- Removed redundant bottom footer bar from main theater page.
+
 ## [4.11.97] - 2026-12-20
 - Enabled bottom icon navigation bar across all screen sizes.
 - Removed duplicate navigation links from header and Menu drawer.
