@@ -1,10 +1,9 @@
 {
-  "version": "4.11.95",
+  "version": "4.11.96",
   "releaseDate": "2026-12-20",
-  "title": "Brian's Theater v4.11.95",
+  "title": "Brian's Theater v4.11.96",
   "forceReload": true,
   "notes": [
-    "Added custom Brian's Theater link preview banner for shared URLs.",
-    "Added mobile bottom icon navigation bar to main theater site."
+    "Synced mobile bottom navigation icons with active seasonal themes."
   ]
 }
