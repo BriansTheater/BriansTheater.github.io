@@ -1,5 +1,9 @@
 # Changelog
 
+## [4.11.97] - 2026-12-20
+- Enabled bottom icon navigation bar across all screen sizes.
+- Removed duplicate navigation links from header and Menu drawer.
+
 ## [4.11.96] - 2026-12-20
 - Synced mobile bottom navigation icons with active seasonal themes.
 

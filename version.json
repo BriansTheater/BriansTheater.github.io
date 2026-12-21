@@ -1,9 +1,10 @@
 {
-  "version": "4.11.96",
+  "version": "4.11.97",
   "releaseDate": "2026-12-20",
-  "title": "Brian's Theater v4.11.96",
+  "title": "Brian's Theater v4.11.97",
   "forceReload": true,
   "notes": [
-    "Synced mobile bottom navigation icons with active seasonal themes."
+    "Enabled bottom icon navigation bar across all screen sizes.",
+    "Removed duplicate navigation links from header and Menu drawer."
   ]
 }
