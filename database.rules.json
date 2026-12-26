@@ -12,73 +12,161 @@
     },
     "theaterArchive": {
       ".read": true,
-      ".write": "auth != null && (auth.token.email == 'briandivacox@gmail.com' || auth.token.email == 'brian@brianstheater.com' || auth.token.email == 'brian.diva.cox@gmail.com')"
+      ".write": "auth != null && auth.token.email_verified === true && (auth.token.email == 'briandivacox@gmail.com' || auth.token.email == 'brian@brianstheater.com' || auth.token.email == 'brian.diva.cox@gmail.com')"
     },
     "theaterSync": {
-      ".read": true,
-      ".write": false,
+      ".read": "auth != null && auth.token.email_verified === true && (auth.token.email == 'briandivacox@gmail.com' || auth.token.email == 'brian@brianstheater.com' || auth.token.email == 'brian.diva.cox@gmail.com')",
+      ".write": "auth != null && auth.token.email_verified === true && (auth.token.email == 'briandivacox@gmail.com' || auth.token.email == 'brian@brianstheater.com' || auth.token.email == 'brian.diva.cox@gmail.com')",
       "doorMode": {
         ".read": true,
-        ".write": "(auth != null && (auth.token.email == 'briandivacox@gmail.com' || auth.token.email == 'brian@brianstheater.com' || auth.token.email == 'brian.diva.cox@gmail.com')) || (newData.isString() && (newData.val() == 'force_open' || newData.val() == 'force_closed' || newData.val() == 'auto'))"
+        ".write": "auth != null && auth.token.email_verified === true && (auth.token.email == 'briandivacox@gmail.com' || auth.token.email == 'brian@brianstheater.com' || auth.token.email == 'brian.diva.cox@gmail.com')"
       },
       "pendingRequests": {
         ".read": true,
-        ".write": false,
+        ".write": "auth != null && auth.token.email_verified === true && (auth.token.email == 'briandivacox@gmail.com' || auth.token.email == 'brian@brianstheater.com' || auth.token.email == 'brian.diva.cox@gmail.com')",
         "$reqId": {
-          ".write": "!data.exists() && newData.exists()",
-          ".validate": "newData.hasChildren(['id', 'title', 'requester', 'timestamp']) && newData.child('title').isString() && newData.child('title').val().length > 0 && newData.child('title').val().length <= 120 && newData.child('requester').isString() && newData.child('requester').val().length <= 50"
+          ".write": "(!data.exists() && newData.exists()) || (auth != null && auth.token.email_verified === true && (auth.token.email == 'briandivacox@gmail.com' || auth.token.email == 'brian@brianstheater.com' || auth.token.email == 'brian.diva.cox@gmail.com'))",
+          ".validate": "!newData.exists() || (newData.hasChildren(['id', 'title', 'requester', 'timestamp']) && newData.child('title').isString() && newData.child('title').val().length > 0 && newData.child('title').val().length <= 120 && newData.child('requester').isString() && newData.child('requester').val().length <= 50)"
         }
       },
       "plexUsers": {
-        ".read": true,
-        ".write": "auth != null && (auth.token.email == 'briandivacox@gmail.com' || auth.token.email == 'brian@brianstheater.com' || auth.token.email == 'brian.diva.cox@gmail.com')",
+        ".read": "auth != null && auth.token.email_verified === true && (auth.token.email == 'briandivacox@gmail.com' || auth.token.email == 'brian@brianstheater.com' || auth.token.email == 'brian.diva.cox@gmail.com')",
+        ".write": "auth != null && auth.token.email_verified === true && (auth.token.email == 'briandivacox@gmail.com' || auth.token.email == 'brian@brianstheater.com' || auth.token.email == 'brian.diva.cox@gmail.com')",
         "$userId": {
-          ".write": "auth != null && (auth.token.email == 'briandivacox@gmail.com' || auth.token.email == 'brian@brianstheater.com' || auth.token.email == 'brian.diva.cox@gmail.com') || (!data.exists() && newData.exists() && newData.child('status').val() == 'pending')",
-          ".validate": "newData.hasChildren(['usernameOrEmail'])"
+          ".write": "(auth != null && auth.token.email_verified === true && (auth.token.email == 'briandivacox@gmail.com' || auth.token.email == 'brian@brianstheater.com' || auth.token.email == 'brian.diva.cox@gmail.com')) || (!data.exists() && newData.exists() && newData.child('status').val() == 'pending')",
+          ".validate": "!newData.exists() || newData.hasChildren(['usernameOrEmail'])"
         }
       },
       "plexRequests": {
-        ".read": true,
-        ".write": "auth != null && (auth.token.email == 'briandivacox@gmail.com' || auth.token.email == 'brian@brianstheater.com' || auth.token.email == 'brian.diva.cox@gmail.com')",
+        ".read": "auth != null && auth.token.email_verified === true && (auth.token.email == 'briandivacox@gmail.com' || auth.token.email == 'brian@brianstheater.com' || auth.token.email == 'brian.diva.cox@gmail.com')",
+        ".write": "auth != null && auth.token.email_verified === true && (auth.token.email == 'briandivacox@gmail.com' || auth.token.email == 'brian@brianstheater.com' || auth.token.email == 'brian.diva.cox@gmail.com')",
         "$reqId": {
-          ".write": "true",
-          ".validate": "newData.hasChildren(['id', 'emailOrUsername', 'timestamp']) && newData.child('emailOrUsername').isString() && newData.child('emailOrUsername').val().length > 0 && newData.child('emailOrUsername').val().length <= 100"
+          ".read": true,
+          ".write": "(!data.exists() && newData.exists()) || (auth != null && auth.token.email_verified === true && (auth.token.email == 'briandivacox@gmail.com' || auth.token.email == 'brian@brianstheater.com' || auth.token.email == 'brian.diva.cox@gmail.com'))",
+          ".validate": "!newData.exists() || (newData.hasChildren(['id', 'emailOrUsername', 'timestamp']) && newData.child('emailOrUsername').isString() && newData.child('emailOrUsername').val().length > 0 && newData.child('emailOrUsername').val().length <= 100)"
         }
       },
       "requests": {
         ".read": true,
-        ".write": "auth != null && (auth.token.email == 'briandivacox@gmail.com' || auth.token.email == 'brian@brianstheater.com' || auth.token.email == 'brian.diva.cox@gmail.com')",
+        ".write": "auth != null && auth.token.email_verified === true && (auth.token.email == 'briandivacox@gmail.com' || auth.token.email == 'brian@brianstheater.com' || auth.token.email == 'brian.diva.cox@gmail.com')",
         "$reqId": {
-          ".write": "(!data.exists() && newData.exists()) || (auth != null && (auth.token.email == 'briandivacox@gmail.com' || auth.token.email == 'brian@brianstheater.com' || auth.token.email == 'brian.diva.cox@gmail.com'))",
+          ".write": "(!data.exists() && newData.exists()) || (auth != null && auth.token.email_verified === true && (auth.token.email == 'briandivacox@gmail.com' || auth.token.email == 'brian@brianstheater.com' || auth.token.email == 'brian.diva.cox@gmail.com'))",
           ".validate": "!newData.exists() || (newData.hasChildren(['title', 'requester']) && newData.child('title').isString() && newData.child('title').val().length > 0 && newData.child('title').val().length <= 200)"
         }
       },
       "moviePosters": {
         ".read": true,
-        ".write": "auth != null && (auth.token.email == 'briandivacox@gmail.com' || auth.token.email == 'brian@brianstheater.com' || auth.token.email == 'brian.diva.cox@gmail.com')",
+        ".write": "auth != null && auth.token.email_verified === true && (auth.token.email == 'briandivacox@gmail.com' || auth.token.email == 'brian@brianstheater.com' || auth.token.email == 'brian.diva.cox@gmail.com')",
         "$movieTitle": {
-          ".write": "auth != null && (auth.token.email == 'briandivacox@gmail.com' || auth.token.email == 'brian@brianstheater.com' || auth.token.email == 'brian.diva.cox@gmail.com')"
+          ".write": "auth != null && auth.token.email_verified === true && (auth.token.email == 'briandivacox@gmail.com' || auth.token.email == 'brian@brianstheater.com' || auth.token.email == 'brian.diva.cox@gmail.com')"
         }
       },
       "officialSchedule": {
         ".read": true,
-        ".write": "auth != null && (auth.token.email == 'briandivacox@gmail.com' || auth.token.email == 'brian@brianstheater.com' || auth.token.email == 'brian.diva.cox@gmail.com')"
+        ".write": "auth != null && auth.token.email_verified === true && (auth.token.email == 'briandivacox@gmail.com' || auth.token.email == 'brian@brianstheater.com' || auth.token.email == 'brian.diva.cox@gmail.com')"
       },
       "schedule": {
         ".read": true,
-        ".write": "auth != null && (auth.token.email == 'briandivacox@gmail.com' || auth.token.email == 'brian@brianstheater.com' || auth.token.email == 'brian.diva.cox@gmail.com')"
+        ".write": "auth != null && auth.token.email_verified === true && (auth.token.email == 'briandivacox@gmail.com' || auth.token.email == 'brian@brianstheater.com' || auth.token.email == 'brian.diva.cox@gmail.com')"
       },
       "nowPlaying": {
         ".read": true,
-        ".write": "auth != null && (auth.token.email == 'briandivacox@gmail.com' || auth.token.email == 'brian@brianstheater.com' || auth.token.email == 'brian.diva.cox@gmail.com')"
+        ".write": "auth != null && auth.token.email_verified === true && (auth.token.email == 'briandivacox@gmail.com' || auth.token.email == 'brian@brianstheater.com' || auth.token.email == 'brian.diva.cox@gmail.com')"
       },
       "cinema": {
         ".read": true,
-        ".write": "auth != null && (auth.token.email == 'briandivacox@gmail.com' || auth.token.email == 'brian@brianstheater.com' || auth.token.email == 'brian.diva.cox@gmail.com')"
+        ".write": "auth != null && auth.token.email_verified === true && (auth.token.email == 'briandivacox@gmail.com' || auth.token.email == 'brian@brianstheater.com' || auth.token.email == 'brian.diva.cox@gmail.com')"
       },
       "cinemarkTracker": {
         ".read": true,
         ".write": "auth != null && auth.token.email_verified === true && (auth.token.email == 'briandivacox@gmail.com' || auth.token.email == 'brian@brianstheater.com' || auth.token.email == 'brian.diva.cox@gmail.com')"
+      },
+      "seasonPlanner": {
+        ".read": true
+      },
+      "seasonalTheme": {
+        ".read": true
+      },
+      "spotifyLive": {
+        ".read": true
+      },
+      "spotifyJam": {
+        ".read": true
+      },
+      "spotifyPlaylist": {
+        ".read": true
+      },
+      "savedPlaylists": {
+        ".read": true
+      },
+      "partyUrl": {
+        ".read": true
+      },
+      "trailerEnabled": {
+        ".read": true
+      },
+      "trailerPreviewForced": {
+        ".read": true
+      },
+      "movieTrailers": {
+        ".read": true
+      },
+      "trailerUpdate": {
+        ".read": true
+      },
+      "annualFestivals": {
+        ".read": true
+      },
+      "annualClassics": {
+        ".read": true
+      },
+      "publishedMonths": {
+        ".read": true
+      },
+      "cinemaNowPlaying": {
+        ".read": true
+      },
+      "timeLeft": {
+        ".read": true
+      },
+      "plexLibraryIndex": {
+        ".read": true
+      },
+      "attendanceReportCard": {
+        ".read": true
+      },
+      "gta6Overlay": {
+        ".read": true
+      },
+      "kevinScheduleScan": {
+        ".read": true
+      },
+      "movieAvailabilityChecklist": {
+        ".read": true
+      },
+      "smartSchedulerQueue": {
+        ".read": true
+      },
+      "enterButtonText": {
+        ".read": true
+      },
+      "enterButtonIconLeft": {
+        ".read": true
+      },
+      "enterButtonIconRight": {
+        ".read": true
+      },
+      "enterButtonIconMode": {
+        ".read": true
+      },
+      "nextPoster": {
+        ".read": true
+      },
+      "nextTitle": {
+        ".read": true
+      },
+      "nextStartMs": {
+        ".read": true
       }
     }
   }

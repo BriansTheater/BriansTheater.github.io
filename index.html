@@ -5253,7 +5253,7 @@
   <!-- 459+ Past Movies Catalog Data is dynamically hydrated asynchronously via ensurePastMoviesCatalogLoaded() without blocking initial render -->
 
   <script>
-    const APP_VERSION = "4.12.0";
+    const APP_VERSION = "4.12.1";
     window.APP_VERSION = APP_VERSION;
 
     const LAZY_IMG_PLACEHOLDER = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E";
@@ -6141,7 +6141,7 @@
       syncPartyWatchUrls(url, text, iconL, iconR, enterIconMode);
 
       try {
-        await fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync.json?auth=${FIREBASE_SECRET_KEY}`, {
+        await adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync.json`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -6185,7 +6185,7 @@
       syncPartyWatchUrls(url, text, iconL, iconR, enterIconMode);
 
       try {
-        await fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync.json?auth=${FIREBASE_SECRET_KEY}`, {
+        await adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync.json`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -6221,7 +6221,7 @@
       syncPartyWatchUrls("http://tiny.cc/partywatch", "Enter", defIcons.left, defIcons.right, 'theme');
       if (isAdmin) {
         try {
-          await fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync.json?auth=${FIREBASE_SECRET_KEY}`, {
+          await adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync.json`, {
             method: 'PATCH',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -6256,8 +6256,40 @@
       document.addEventListener('DOMContentLoaded', syncAppVersionBadges);
     }
 
-    const FIREBASE_URL = "https://brianstheater-default-rtdb.firebaseio.com/theaterSync.json";
-    const FIREBASE_SECRET_KEY = "VHTpghPbEcnrEoLsspt9h2XwXh63r6pPchCLEymd";
+    const FIREBASE_RTDB_BASE = "https://brianstheater-default-rtdb.firebaseio.com/theaterSync";
+    const FIREBASE_PUBLIC_SYNC_KEYS = [
+      "officialSchedule", "schedule", "cinema", "seasonPlanner",
+      "moviePosters", "seasonalTheme", "spotifyLive", "spotifyJam",
+      "spotifyPlaylist", "savedPlaylists", "doorMode", "partyUrl",
+      "nowPlaying", "trailerEnabled", "trailerPreviewForced", "movieTrailers",
+      "trailerUpdate", "requests", "annualFestivals", "annualClassics",
+      "publishedMonths", "plexLibraryIndex", "kevinScheduleScan",
+      "movieAvailabilityChecklist", "smartSchedulerQueue",
+      "enterButtonText", "enterButtonIconLeft", "enterButtonIconRight", "enterButtonIconMode"
+    ];
+    async function getAdminIdToken(forceRefresh = false) {
+      try {
+        const auth = authInstance || (typeof firebase !== 'undefined' && firebase.auth ? firebase.auth() : null);
+        const user = auth && auth.currentUser;
+        if (!user) return null;
+        return await user.getIdToken(forceRefresh);
+      } catch (e) {
+        return null;
+      }
+    }
+    async function adminRtdbFetch(url, options = {}) {
+      const token = await getAdminIdToken(false);
+      const sep = url.includes('?') ? '&' : '?';
+      const authedUrl = token ? `${url}${sep}auth=${encodeURIComponent(token)}` : url;
+      let res = await fetch(authedUrl, options);
+      if ((res.status === 401 || res.status === 403) && token) {
+        const fresh = await getAdminIdToken(true);
+        if (fresh) {
+          res = await fetch(`${url}${sep}auth=${encodeURIComponent(fresh)}`, options);
+        }
+      }
+      return res;
+    }
     const API_BASE_URL = "https://script.google.com/macros/s/AKfycbxGNamfK5BXwfDlpC4e1IJk4scNloCYAP-wrpVwvu0oc1gJ3W-1OFNRSfZrvgtCCC0/exec";
     const API_HEAD_URL = "https://script.google.com/macros/s/AKfycbxTjBqW3EMtwcwkgOU7KLTh63V1OKdIpfA-uPifyw/dev";
 
@@ -7064,6 +7096,13 @@
 
     // App Store Style Release Notes for Brian's Theater
     const APP_STORE_RELEASES = {
+      "4.12.1": [
+        "Blocked .git and internal files on Firebase and GitHub.",
+        "Scrubbed hardcoded Firebase database secret from all client pages.",
+        "Switched admin writes to verified Firebase Auth ID tokens.",
+        "Removed unauthenticated doorMode write bypass in database rules.",
+        "Locked plexUsers and plexRequests reads to verified admins."
+      ],
       "4.12.0": [
         "Consolidated Movie Vault filters into one clean popover button.",
         "Moved Admin Media Studio into sleek edit modal overlay.",
@@ -8730,7 +8769,7 @@
 
       // 1. Direct update to Firebase RTDB for instant global sync
       try {
-        await fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/doorMode.json?auth=${FIREBASE_SECRET_KEY}`, {
+        await adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/doorMode.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(mode)
@@ -8774,7 +8813,7 @@
 
       // Sync door mode to Firebase RTDB
       try {
-        fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/doorMode.json?auth=${FIREBASE_SECRET_KEY}`, {
+        adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/doorMode.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify('auto')
@@ -9911,7 +9950,7 @@
       let savedVariantMap = {};
       try { savedVariantMap = JSON.parse(localStorage.getItem(PORTAL_SCENE_VARIANT_MAP_KEY) || '{}'); } catch(e) {}
       try {
-        await fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/seasonalTheme.json?auth=${FIREBASE_SECRET_KEY}`, {
+        await adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/seasonalTheme.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -9977,7 +10016,7 @@
       const curTheme = localStorage.getItem('brian_theater_seasonal_theme') || 'stpatricks';
       const ts = Date.now();
       try {
-        await fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/seasonalTheme.json?auth=${FIREBASE_SECRET_KEY}`, {
+        await adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/seasonalTheme.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -10031,7 +10070,7 @@
       const curTheme = localStorage.getItem('brian_theater_seasonal_theme') || 'thanksgiving';
       const ts = Date.now();
       try {
-        await fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/seasonalTheme.json?auth=${FIREBASE_SECRET_KEY}`, {
+        await adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/seasonalTheme.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -10184,7 +10223,7 @@
 
         // Sync to Firebase for instant realtime stream overlay update
         try {
-          await fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/partyUrl.json?auth=${FIREBASE_SECRET_KEY}`, {
+          await adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/partyUrl.json`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(cleaned)
@@ -11218,7 +11257,7 @@
 
       // Sync to Firebase RTDB for remote OBS / Twitch stream overlay
       try {
-        fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/trailerEnabled.json?auth=${FIREBASE_SECRET_KEY}`, {
+        adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/trailerEnabled.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(adminTwitchTrailerEnabled)
@@ -11262,12 +11301,12 @@
       } catch(e) {}
 
       try {
-        fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/trailerEnabled.json?auth=${FIREBASE_SECRET_KEY}`, {
+        adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/trailerEnabled.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(adminTwitchTrailerEnabled)
         }).catch(() => {});
-        fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/trailerPreviewForced.json?auth=${FIREBASE_SECRET_KEY}`, {
+        adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/trailerPreviewForced.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(adminTwitchTrailerPreview)
@@ -11336,19 +11375,19 @@
 
       // Sync to Firebase for realtime Twitch overlay and multi-client update
       try {
-        fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/trailerEnabled.json?auth=${FIREBASE_SECRET_KEY}`, {
+        adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/trailerEnabled.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(true)
         }).catch(() => {});
         if (activeTitle) {
-          fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/movieTrailers/${encodeURIComponent(activeTitle)}.json?auth=${FIREBASE_SECRET_KEY}`, {
+          adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/movieTrailers/${encodeURIComponent(activeTitle)}.json`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(fullUrl)
           }).catch(() => {});
         }
-        fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/trailerUpdate.json?auth=${FIREBASE_SECRET_KEY}`, {
+        adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/trailerUpdate.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -11414,11 +11453,11 @@
 
       try {
         if (activeTitle) {
-          fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/movieTrailers/${encodeURIComponent(activeTitle)}.json?auth=${FIREBASE_SECRET_KEY}`, {
+          adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/movieTrailers/${encodeURIComponent(activeTitle)}.json`, {
             method: 'DELETE'
           }).catch(() => {});
         }
-        fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/trailerUpdate.json?auth=${FIREBASE_SECRET_KEY}`, {
+        adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/trailerUpdate.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -11472,13 +11511,13 @@
 
       try {
         if (activeTitle) {
-          fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/movieTrailers/${encodeURIComponent(activeTitle)}.json?auth=${FIREBASE_SECRET_KEY}`, {
+          adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/movieTrailers/${encodeURIComponent(activeTitle)}.json`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify('__NONE__')
           }).catch(() => {});
         }
-        fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/trailerUpdate.json?auth=${FIREBASE_SECRET_KEY}`, {
+        adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/trailerUpdate.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -11905,7 +11944,7 @@
         _lastSpotifyRtdbSig = sig;
         _lastSpotifyRtdbPushMs = nowMs;
 
-        await fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/spotifyLive.json?auth=${FIREBASE_SECRET_KEY}`, {
+        await adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/spotifyLive.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
@@ -12205,7 +12244,7 @@
           name: label,
           updatedAt: new Date().toISOString()
         };
-        await fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/spotifyPlaylist.json?auth=${FIREBASE_SECRET_KEY}`, {
+        await adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/spotifyPlaylist.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
@@ -12299,7 +12338,7 @@
       } catch (e) {}
 
       try {
-        const res = await fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/spotifyJam.json?auth=${FIREBASE_SECRET_KEY}`, {
+        const res = await adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/spotifyJam.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
@@ -12352,14 +12391,19 @@
       }
     }
 
-    function copyObsJamAdminKey() {
+    async function copyObsJamAdminKey() {
       if (!isAdmin) {
         openAdminAuthModal();
         showTheaterToast("🔒 Admin authentication required.");
         return;
       }
-      navigator.clipboard?.writeText(FIREBASE_SECRET_KEY).then(() => {
-        showTheaterToast("🔑 Copied OBS Admin Key — paste once inside the OBS dock to stay unlocked!");
+      const idToken = await getAdminIdToken(true);
+      if (!idToken) {
+        showTheaterToast("🔒 Please sign in with Google in OBS Jam Dock or Admin Studio.");
+        return;
+      }
+      navigator.clipboard?.writeText(idToken).then(() => {
+        showTheaterToast("🔑 Copied fresh Admin ID Token — or sign in directly with Google in OBS Jam Dock!");
       }).catch(() => {
         showTheaterToast("⚠️ Could not copy automatically — check clipboard permissions.");
       });
@@ -13014,12 +13058,12 @@
         } catch(e) {}
         updateDoorAdminButtons();
         try {
-          await fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/doorMode.json?auth=${FIREBASE_SECRET_KEY}`, {
+          await adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/doorMode.json`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify('force_closed')
           });
-          await fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/nowPlaying.json?auth=${FIREBASE_SECRET_KEY}`, {
+          await adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/nowPlaying.json`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify('No Movie Playing')
@@ -13052,12 +13096,12 @@
 
       // Sync updated schedule array to Firebase
       try {
-        await fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/officialSchedule.json?auth=${FIREBASE_SECRET_KEY}`, {
+        await adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/officialSchedule.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(schedSource)
         });
-        await fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/schedule.json?auth=${FIREBASE_SECRET_KEY}`, {
+        await adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/schedule.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(schedSource)
@@ -13662,15 +13706,15 @@
 
       try {
         await Promise.allSettled([
-          fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/seasonPlanner/moviesByDate/${dk}.json?auth=${FIREBASE_SECRET_KEY}`, {
+          adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/seasonPlanner/moviesByDate/${dk}.json`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(storedValue)
           }),
-          fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/seasonPlanner/deletedDates/${dk}.json?auth=${FIREBASE_SECRET_KEY}`, {
+          adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/seasonPlanner/deletedDates/${dk}.json`, {
             method: 'DELETE'
           }),
-          fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/seasonPlanner/updatedAt.json?auth=${FIREBASE_SECRET_KEY}`, {
+          adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/seasonPlanner/updatedAt.json`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(Date.now())
@@ -13703,12 +13747,12 @@
         persistSeasonPlannerLocalCache();
         try {
           await Promise.allSettled([
-            fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/seasonPlanner/moviesByDate/${dateKey}.json?auth=${FIREBASE_SECRET_KEY}`, {
+            adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/seasonPlanner/moviesByDate/${dateKey}.json`, {
               method: 'PUT',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify(storedValue)
             }),
-            fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/seasonPlanner/updatedAt.json?auth=${FIREBASE_SECRET_KEY}`, {
+            adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/seasonPlanner/updatedAt.json`, {
               method: 'PUT',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify(Date.now())
@@ -13728,15 +13772,15 @@
 
       try {
         await Promise.allSettled([
-          fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/seasonPlanner/moviesByDate/${dateKey}.json?auth=${FIREBASE_SECRET_KEY}`, {
+          adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/seasonPlanner/moviesByDate/${dateKey}.json`, {
             method: 'DELETE'
           }),
-          fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/seasonPlanner/deletedDates/${dateKey}.json?auth=${FIREBASE_SECRET_KEY}`, {
+          adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/seasonPlanner/deletedDates/${dateKey}.json`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(true)
           }),
-          fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/seasonPlanner/updatedAt.json?auth=${FIREBASE_SECRET_KEY}`, {
+          adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/seasonPlanner/updatedAt.json`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(Date.now())
@@ -13750,7 +13794,7 @@
     }
 
     function triggerBackendQueueSync(actionName = 'force_sync', extra = {}) {
-      return fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/smartSchedulerQueue.json?auth=${FIREBASE_SECRET_KEY}`, {
+      return adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/smartSchedulerQueue.json`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(Object.assign({
@@ -13831,22 +13875,22 @@
         }
 
         const writes = [
-          fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/seasonPlanner.json?auth=${FIREBASE_SECRET_KEY}`, {
+          adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/seasonPlanner.json`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(vaultPayload)
           }),
-          fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/officialSchedule.json?auth=${FIREBASE_SECRET_KEY}`, {
+          adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/officialSchedule.json`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(mergedList)
           }),
-          fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/schedule.json?auth=${FIREBASE_SECRET_KEY}`, {
+          adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/schedule.json`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(mergedList)
           }),
-          fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/cinema/schedule.json?auth=${FIREBASE_SECRET_KEY}`, {
+          adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/cinema/schedule.json`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(mergedList)
@@ -13854,7 +13898,7 @@
         ];
         if (kevinScheduleScanCache) {
           writes.push(
-            fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/kevinScheduleScan.json?auth=${FIREBASE_SECRET_KEY}`, {
+            adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/kevinScheduleScan.json`, {
               method: 'PUT',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify(kevinScheduleScanCache)
@@ -14177,7 +14221,7 @@
 
       // Push to Firebase RTDB publishedMonths branch
       try {
-        await fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/publishedMonths/${monthKey}.json?auth=${FIREBASE_SECRET_KEY}`, {
+        await adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/publishedMonths/${monthKey}.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(true)
@@ -14214,7 +14258,7 @@
             year: m.year || '2026',
             requestedAt: Date.now()
           };
-          fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/smartSchedulerQueue.json?auth=${FIREBASE_SECRET_KEY}`, {
+          adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/smartSchedulerQueue.json`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(qItem)
@@ -14253,7 +14297,7 @@
       try { localStorage.setItem('brian_published_months', JSON.stringify(window.theaterPublishedMonths)); } catch (e) {}
 
       try {
-        await fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/publishedMonths/${monthKey}.json?auth=${FIREBASE_SECRET_KEY}`, {
+        await adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/publishedMonths/${monthKey}.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(false)
@@ -14971,17 +15015,17 @@
       await saveMovieToSeasonPlannerVault(targetDateKey, foundSource);
 
       await Promise.allSettled([
-        fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/officialSchedule.json?auth=${FIREBASE_SECRET_KEY}`, {
+        adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/officialSchedule.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(mergedMovedSchedule)
         }),
-        fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/schedule.json?auth=${FIREBASE_SECRET_KEY}`, {
+        adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/schedule.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(mergedMovedSchedule)
         }),
-        fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/cinema/schedule.json?auth=${FIREBASE_SECRET_KEY}`, {
+        adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/cinema/schedule.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(mergedMovedSchedule)
@@ -15162,7 +15206,7 @@
 
     async function loadKevinScheduleScanFromFirebase() {
       try {
-        const res = await fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/kevinScheduleScan.json`);
+        const res = await adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/kevinScheduleScan.json`);
         if (res.ok) {
           const data = await res.json();
           if (data && Array.isArray(data.days)) {
@@ -15340,7 +15384,7 @@
         ? `⭐ Marked "${clean}" as an Annual Classic (Watched Every Year)!`
         : `Removed "${clean}" from Annual Classics.`);
       try {
-        await fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/annualClassics/${encodeURIComponent(nk)}.json?auth=${FIREBASE_SECRET_KEY}`, {
+        await adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/annualClassics/${encodeURIComponent(nk)}.json`, {
           method: nextVal ? 'PUT' : 'DELETE',
           headers: { 'Content-Type': 'application/json' },
           body: nextVal ? JSON.stringify(window.theaterAnnualClassics[nk]) : undefined
@@ -15965,7 +16009,7 @@
         return;
       }
       try {
-        const res = await fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/officialSchedule.json?_t=${Date.now()}`, { cache: 'no-store' });
+        const res = await adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/officialSchedule.json?_t=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const liveList = await res.json();
         if (!Array.isArray(liveList)) throw new Error("Schedule data unavailable.");
@@ -15998,7 +16042,7 @@
           episodeLabel: nextEp
         };
 
-        const putRes = await fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/officialSchedule.json?auth=${encodeURIComponent(FIREBASE_SECRET_KEY)}`, {
+        const putRes = await adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/officialSchedule.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(liveList)
@@ -16211,7 +16255,7 @@
         // 1. Fetch live officialSchedule from Firebase first so existing future schedule entries are NEVER lost or stomped!
         let baseLiveList = [];
         try {
-          const liveRes = await fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/officialSchedule.json`);
+          const liveRes = await adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/officialSchedule.json`);
           if (liveRes.ok) {
             const liveData = await liveRes.json();
             if (Array.isArray(liveData) && liveData.length > 0) {
@@ -16313,27 +16357,27 @@
         };
 
         await Promise.allSettled([
-          fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/officialSchedule.json?auth=${FIREBASE_SECRET_KEY}`, {
+          adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/officialSchedule.json`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(schedSource)
           }),
-          fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/schedule.json?auth=${FIREBASE_SECRET_KEY}`, {
+          adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/schedule.json`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(schedSource)
           }),
-          fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/cinema/schedule.json?auth=${FIREBASE_SECRET_KEY}`, {
+          adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/cinema/schedule.json`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(schedSource)
           }),
-          meta.posterUrl ? fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/moviePosters.json?auth=${FIREBASE_SECRET_KEY}`, {
+          meta.posterUrl ? adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/moviePosters.json`, {
             method: 'PATCH',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ [meta.cleanTitle]: meta.posterUrl })
           }) : Promise.resolve(),
-          isTargetPublished ? fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/smartSchedulerQueue.json?auth=${FIREBASE_SECRET_KEY}`, {
+          isTargetPublished ? adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/smartSchedulerQueue.json`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(queueItem)
@@ -16376,7 +16420,7 @@
       // Fetch live officialSchedule from Firebase first so other scheduled movies are NEVER stomped!
       let baseLiveList = [];
       try {
-        const liveRes = await fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/officialSchedule.json`);
+        const liveRes = await adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/officialSchedule.json`);
         if (liveRes.ok) {
           const liveData = await liveRes.json();
           if (Array.isArray(liveData) && liveData.length > 0) {
@@ -16484,22 +16528,22 @@
       window.theaterOfficialSchedule = finalFiltered;
 
       const putPayloads = [
-        fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/officialSchedule.json?auth=${FIREBASE_SECRET_KEY}`, {
+        adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/officialSchedule.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(finalFiltered)
         }),
-        fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/schedule.json?auth=${FIREBASE_SECRET_KEY}`, {
+        adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/schedule.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(finalFiltered)
         }),
-        fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/cinema/schedule.json?auth=${FIREBASE_SECRET_KEY}`, {
+        adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/cinema/schedule.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(finalFiltered)
         }),
-        fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/smartSchedulerQueue.json?auth=${FIREBASE_SECRET_KEY}`, {
+        adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/smartSchedulerQueue.json`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ action: 'clear_movie', dateKey: resolvedDateKey || '', title: cleanTitle || '', requestedAt: Date.now() })
@@ -16508,7 +16552,7 @@
 
       if (kevinScheduleScanCache) {
         putPayloads.push(
-          fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/kevinScheduleScan.json?auth=${FIREBASE_SECRET_KEY}`, {
+          adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/kevinScheduleScan.json`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(kevinScheduleScanCache)
@@ -17141,22 +17185,22 @@
 
           // Concurrent stage updates
           firebaseSyncPromises.push(
-            fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/nowPlaying.json?auth=${FIREBASE_SECRET_KEY}`, {
+            adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/nowPlaying.json`, {
               method: 'PUT',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify(newTitle)
             }).catch(e => console.warn("Firebase nowPlaying sync warning:", e)),
-            fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/cinemaNowPlaying.json?auth=${FIREBASE_SECRET_KEY}`, {
+            adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/cinemaNowPlaying.json`, {
               method: 'PUT',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify(newTitle)
             }).catch(e => console.warn("Firebase cinemaNowPlaying sync warning:", e)),
-            fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/timeLeft.json?auth=${FIREBASE_SECRET_KEY}`, {
+            adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/timeLeft.json`, {
               method: 'PUT',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify(meta.runtimeStr)
             }).catch(e => console.warn("Firebase timeLeft sync warning:", e)),
-            fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/cinema.json?auth=${FIREBASE_SECRET_KEY}`, {
+            adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/cinema.json`, {
               method: 'PATCH',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
@@ -17184,17 +17228,17 @@
           }
         }
         firebaseSyncPromises.push(
-          fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/officialSchedule.json?auth=${FIREBASE_SECRET_KEY}`, {
+          adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/officialSchedule.json`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(schedSource)
           }).catch(e => console.warn("Firebase officialSchedule sync warning:", e)),
-          fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/schedule.json?auth=${FIREBASE_SECRET_KEY}`, {
+          adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/schedule.json`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(schedSource)
           }).catch(e => console.warn("Firebase schedule sync warning:", e)),
-          fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/moviePosters/${encodeURIComponent(sanitizeRtdbPosterKey(newTitle))}.json?auth=${FIREBASE_SECRET_KEY}`, {
+          adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/moviePosters/${encodeURIComponent(sanitizeRtdbPosterKey(newTitle))}.json`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(meta.posterUrl)
@@ -18039,7 +18083,7 @@
 
           // Firebase RTDB PUT
           try {
-            fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/moviePosters/${encodeURIComponent(sanitizeRtdbPosterKey(cleanTitle))}.json?auth=${FIREBASE_SECRET_KEY}`, {
+            adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/moviePosters/${encodeURIComponent(sanitizeRtdbPosterKey(cleanTitle))}.json`, {
               method: 'PUT',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify(imageUrl)
@@ -18057,7 +18101,7 @@
           const fullTrailerUrl = ytid ? `https://www.youtube.com/watch?v=${ytid}` : trailerUrl;
           customMovieTrailers[cleanTitle] = fullTrailerUrl;
           try {
-            fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/movieTrailers/${encodeURIComponent(cleanTitle)}.json?auth=${FIREBASE_SECRET_KEY}`, {
+            adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/movieTrailers/${encodeURIComponent(cleanTitle)}.json`, {
               method: 'PUT',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify(fullTrailerUrl)
@@ -18813,7 +18857,7 @@
       if (artUrl) {
         applySinglePosterUpdate(title, artUrl, true);
         try {
-          fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/moviePosters/${encodeURIComponent(sanitizeRtdbPosterKey(title))}.json?auth=${FIREBASE_SECRET_KEY}`, {
+          adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/moviePosters/${encodeURIComponent(sanitizeRtdbPosterKey(title))}.json`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(artUrl)
@@ -19035,13 +19079,13 @@
 
       // Direct zero-delay write to Firebase RTDB (sanitized key + officialSchedule sync)
       try {
-        fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/moviePosters/${encodeURIComponent(sanitizeRtdbPosterKey(title))}.json?auth=${FIREBASE_SECRET_KEY}`, {
+        adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/moviePosters/${encodeURIComponent(sanitizeRtdbPosterKey(title))}.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(url)
         }).catch(() => {});
         if (Array.isArray(window.theaterScheduleCache) && window.theaterScheduleCache.length > 0) {
-          fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/officialSchedule.json?auth=${FIREBASE_SECRET_KEY}`, {
+          adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/officialSchedule.json`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(window.theaterScheduleCache)
@@ -19076,7 +19120,7 @@
       } catch(e) {}
 
       try {
-        fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/moviePosters/${encodeURIComponent(sanitizeRtdbPosterKey(title))}.json?auth=${FIREBASE_SECRET_KEY}`, {
+        adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/moviePosters/${encodeURIComponent(sanitizeRtdbPosterKey(title))}.json`, {
           method: 'DELETE'
         }).catch(() => {});
       } catch(e) {}
@@ -19165,12 +19209,12 @@
       // Sync to Google Apps Script, Firebase RTDB, and BroadcastChannel
       fetch(`${API_BASE_URL}?action=set_movie_trailer&title=${encodeURIComponent(title)}&trailerUrl=${encodeURIComponent(fullUrl)}`, { mode: 'no-cors' }).catch(() => {});
       try {
-        fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/movieTrailers/${encodeURIComponent(title)}.json?auth=${FIREBASE_SECRET_KEY}`, {
+        adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/movieTrailers/${encodeURIComponent(title)}.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(fullUrl)
         }).catch(() => {});
-        fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/trailerUpdate.json?auth=${FIREBASE_SECRET_KEY}`, {
+        adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/trailerUpdate.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ title: title, trailerUrl: fullUrl, trailerId: ytid, timestamp: Date.now() })
@@ -19214,10 +19258,10 @@
       const defaultUrl = defaultId ? `https://www.youtube.com/watch?v=${defaultId}` : '';
 
       try {
-        fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/movieTrailers/${encodeURIComponent(title)}.json?auth=${FIREBASE_SECRET_KEY}`, {
+        adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/movieTrailers/${encodeURIComponent(title)}.json`, {
           method: 'DELETE'
         }).catch(() => {});
-        fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/trailerUpdate.json?auth=${FIREBASE_SECRET_KEY}`, {
+        adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/trailerUpdate.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ title, trailerUrl: defaultUrl, trailerId: defaultId || '', timestamp: Date.now() })
@@ -19258,12 +19302,12 @@
       } catch(e) {}
 
       try {
-        fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/movieTrailers/${encodeURIComponent(title)}.json?auth=${FIREBASE_SECRET_KEY}`, {
+        adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/movieTrailers/${encodeURIComponent(title)}.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify('__NONE__')
         }).catch(() => {});
-        fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/trailerUpdate.json?auth=${FIREBASE_SECRET_KEY}`, {
+        adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/trailerUpdate.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ title, trailerUrl: '', trailerId: '', timestamp: Date.now() })
@@ -19453,7 +19497,7 @@
 
       // 1. Post directly to Firebase pending queue for automatic ingestion into Google Sheets
       try {
-        await fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/pendingRequests/${reqId}.json`, {
+        await adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/pendingRequests/${reqId}.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(newRequest)
@@ -19464,7 +19508,7 @@
 
       // 2. Also write to live public requests in Firebase RTDB
       try {
-        await fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/requests/${reqId}.json`, {
+        await adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/requests/${reqId}.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(newRequest)
@@ -19595,7 +19639,7 @@
         if (typeof isAdmin !== 'undefined' && isAdmin && Array.isArray(data.officialSchedule) && data.officialSchedule.length > 0 && reconciled.length > data.officialSchedule.length) {
           if (Date.now() - (window._lastVaultSelfHealMs || 0) > 15000) {
             window._lastVaultSelfHealMs = Date.now();
-            fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/officialSchedule.json?auth=${FIREBASE_SECRET_KEY}`, {
+            adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/officialSchedule.json`, {
               method: 'PUT',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify(reconciled)
@@ -19911,12 +19955,15 @@
 
     // Live Firebase Realtime EventSource Listener (Real-Time SSE Sync)
     let firebaseEventSource = null;
+    let firebaseSseStreams = [];
     let firebaseSseReconnectTimer = null;
     window.__bdcCloseFirebaseStream = function() {
       if (firebaseSseReconnectTimer) {
         clearTimeout(firebaseSseReconnectTimer);
         firebaseSseReconnectTimer = null;
       }
+      firebaseSseStreams.forEach(es => { try { es.close(); } catch (e) {} });
+      firebaseSseStreams = [];
       if (firebaseEventSource) {
         try { firebaseEventSource.close(); } catch (e) {}
         firebaseEventSource = null;
@@ -19924,7 +19971,7 @@
     };
     window.__bdcOpenFirebaseStream = function() {
       if (window.__BDC_AUTO_SLEEP__) return;
-      if (firebaseEventSource && (firebaseEventSource.readyState === EventSource.OPEN || firebaseEventSource.readyState === EventSource.CONNECTING)) {
+      if (firebaseSseStreams.length > 0 && firebaseSseStreams.some(es => es && (es.readyState === EventSource.OPEN || es.readyState === EventSource.CONNECTING))) {
         return;
       }
       initFirebaseRealtimeListener();
@@ -19933,14 +19980,7 @@
       if (window.__BDC_AUTO_SLEEP__) return;
       try {
         if (typeof EventSource !== 'undefined') {
-          if (firebaseSseReconnectTimer) {
-            clearTimeout(firebaseSseReconnectTimer);
-            firebaseSseReconnectTimer = null;
-          }
-          if (firebaseEventSource) {
-            firebaseEventSource.close();
-          }
-          firebaseEventSource = new EventSource('https://brianstheater-default-rtdb.firebaseio.com/theaterSync.json');
+          window.__bdcCloseFirebaseStream();
           const applySeasonPlannerSseSnapshot = (vaultObj, isPatch = false) => {
             if (!vaultObj || typeof vaultObj !== 'object') return;
             if (vaultObj.moviesByDate && typeof vaultObj.moviesByDate === 'object') {
@@ -19963,163 +20003,89 @@
             renderSchedule(syncedList);
             if (typeof renderSchedulerCalendarPopup === 'function') renderSchedulerCalendarPopup();
           };
-          firebaseEventSource.addEventListener('put', (event) => {
-            try {
-              const payload = JSON.parse(event.data);
-              if (!payload) return;
-              if (payload.path === '/' && payload.data) {
-                applyFirebaseData(payload.data);
-              } else if (payload.path === '/kevinScheduleScan' && payload.data) {
-                kevinScheduleScanCache = payload.data;
-                if (typeof renderSchedulerCalendarPopup === 'function') renderSchedulerCalendarPopup();
-                if (typeof renderSmartMovieNightScheduler === 'function') renderSmartMovieNightScheduler();
-              } else if (payload.path === '/moviePosters' && payload.data) {
-                if (typeof payload.data === 'object') {
-                  Object.assign(customMovieImages, payload.data);
-                  try { localStorage.setItem('brian_movie_posters_map', JSON.stringify(customMovieImages)); } catch(e) {}
-                  for (const [k, v] of Object.entries(payload.data)) {
-                    if (typeof v === 'string') applySinglePosterUpdate(k, v, false, true);
-                  }
-                  renderSchedule(window.theaterScheduleCache);
+          const handlePublicSseEvent = (key, payload, isPatch) => {
+            if (!payload) return;
+            const fullPath = payload.path === '/' ? `/${key}` : `/${key}${payload.path}`;
+            const data = payload.data;
+            if (fullPath === '/officialSchedule' && Array.isArray(data)) {
+              const newList = mergeSeasonPlannerIntoScheduleList(data.filter(s => s && s.title));
+              window.theaterOfficialSchedule = newList;
+              window.theaterScheduleCache = newList;
+              renderSchedule(newList);
+              mergeScheduleIntoVault(newList);
+              if (typeof renderSchedulerCalendarPopup === 'function') renderSchedulerCalendarPopup();
+            } else if (fullPath === '/seasonPlanner' && data && typeof data === 'object') {
+              applySeasonPlannerSseSnapshot(data, isPatch);
+            } else if (fullPath.startsWith('/seasonPlanner/')) {
+              const sub = fullPath.replace(/^\/seasonPlanner\//, '');
+              if (sub.startsWith('moviesByDate/')) {
+                const dk = sub.replace(/^moviesByDate\//, '').replace(/\.json$/, '');
+                window.theaterSeasonPlannerMap = window.theaterSeasonPlannerMap || {};
+                if (data && typeof data === 'object') {
+                  window.theaterSeasonPlannerMap[dk] = data;
+                  if (window.theaterSeasonPlannerDeleted) delete window.theaterSeasonPlannerDeleted[dk];
+                } else if (data === null) {
+                  delete window.theaterSeasonPlannerMap[dk];
                 }
-              } else if (payload.path && payload.path.startsWith('/moviePosters/')) {
-                const rawKey = payload.path.replace(/^\/moviePosters\//, '').replace(/\.json$/, '');
-                const movieKey = decodeURIComponent(rawKey);
-                if (movieKey && typeof payload.data === 'string') {
-                  applySinglePosterUpdate(movieKey, payload.data, false);
-                }
-              } else if (payload.path === '/schedule' && Array.isArray(payload.data)) {
-                // Prevent legacy bot/script /schedule SSE packets from overwriting Season Planner officialSchedule
-                if (!window.theaterOfficialSchedule || window.theaterOfficialSchedule.length === 0) {
-                  const safeList = mergeSeasonPlannerIntoScheduleList(payload.data.filter(s => s && s.title));
-                  window.theaterOfficialSchedule = safeList;
-                  window.theaterScheduleCache = safeList;
-                  renderSchedule(safeList);
-                  if (typeof renderSchedulerCalendarPopup === 'function') renderSchedulerCalendarPopup();
-                }
-              } else if ((payload.path === '/officialSchedule' || payload.path === '/cinema/schedule') && Array.isArray(payload.data)) {
-                const newList = mergeSeasonPlannerIntoScheduleList(payload.data.filter(s => s && s.title));
-                window.theaterOfficialSchedule = newList;
-                window.theaterScheduleCache = newList;
-                renderSchedule(newList);
-                mergeScheduleIntoVault(newList);
-                if (typeof renderSchedulerCalendarPopup === 'function') renderSchedulerCalendarPopup();
-              } else if (payload.path === '/seasonPlanner' && payload.data && typeof payload.data === 'object') {
-                applySeasonPlannerSseSnapshot(payload.data, false);
-              } else if (payload.path && payload.path.startsWith('/seasonPlanner/')) {
-                const sub = payload.path.replace(/^\/seasonPlanner\//, '');
-                if (sub.startsWith('moviesByDate/')) {
-                  const dk = sub.replace(/^moviesByDate\//, '').replace(/\.json$/, '');
-                  window.theaterSeasonPlannerMap = window.theaterSeasonPlannerMap || {};
-                  if (payload.data && typeof payload.data === 'object') {
-                    window.theaterSeasonPlannerMap[dk] = payload.data;
-                    if (window.theaterSeasonPlannerDeleted) delete window.theaterSeasonPlannerDeleted[dk];
-                  } else if (payload.data === null) {
-                    delete window.theaterSeasonPlannerMap[dk];
-                  }
-                } else if (sub.startsWith('deletedDates/')) {
-                  const dk = sub.replace(/^deletedDates\//, '').replace(/\.json$/, '');
-                  window.theaterSeasonPlannerDeleted = window.theaterSeasonPlannerDeleted || {};
-                  if (payload.data) {
-                    window.theaterSeasonPlannerDeleted[dk] = true;
-                  } else {
-                    delete window.theaterSeasonPlannerDeleted[dk];
-                  }
-                }
-                applySeasonPlannerSseSnapshot({}, true);
-              } else if (payload.path === '/cinema' && payload.data) {
-                applyFirebaseData({ cinema: payload.data });
-              } else if (payload.path === '/plexUsers' && payload.data) {
-                applyPlexUsersFromData(payload.data);
-              } else if (payload.path && payload.path.startsWith('/plexUsers/')) {
-                const rawKey = payload.path.replace(/^\/plexUsers\//, '').replace(/\.json$/, '');
-                if (rawKey) {
-                  if (payload.data) {
-                    plexUsersMap[rawKey] = payload.data;
-                  } else {
-                    delete plexUsersMap[rawKey];
-                  }
-                  updatePlexMetrics();
-                  renderPlexUsersList();
-                }
-              } else if (payload.path === '/seasonalTheme' && payload.data) {
-                if (typeof applyIncomingSeasonalTheme === 'function') applyIncomingSeasonalTheme(payload.data);
-              } else if (payload.path === '/spotifyLive') {
-                if (payload.data && payload.data.isActive) {
-                  currentSpotifyLivePayload = payload.data;
-                  if (typeof renderSpotifyLiveActive === 'function') renderSpotifyLiveActive(payload.data);
-                } else {
-                  if (typeof renderSpotifyLiveInactive === 'function') renderSpotifyLiveInactive();
-                }
-              } else if (payload.path === '/doorMode' && typeof payload.data === 'string') {
-                if (typeof applyFirebaseData === 'function') applyFirebaseData({ doorMode: payload.data });
-              } else if (payload.path === '/partyUrl') {
-                if (typeof applyFirebaseData === 'function') applyFirebaseData({ partyUrl: payload.data || '' });
+              } else if (sub.startsWith('deletedDates/')) {
+                const dk = sub.replace(/^deletedDates\//, '').replace(/\.json$/, '');
+                window.theaterSeasonPlannerDeleted = window.theaterSeasonPlannerDeleted || {};
+                if (data) window.theaterSeasonPlannerDeleted[dk] = true;
+                else delete window.theaterSeasonPlannerDeleted[dk];
               }
-            } catch(err) {}
-          });
-          firebaseEventSource.addEventListener('patch', (event) => {
-            try {
-              const payload = JSON.parse(event.data);
-              if (!payload) return;
-              if (payload.path === '/' && payload.data) {
-                applyFirebaseData(payload.data);
-              } else if (payload.path === '/kevinScheduleScan' && payload.data) {
-                kevinScheduleScanCache = Object.assign({}, kevinScheduleScanCache || {}, payload.data);
-                if (typeof renderSchedulerCalendarPopup === 'function') renderSchedulerCalendarPopup();
-                if (typeof renderSmartMovieNightScheduler === 'function') renderSmartMovieNightScheduler();
-              } else if (payload.path === '/moviePosters' && payload.data && typeof payload.data === 'object') {
-                Object.assign(customMovieImages, payload.data);
-                try { localStorage.setItem('brian_movie_posters_map', JSON.stringify(customMovieImages)); } catch(e) {}
-                for (const [k, v] of Object.entries(payload.data)) {
-                  if (typeof v === 'string') applySinglePosterUpdate(k, v, false, true);
-                }
-                renderSchedule(window.theaterScheduleCache);
-              } else if (payload.path === '/seasonPlanner' && payload.data && typeof payload.data === 'object') {
-                applySeasonPlannerSseSnapshot(payload.data, true);
-              } else if (payload.path === '/seasonalTheme' && payload.data) {
-                if (typeof applyIncomingSeasonalTheme === 'function') applyIncomingSeasonalTheme(payload.data);
-              } else if (payload.path === '/spotifyLive' && payload.data) {
-                currentSpotifyLivePayload = Object.assign({}, currentSpotifyLivePayload || {}, payload.data);
-                if (currentSpotifyLivePayload.isActive) {
-                  if (typeof renderSpotifyLiveActive === 'function') renderSpotifyLiveActive(currentSpotifyLivePayload);
-                } else {
-                  if (typeof renderSpotifyLiveInactive === 'function') renderSpotifyLiveInactive();
-                }
+              applySeasonPlannerSseSnapshot({}, true);
+            } else if (fullPath === '/seasonalTheme' && data) {
+              if (typeof applyIncomingSeasonalTheme === 'function') applyIncomingSeasonalTheme(data);
+            } else if (fullPath === '/spotifyLive') {
+              if (data && data.isActive) {
+                currentSpotifyLivePayload = isPatch ? Object.assign({}, currentSpotifyLivePayload || {}, data) : data;
+                if (typeof renderSpotifyLiveActive === 'function') renderSpotifyLiveActive(currentSpotifyLivePayload);
+              } else if (!isPatch) {
+                if (typeof renderSpotifyLiveInactive === 'function') renderSpotifyLiveInactive();
               }
-            } catch(err) {}
-          });
-
-          firebaseEventSource.onerror = (e) => {
-            if (window.__BDC_AUTO_SLEEP__) {
-              window.__bdcCloseFirebaseStream();
-              return;
+            } else if (fullPath === '/doorMode' && typeof data === 'string') {
+              if (typeof applyFirebaseData === 'function') applyFirebaseData({ doorMode: data });
             }
-            console.warn("Firebase SSE stream connection dropped. Reconnecting in 5s...", e);
-            if (firebaseSseReconnectTimer) clearTimeout(firebaseSseReconnectTimer);
-            firebaseSseReconnectTimer = setTimeout(() => {
-              firebaseSseReconnectTimer = null;
-              if (window.__BDC_AUTO_SLEEP__) return;
-              if (firebaseEventSource) firebaseEventSource.close();
-              initFirebaseRealtimeListener();
-            }, 5000);
           };
+          const livePublicKeys = ['doorMode', 'seasonalTheme', 'spotifyLive', 'officialSchedule', 'seasonPlanner'];
+          livePublicKeys.forEach((key) => {
+            const es = new EventSource(`${FIREBASE_RTDB_BASE}/${key}.json`);
+            es.addEventListener('put', (event) => {
+              try { handlePublicSseEvent(key, JSON.parse(event.data), false); } catch(err) {}
+            });
+            es.addEventListener('patch', (event) => {
+              try { handlePublicSseEvent(key, JSON.parse(event.data), true); } catch(err) {}
+            });
+            es.onerror = (e) => {
+              if (window.__BDC_AUTO_SLEEP__) {
+                window.__bdcCloseFirebaseStream();
+                return;
+              }
+              if (!firebaseSseReconnectTimer) {
+                firebaseSseReconnectTimer = setTimeout(() => {
+                  firebaseSseReconnectTimer = null;
+                  if (window.__BDC_AUTO_SLEEP__) return;
+                  initFirebaseRealtimeListener();
+                }, 10000);
+              }
+            };
+            firebaseSseStreams.push(es);
+          });
+          firebaseEventSource = firebaseSseStreams[0] || null;
         }
       } catch(err) {
         console.warn("Firebase SSE initialization error:", err);
       }
     }
 
-    // Smart Fallback Polling (Only if SSE is disconnected, throttled to prevent bandwidth drain)
+    // Smart Fallback Polling (Fetches public child nodes in parallel; never reads locked plexUsers/plexRequests unauthenticated)
     let lastFirebaseFullSyncMs = 0;
     async function syncFromFirebase(force = false) {
       if (window.__BDC_AUTO_SLEEP__) return;
       try {
-        // If SSE stream is active and open, skip redundant 228KB HTTP GET
-        if (!force && firebaseEventSource && firebaseEventSource.readyState === EventSource.OPEN) {
+        if (!force && firebaseSseStreams.length > 0 && firebaseSseStreams.every(es => es && es.readyState === EventSource.OPEN)) {
           return;
         }
-        // Skip background polling when tab is hidden unless forced
         if (!force && document.visibilityState === 'hidden') {
           return;
         }
@@ -20129,37 +20095,25 @@
         }
         lastFirebaseFullSyncMs = nowMs;
 
-        const res = await fetch(FIREBASE_URL);
-        if (res.ok) {
-          const data = await res.json();
-          if (data) {
-            if (!data.officialSchedule || !Array.isArray(data.officialSchedule) || data.officialSchedule.length === 0) {
-              try {
-                const offRes = await fetch('https://brianstheater-default-rtdb.firebaseio.com/theaterSync/officialSchedule.json');
-                if (offRes.ok) {
-                  const offData = await offRes.json();
-                  if (offData && Array.isArray(offData) && offData.length > 0) {
-                    data.officialSchedule = offData;
-                  }
-                }
-              } catch(offErr) {}
-            }
-            if (!data.cinema) {
-              try {
-                const cinRes = await fetch('https://brianstheater-default-rtdb.firebaseio.com/theaterSync/cinema.json');
-                if (cinRes.ok) {
-                  const cinData = await cinRes.json();
-                  if (cinData) {
-                    data.cinema = cinData;
-                  }
-                }
-              } catch(cinErr) {}
-            }
-            applyFirebaseData(data);
+        const results = await Promise.allSettled(
+          FIREBASE_PUBLIC_SYNC_KEYS.map(k =>
+            fetch(`${FIREBASE_RTDB_BASE}/${k}.json`)
+              .then(r => r.ok ? r.json() : undefined)
+              .then(v => [k, v])
+          )
+        );
+        const data = {};
+        for (const r of results) {
+          if (r.status === 'fulfilled' && r.value && r.value[1] !== undefined && r.value[1] !== null) {
+            data[r.value[0]] = r.value[1];
           }
+        }
+        if (Object.keys(data).length > 0) {
+          applyFirebaseData(data);
         }
       } catch(e) {}
     }
+    syncFromFirebase(true);
     initFirebaseRealtimeListener();
     // Fallback check after 4s only if SSE has not yet delivered initial snapshot
     setTimeout(() => {
@@ -20327,9 +20281,9 @@
         const nowMs = Date.now();
         const todayIso = new Date(nowMs).toISOString().slice(0, 10);
         const [seasonsRes, schedRes, plannerRes] = await Promise.allSettled([
-          fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/attendanceReportCard/seasons.json?_t=${nowMs}`),
-          fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/officialSchedule.json?_t=${nowMs}`),
-          fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/seasonPlanner/moviesByDate.json?_t=${nowMs}`)
+          adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/attendanceReportCard/seasons.json?_t=${nowMs}`),
+          adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/officialSchedule.json?_t=${nowMs}`),
+          adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/seasonPlanner/moviesByDate.json?_t=${nowMs}`)
         ]);
         if (seasonsRes.status !== 'fulfilled' || !seasonsRes.value.ok) return null;
         const seasons = await seasonsRes.value.json();
@@ -22289,7 +22243,7 @@
       const btn = document.getElementById('btnExecuteAnnualSetup');
       if (btn) btn.disabled = true;
       try {
-        await fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/annualFestivals/${encodeURIComponent(hubId)}.json?auth=${FIREBASE_SECRET_KEY}`, {
+        await adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/annualFestivals/${encodeURIComponent(hubId)}.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(hubObj)
@@ -24818,7 +24772,7 @@
       if (typeof renderAdminRescheduleList === 'function') renderAdminRescheduleList();
       if (typeof renderAdminOverviewHub === 'function') renderAdminOverviewHub();
       try {
-        await fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/movieAvailabilityChecklist/${encodeURIComponent(key)}.json?auth=${FIREBASE_SECRET_KEY}`, {
+        await adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/movieAvailabilityChecklist/${encodeURIComponent(key)}.json`, {
           method: status ? 'PUT' : 'DELETE',
           headers: { 'Content-Type': 'application/json' },
           body: status ? JSON.stringify(window.theaterAvailabilityChecklist[key]) : undefined
@@ -25692,7 +25646,7 @@
     function syncRequestsListToFirebase() {
       try {
         const cleanList = Array.isArray(communityRequests) ? communityRequests.filter(Boolean) : [];
-        return fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/requests.json?auth=${FIREBASE_SECRET_KEY}`, {
+        return adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/requests.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(cleanList)
@@ -25886,7 +25840,7 @@
       const title = item.title || '';
       const rowNum = item.rowNum || 0;
       if (item.id) {
-        fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/requests/${item.id}.json?auth=${FIREBASE_SECRET_KEY}`, { method: 'DELETE' }).catch(() => {});
+        adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/requests/${item.id}.json`, { method: 'DELETE' }).catch(() => {});
       }
       communityRequests.splice(idx, 1);
       loadRequests();
@@ -25976,7 +25930,7 @@
         // Fallback to seed data and populate Firebase
         plexUsersMap = Object.assign({}, defaultSeedPlexUsers);
         try {
-          fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/plexUsers.json?auth=${FIREBASE_SECRET_KEY}`, {
+          adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/plexUsers.json`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(defaultSeedPlexUsers)
@@ -26247,7 +26201,7 @@
       closePlexUserModal();
 
       try {
-        await fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/plexUsers/${uKey}.json?auth=${FIREBASE_SECRET_KEY}`, {
+        await adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/plexUsers/${uKey}.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
@@ -26271,7 +26225,7 @@
       renderPlexUsersList();
 
       try {
-        await fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/plexUsers/${uId}.json?auth=${FIREBASE_SECRET_KEY}`, {
+        await adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/plexUsers/${uId}.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(user)
@@ -26292,7 +26246,7 @@
       renderPlexUsersList();
 
       try {
-        await fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/plexUsers/${uId}.json?auth=${FIREBASE_SECRET_KEY}`, {
+        await adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/plexUsers/${uId}.json`, {
           method: 'DELETE'
         });
         showTheaterToast("Patron deleted from database.");
@@ -26314,7 +26268,7 @@
         u.status = 'active';
         u.invitedAt = new Date().toISOString();
         try {
-          await fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/plexUsers/${uId}.json?auth=${FIREBASE_SECRET_KEY}`, {
+          await adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/plexUsers/${uId}.json`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(u)
@@ -26960,7 +26914,7 @@ Enjoy the show! 🎬✨`;
 
         // 1. Firebase pendingRequests (for Sheets ingestion)
         try {
-          await fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/pendingRequests/${reqId}.json`, {
+          await adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/pendingRequests/${reqId}.json`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(pendingPayload)
@@ -26969,7 +26923,7 @@ Enjoy the show! 🎬✨`;
 
         // 2. Firebase live requests list
         try {
-          await fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/requests/${reqId}.json`, {
+          await adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/requests/${reqId}.json`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -27133,7 +27087,7 @@ Enjoy the show! 🎬✨`;
       };
 
       try {
-        await fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/pendingRequests/${reqId}.json`, {
+        await adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/pendingRequests/${reqId}.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(pendingPayload)
@@ -27144,7 +27098,7 @@ Enjoy the show! 🎬✨`;
 
       // 2. Also register in live requests list on Firebase
       try {
-        await fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/requests/${reqId}.json`, {
+        await adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/requests/${reqId}.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -27365,13 +27319,13 @@ Enjoy the show! 🎬✨`;
 
       try {
         // Dispatch to Firebase RTDB plexRequests and plexUsers
-        const reqPromise = fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/plexRequests/${reqId}.json?auth=${FIREBASE_SECRET_KEY}`, {
+        const reqPromise = adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/plexRequests/${reqId}.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         }).catch(err => console.warn("Plex request sync warning:", err));
 
-        const userPromise = fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/plexUsers/${userKey}.json?auth=${FIREBASE_SECRET_KEY}`, {
+        const userPromise = adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/plexUsers/${userKey}.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(userPayload)

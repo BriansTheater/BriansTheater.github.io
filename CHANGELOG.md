@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.12.1] - 2026-12-26
+- Blocked .git and internal files on Firebase and GitHub.
+- Scrubbed hardcoded Firebase database secret from all client pages.
+- Switched admin writes to verified Firebase Auth ID tokens.
+- Removed unauthenticated doorMode write bypass in database rules.
+- Locked plexUsers and plexRequests reads to verified admins.
+
 ## [4.12.0] - 2026-12-26
 - Consolidated Movie Vault filters into one clean popover button.
 - Moved Admin Media Studio into sleek edit modal overlay.

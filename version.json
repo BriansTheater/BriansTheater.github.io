@@ -1,13 +1,13 @@
 {
-  "version": "4.12.0",
+  "version": "4.12.1",
   "releaseDate": "2026-12-26",
-  "title": "Brian's Theater v4.12.0",
+  "title": "Brian's Theater v4.12.1",
   "forceReload": true,
   "notes": [
-    "Consolidated Movie Vault filters into one clean popover button.",
-    "Moved Admin Media Studio into sleek edit modal overlay.",
-    "Cut cold load and cache bloat over ninety percent.",
-    "Fixed GTA 6 overlay reload loop and synced versions.",
-    "Hardened Firebase hosting ignores, URL safety, and chip typos."
+    "Blocked .git and internal files on Firebase and GitHub.",
+    "Scrubbed hardcoded Firebase database secret from all client pages.",
+    "Switched admin writes to verified Firebase Auth ID tokens.",
+    "Removed unauthenticated doorMode write bypass in database rules.",
+    "Locked plexUsers and plexRequests reads to verified admins."
   ]
 }

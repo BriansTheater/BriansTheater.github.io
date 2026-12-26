@@ -317,8 +317,7 @@
   </div>
 
   <script>
-    const REPORT_CARD_VERSION = "4.12.0";
-    const FIREBASE_SECRET_KEY = "VHTpghPbEcnrEoLsspt9h2XwXh63r6pPchCLEymd";
+    const REPORT_CARD_VERSION = "4.12.1";
     const RTDB_BASE = "https://brianstheater-default-rtdb.firebaseio.com/theaterSync";
     const AUTHORIZED_ADMIN_EMAILS = [
       "briandivacox@gmail.com",
@@ -648,11 +647,17 @@
 
     async function saveStateToFirebase() {
       state.updatedAt = Date.now();
-      const res = await fetch(`${RTDB_BASE}/attendanceReportCard.json?auth=${FIREBASE_SECRET_KEY}`, {
+      const user = (typeof firebase !== "undefined" && firebase.auth) ? firebase.auth().currentUser : null;
+      if (!user) throw new Error("Admin sign-in required to save changes.");
+      const putWithToken = (tok) => fetch(`${RTDB_BASE}/attendanceReportCard.json?auth=${encodeURIComponent(tok)}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(state)
       });
+      let res = await putWithToken(await user.getIdToken());
+      if (res.status === 401 || res.status === 403) {
+        res = await putWithToken(await user.getIdToken(true));
+      }
       if (!res.ok) throw new Error(`Firebase save failed (${res.status})`);
     }
 
@@ -1255,7 +1260,7 @@
 
     async function loadInitialData() {
       try {
-        const res = await fetch(`${RTDB_BASE}/attendanceReportCard.json?auth=${FIREBASE_SECRET_KEY}`);
+        const res = await fetch(`${RTDB_BASE}/attendanceReportCard.json`);
         if (res.ok) {
           const data = await res.json();
           if (data && data.members) {
@@ -1367,8 +1372,8 @@
 
       try {
         const [schedRes, plannerRes] = await Promise.allSettled([
-          fetch(`${RTDB_BASE}/officialSchedule.json?auth=${FIREBASE_SECRET_KEY}`),
-          fetch(`${RTDB_BASE}/seasonPlanner/moviesByDate.json?auth=${FIREBASE_SECRET_KEY}`)
+          fetch(`${RTDB_BASE}/officialSchedule.json`),
+          fetch(`${RTDB_BASE}/seasonPlanner/moviesByDate.json`)
         ]);
         if (schedRes.status === "fulfilled" && schedRes.value.ok) {
           const schedData = await schedRes.value.json();

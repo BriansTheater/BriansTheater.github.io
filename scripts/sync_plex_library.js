@@ -7,7 +7,8 @@
 const fs = require('fs');
 const path = require('path');
 
-const FIREBASE_INDEX_URL = 'https://brianstheater-default-rtdb.firebaseio.com/theaterSync/plexLibraryIndex.json?auth=VHTpghPbEcnrEoLsspt9h2XwXh63r6pPchCLEymd';
+const THEATER_FIREBASE_SECRET = String(process.env.THEATER_FIREBASE_SECRET || '').trim();
+const FIREBASE_INDEX_BASE_URL = 'https://brianstheater-default-rtdb.firebaseio.com/theaterSync/plexLibraryIndex.json';
 const CONFIG_PATH = path.join(__dirname, 'plex_sync_config.json');
 
 function loadConfig() {
@@ -46,6 +47,10 @@ async function plexGetJson(url, token) {
 }
 
 (async () => {
+  if (!THEATER_FIREBASE_SECRET) {
+    console.error('Missing THEATER_FIREBASE_SECRET environment variable. Set THEATER_FIREBASE_SECRET before running this script.');
+    process.exit(1);
+  }
   const { plexUrl, plexToken } = loadConfig();
   if (!plexToken) {
     console.error('Missing PLEX_TOKEN. Set PLEX_TOKEN env var or create scripts/plex_sync_config.json');
@@ -82,7 +87,7 @@ async function plexGetJson(url, token) {
   };
 
   console.log(`Uploading ${items.length} Plex titles to Firebase RTDB...`);
-  const fbRes = await fetch(FIREBASE_INDEX_URL, {
+  const fbRes = await fetch(`${FIREBASE_INDEX_BASE_URL}?auth=${encodeURIComponent(THEATER_FIREBASE_SECRET)}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload)

@@ -1390,9 +1390,36 @@
   <script src="audio/leprechaun_voice_data.js"></script>
   <script src="audio/turkey_scream_data.js"></script>
   <script>
-    const FIREBASE_RTDB_URL = "https://brianstheater-default-rtdb.firebaseio.com/theaterSync.json";
-    const FIREBASE_SECRET_KEY = "VHTpghPbEcnrEoLsspt9h2XwXh63r6pPchCLEymd";
+    const FIREBASE_RTDB_BASE = "https://brianstheater-default-rtdb.firebaseio.com/theaterSync";
+    const TWITCH_PUBLIC_KEYS = [
+      "cinema", "officialSchedule", "schedule", "seasonPlanner",
+      "doorMode", "seasonalTheme", "spotifyLive", "spotifyJam",
+      "spotifyPlaylist", "savedPlaylists", "moviePosters", "movieTrailers",
+      "trailerEnabled", "trailerPreviewForced", "trailerUpdate", "nowPlaying",
+      "nextPoster", "nextTitle", "nextStartMs"
+    ];
+    async function getTwitchAdminIdToken(forceRefresh = false) {
+      try {
+        const user = (typeof firebase !== "undefined" && firebase.auth) ? firebase.auth().currentUser : null;
+        return user ? await user.getIdToken(forceRefresh) : null;
+      } catch (e) { return null; }
+    }
+    async function twitchAdminPut(path, bodyObj) {
+      const tok = await getTwitchAdminIdToken(false);
+      if (!tok) return;
+      const send = (t) => fetch(`${FIREBASE_RTDB_BASE}/${path}.json?auth=${encodeURIComponent(t)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(bodyObj)
+      });
+      let res = await send(tok);
+      if (res.status === 401 || res.status === 403) {
+        const fresh = await getTwitchAdminIdToken(true);
+        if (fresh) await send(fresh);
+      }
+    }
     let eventSource = null;
+    let twitchSseStreams = [];
     let lastKnownPayload = {};
 
     const DEFAULT_FALLBACK_POSTER = "https://image.tmdb.org/t/p/w780/x6rHcQFiYcczLQPrmxXPAicm54E.jpg";
@@ -5953,26 +5980,34 @@
         }
       } catch(e) {}
 
-      // Smart Fallback Polling: Only poll if the real-time SSE stream is disconnected or on initial force
+      // Smart Fallback Polling: Fetch public theaterSync child nodes in parallel (no secret needed)
       async function pollFirebaseHeartbeat(force = false) {
-        // If SSE stream is active and open, skip HTTP fetch to eliminate redundant network bandwidth
-        if (!force && eventSource && eventSource.readyState === EventSource.OPEN) {
+        if (!force && twitchSseStreams.length > 0 && twitchSseStreams.every(es => es && es.readyState === EventSource.OPEN)) {
           return;
         }
         try {
-          const res = await fetch(`${FIREBASE_RTDB_URL}?_t=${Date.now()}`, { cache: 'no-store' });
-          if (res.ok) {
-            const data = await res.json();
-            if (data) {
-              applySyncPayload(data);
-              if (data.spotifyLive) {
-                setSpotifyLiveState(data.spotifyLive);
-              } else if (data.spotifyPlaylist) {
-                setSpotifyPlaylist(data.spotifyPlaylist.resource, data.spotifyPlaylist.name);
-              }
-              if (data.savedPlaylists && Array.isArray(data.savedPlaylists) && typeof savePlaylistsToStorage === 'function') {
-                savePlaylistsToStorage(data.savedPlaylists, false);
-              }
+          const results = await Promise.allSettled(
+            TWITCH_PUBLIC_KEYS.map(k =>
+              fetch(`${FIREBASE_RTDB_BASE}/${k}.json?_t=${Date.now()}`, { cache: 'no-store' })
+                .then(r => r.ok ? r.json() : undefined)
+                .then(v => [k, v])
+            )
+          );
+          const data = {};
+          for (const r of results) {
+            if (r.status === 'fulfilled' && r.value && r.value[1] !== undefined && r.value[1] !== null) {
+              data[r.value[0]] = r.value[1];
+            }
+          }
+          if (Object.keys(data).length > 0) {
+            applySyncPayload(data);
+            if (data.spotifyLive) {
+              setSpotifyLiveState(data.spotifyLive);
+            } else if (data.spotifyPlaylist) {
+              setSpotifyPlaylist(data.spotifyPlaylist.resource, data.spotifyPlaylist.name);
+            }
+            if (data.savedPlaylists && Array.isArray(data.savedPlaylists) && typeof savePlaylistsToStorage === 'function') {
+              savePlaylistsToStorage(data.savedPlaylists, false);
             }
           }
         } catch(err) {
@@ -5982,19 +6017,48 @@
 
       window.pollFirebaseHeartbeat = pollFirebaseHeartbeat;
 
-      // 1. Fallback watchdog interval for OBS (only fetches if SSE is disconnected)
-      setTimeout(() => pollFirebaseHeartbeat(false), 4000);
+      // 1. Initial public data load + fallback watchdog interval for OBS
+      pollFirebaseHeartbeat(true);
       setInterval(() => pollFirebaseHeartbeat(false), 60000);
       initLocalObsSpotifyAuth();
 
-      // 2. Persistent Real-Time SSE Stream with auto-reconnection
+      // 2. Persistent Real-Time SSE Streams on public child nodes
       let sseReconnectTimer = null;
       function connectSSE() {
         try {
-          if (eventSource) {
-            try { eventSource.close(); } catch(e) {}
-          }
-          eventSource = new EventSource(FIREBASE_RTDB_URL);
+          twitchSseStreams.forEach(es => { try { es.close(); } catch(e) {} });
+          twitchSseStreams = [];
+          eventSource = null;
+          const liveKeys = ['spotifyLive', 'spotifyJam', 'seasonalTheme', 'doorMode', 'officialSchedule'];
+          liveKeys.forEach((key) => {
+            const es = new EventSource(`${FIREBASE_RTDB_BASE}/${key}.json`);
+            es.addEventListener('put', (ev) => {
+              try {
+                const payload = JSON.parse(ev.data);
+                if (!payload) return;
+                const subPath = payload.path === '/' ? `/${key}` : `/${key}${payload.path}`;
+                handleFirebaseSsePayload({ path: subPath, data: payload.data }, false);
+              } catch (_) {}
+            });
+            es.addEventListener('patch', (ev) => {
+              try {
+                const payload = JSON.parse(ev.data);
+                if (!payload) return;
+                const subPath = payload.path === '/' ? `/${key}` : `/${key}${payload.path}`;
+                handleFirebaseSsePayload({ path: subPath, data: payload.data }, true);
+              } catch (_) {}
+            });
+            es.onerror = () => {
+              if (!sseReconnectTimer) {
+                sseReconnectTimer = setTimeout(() => {
+                  sseReconnectTimer = null;
+                  connectSSE();
+                }, 10000);
+              }
+            };
+            twitchSseStreams.push(es);
+          });
+          eventSource = twitchSseStreams[0] || null;
 
           function handleFirebaseSsePayload(payload, isPatch = false) {
             if (!payload) return;
@@ -6081,34 +6145,6 @@
               applySyncPayload(d);
             }
           }
-
-          eventSource.addEventListener('put', (event) => {
-            try {
-              handleFirebaseSsePayload(JSON.parse(event.data), false);
-            } catch(e) {}
-          });
-
-          eventSource.addEventListener('patch', (event) => {
-            try {
-              handleFirebaseSsePayload(JSON.parse(event.data), true);
-            } catch(e) {}
-          });
-
-          eventSource.onerror = () => {
-            if (!sseReconnectTimer) {
-              sseReconnectTimer = setTimeout(() => {
-                sseReconnectTimer = null;
-                connectSSE();
-              }, 5000);
-            }
-          };
-
-          eventSource.onopen = () => {
-            if (sseReconnectTimer) {
-              clearTimeout(sseReconnectTimer);
-              sseReconnectTimer = null;
-            }
-          };
         } catch(err) {
           if (!sseReconnectTimer) {
             sseReconnectTimer = setTimeout(() => {
@@ -6153,13 +6189,9 @@
       renderSavedPlaylistButtons();
 
       if (syncRemote) {
-        // Sync to Firebase RTDB
+        // Sync to Firebase RTDB (authenticated admin only)
         try {
-          fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/savedPlaylists.json?auth=${FIREBASE_SECRET_KEY}`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(playlists)
-          }).catch(() => {});
+          twitchAdminPut('savedPlaylists', playlists).catch(() => {});
         } catch(e) {}
 
         // Broadcast to shared channel across open tabs
@@ -6891,11 +6923,7 @@
         _lastTwitchSpotifySig = sig;
         _lastTwitchSpotifyPushMs = nowMs;
 
-        await fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/spotifyLive.json?auth=${FIREBASE_SECRET_KEY}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
+        await twitchAdminPut('spotifyLive', payload);
       } catch(e) {}
     }
 
@@ -7690,18 +7718,14 @@
       } catch(e) {}
 
       try {
-        await fetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/seasonalTheme.json?auth=${FIREBASE_SECRET_KEY}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            theme: themeToSave,
-            bgmTrack: bgmTrack,
-            universalAudio: universalAudio,
-            sceneDemoMode: liveDemoMode,
-            sceneVariantMap: liveVariantMap,
-            showTheaterTitle: showTheaterTitle,
-            updatedAt: nowTs
-          })
+        await twitchAdminPut('seasonalTheme', {
+          theme: themeToSave,
+          bgmTrack: bgmTrack,
+          universalAudio: universalAudio,
+          sceneDemoMode: liveDemoMode,
+          sceneVariantMap: liveVariantMap,
+          showTheaterTitle: showTheaterTitle,
+          updatedAt: nowTs
         });
       } catch(e) {}
 
@@ -7717,7 +7741,7 @@
     // ==========================================
     // 5. AUTOMATIC VERSION UPDATE DETECTOR
     // ==========================================
-    const TWITCH_OVERLAY_VERSION = "4.12.0";
+    const TWITCH_OVERLAY_VERSION = "4.12.1";
     window.TWITCH_OVERLAY_VERSION = TWITCH_OVERLAY_VERSION;
     let isCheckingForOverlayUpdate = false;
 

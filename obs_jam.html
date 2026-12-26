@@ -895,19 +895,18 @@
 
     <!-- Compact Sync Footer -->
     <footer class="dock-footer" style="justify-content: center; font-size: 0.64rem; opacity: 0.72;">
-      <span id="syncFooterText">v4.12.0 • Connecting to Firebase...</span>
+      <span id="syncFooterText">v4.12.1 • Connecting to Firebase...</span>
     </footer>
   </main>
 
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script>
-    const OBS_JAM_VERSION = "4.12.0";
+    const OBS_JAM_VERSION = "4.12.1";
     window.OBS_JAM_VERSION = OBS_JAM_VERSION;
 
     const FIREBASE_JAM_ENDPOINT = "https://brianstheater-default-rtdb.firebaseio.com/theaterSync/spotifyJam.json";
     const FIREBASE_AUTH_CHECK_ENDPOINT = "https://brianstheater-default-rtdb.firebaseio.com/accountQuota.json";
-    const FIREBASE_SECRET_KEY = "VHTpghPbEcnrEoLsspt9h2XwXh63r6pPchCLEymd";
     const JAM_REDIRECT_LINK = "https://brianstheater.web.app/jam/";
     const JAM_QR_TARGET_URL = "https://brianstheater.web.app/jam";
     const DEFAULT_DISPLAY_URL = "brianstheater.web.app/jam";
@@ -1016,10 +1015,10 @@
     function persistAuthSession(session) {
       authSession = Object.assign({ unlocked: false, authKey: "", method: "", email: "" }, session || {});
       try {
-        if (authSession.unlocked && authSession.authKey) {
+        if (authSession.unlocked && (authSession.authKey || authSession.method === "google")) {
           localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({
             unlocked: true,
-            authKey: authSession.authKey,
+            authKey: authSession.authKey || "",
             method: authSession.method || "key",
             email: authSession.email || "",
             unlockedAt: Date.now()
@@ -1084,15 +1083,9 @@
         const res = await fetch(`${FIREBASE_AUTH_CHECK_ENDPOINT}?auth=${encodeURIComponent(key)}&shallow=true`, {
           cache: "no-store"
         });
-        if (res.ok) {
-          valid = true;
-        } else if (res.status === 401 || res.status === 403) {
-          valid = false;
-        } else if (key === FIREBASE_SECRET_KEY) {
-          valid = true;
-        }
+        valid = res.ok;
       } catch (_) {
-        valid = key === FIREBASE_SECRET_KEY;
+        valid = false;
       } finally {
         if (btnAdminUnlockEl) btnAdminUnlockEl.disabled = false;
       }
@@ -1126,13 +1119,13 @@
         auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
         auth.getRedirectResult().then((res) => {
           if (res && res.user && isAuthorizedGoogleUser(res.user)) {
-            persistAuthSession({ unlocked: true, authKey: FIREBASE_SECRET_KEY, method: "google", email: res.user.email });
+            persistAuthSession({ unlocked: true, authKey: "", method: "google", email: res.user.email });
             showToast(`Unlocked as ${res.user.email}`, "success");
           }
         }).catch(() => {});
         auth.onAuthStateChanged((user) => {
           if (user && isAuthorizedGoogleUser(user) && !authSession.unlocked) {
-            persistAuthSession({ unlocked: true, authKey: FIREBASE_SECRET_KEY, method: "google", email: user.email });
+            persistAuthSession({ unlocked: true, authKey: "", method: "google", email: user.email });
           }
         });
       } catch (_) {}
@@ -1158,7 +1151,7 @@
             showAuthError(`Unauthorized Google account: ${result.user.email || "unknown"}`);
             return;
           }
-          persistAuthSession({ unlocked: true, authKey: FIREBASE_SECRET_KEY, method: "google", email: result.user.email });
+          persistAuthSession({ unlocked: true, authKey: "", method: "google", email: result.user.email });
           showToast(`Unlocked as ${result.user.email}`, "success");
         }
       } catch (err) {
@@ -1288,8 +1281,16 @@
       updateFooterText();
     }
 
+    async function resolveObsJamAuthToken(forceRefresh = false) {
+      if (authSession.method === "google" && typeof firebase !== "undefined" && firebase.auth && firebase.auth().currentUser) {
+        return firebase.auth().currentUser.getIdToken(forceRefresh);
+      }
+      return authSession.authKey || "";
+    }
+
     async function persistJamPayload(nextPayload, successMessage) {
-      if (!authSession.unlocked || !authSession.authKey) {
+      const authToken = await resolveObsJamAuthToken(false);
+      if (!authSession.unlocked || !authToken) {
         setControlsLockedState(true);
         showToast("Unlock Admin controls first.", "warn");
         adminKeyInputEl?.focus();
@@ -1299,11 +1300,16 @@
       isSaving = true;
 
       try {
-        const res = await fetch(`${FIREBASE_JAM_ENDPOINT}?auth=${encodeURIComponent(authSession.authKey)}`, {
+        const sendPut = (tok) => fetch(`${FIREBASE_JAM_ENDPOINT}?auth=${encodeURIComponent(tok)}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(nextPayload)
         });
+        let res = await sendPut(authToken);
+        if ((res.status === 401 || res.status === 403) && authSession.method === "google") {
+          const freshTok = await resolveObsJamAuthToken(true);
+          if (freshTok) res = await sendPut(freshTok);
+        }
         if (res.status === 401 || res.status === 403) {
           persistAuthSession({ unlocked: false, authKey: "", method: "", email: "" });
           showAuthError("Admin Key rejected by Firebase. Re-enter a valid key.");

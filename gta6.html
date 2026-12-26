@@ -436,10 +436,9 @@
   </div>
 
   <script>
-    const GTA6_OVERLAY_VERSION = "4.12.0";
+    const GTA6_OVERLAY_VERSION = "4.12.1";
     window.GTA6_OVERLAY_VERSION = GTA6_OVERLAY_VERSION;
     const FIREBASE_GTA6_URL = "https://brianstheater-default-rtdb.firebaseio.com/theaterSync/gta6Overlay.json";
-    const FIREBASE_SECRET_KEY = "VHTpghPbEcnrEoLsspt9h2XwXh63r6pPchCLEymd";
     const GTA_STORAGE_KEY = "brian_gta6_overlay_config_v1";
 
     function svgDataUri(svg) {
@@ -1081,11 +1080,15 @@
       }
 
       try {
-        await fetch(`${FIREBASE_GTA6_URL}?auth=${FIREBASE_SECRET_KEY}`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(gtaState)
-        });
+        const user = (typeof firebase !== "undefined" && firebase.auth) ? firebase.auth().currentUser : null;
+        if (user) {
+          const idToken = await user.getIdToken();
+          await fetch(`${FIREBASE_GTA6_URL}?auth=${encodeURIComponent(idToken)}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(gtaState)
+          });
+        }
       } catch(e) {}
 
       if (lbl) {

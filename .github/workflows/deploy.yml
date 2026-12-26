@@ -1,0 +1,76 @@
+name: Deploy Brian's Theater to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Stage public site files into _site
+        run: |
+          rm -rf _site
+          mkdir -p _site
+          rsync -av \
+            --exclude='.git' \
+            --exclude='.git/**' \
+            --exclude='.github' \
+            --exclude='.github/**' \
+            --exclude='.firebase' \
+            --exclude='.firebase/**' \
+            --exclude='.firebaserc' \
+            --exclude='.gitignore' \
+            --exclude='scripts' \
+            --exclude='scripts/**' \
+            --exclude='sheets_backend' \
+            --exclude='sheets_backend/**' \
+            --exclude='bot' \
+            --exclude='bot/**' \
+            --exclude='backups' \
+            --exclude='backups/**' \
+            --exclude='scratch' \
+            --exclude='scratch/**' \
+            --exclude='node_modules' \
+            --exclude='node_modules/**' \
+            --exclude='movie picker' \
+            --exclude='movie picker/**' \
+            --exclude='database.rules.json' \
+            --exclude='firebase.json' \
+            --exclude='package.json' \
+            --exclude='package-lock.json' \
+            --exclude='CHANGELOG.md' \
+            --exclude='README.md' \
+            --exclude='task.md' \
+            --exclude='*.bat' \
+            --exclude='_site' \
+            ./ _site/
+          touch _site/.nojekyll
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '_site'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
