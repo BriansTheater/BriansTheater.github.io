@@ -8,7 +8,7 @@
     },
     "tvWatchlist": {
       ".read": true,
-      ".write": false
+      ".write": "auth != null && auth.token.email_verified === true && (auth.token.email == 'briandivacox@gmail.com' || auth.token.email == 'brian@brianstheater.com' || auth.token.email == 'brian.diva.cox@gmail.com')"
     },
     "theaterArchive": {
       ".read": true,
@@ -75,6 +75,10 @@
       "cinema": {
         ".read": true,
         ".write": "auth != null && (auth.token.email == 'briandivacox@gmail.com' || auth.token.email == 'brian@brianstheater.com' || auth.token.email == 'brian.diva.cox@gmail.com')"
+      },
+      "cinemarkTracker": {
+        ".read": true,
+        ".write": "auth != null && auth.token.email_verified === true && (auth.token.email == 'briandivacox@gmail.com' || auth.token.email == 'brian@brianstheater.com' || auth.token.email == 'brian.diva.cox@gmail.com')"
       }
     }
   }
