@@ -317,7 +317,7 @@
   </div>
 
   <script>
-    const REPORT_CARD_VERSION = "4.12.1";
+    const REPORT_CARD_VERSION = "4.12.2";
     const RTDB_BASE = "https://brianstheater-default-rtdb.firebaseio.com/theaterSync";
     const AUTHORIZED_ADMIN_EMAILS = [
       "briandivacox@gmail.com",
@@ -1420,7 +1420,7 @@
         authInstance = firebase.auth();
         authInstance.onAuthStateChanged(user => {
           const email = (user?.email || "").toLowerCase().trim();
-          isAdmin = Boolean(email && AUTHORIZED_ADMIN_EMAILS.some(e => e.toLowerCase() === email));
+          isAdmin = Boolean(user && user.emailVerified === true && email && AUTHORIZED_ADMIN_EMAILS.some(e => e.toLowerCase() === email));
           updateAdminUI();
           renderAll();
         });

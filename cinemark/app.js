@@ -1,7 +1,7 @@
-// Cinemark 2026 Movie & Concessions Tracker v2.0.0 — Vanilla ES Module
+// Cinemark 2026 Movie & Concessions Tracker v2.0.1 — Vanilla ES Module
 import { DEFAULT_DATA } from "./default-data.js";
 
-const APP_VERSION = "2.0.0";
+const APP_VERSION = "2.0.1";
 const STORAGE_KEY = "cinemark_2026_tracker_data";
 const ADMIN_HINT_KEY = "cinemark_admin_session_hint";
 const RELOAD_GUARD_KEY = "cinemark_last_auto_reload_ts";
@@ -186,6 +186,7 @@ async function handleSignOut() {
 }
 
 async function fetchLiveCloudData(silent = true) {
+  if (!silent && !state.isAdmin) { showToast("Admin sign-in required."); state.modal = { type: "admin" }; return renderModal(); }
   try {
     const r = await fetch(`${RTDB_URL}?t=${Date.now()}`, { cache: "no-store" });
     if (!r.ok) throw new Error(r.status);
@@ -461,8 +462,13 @@ function renderModal() {
 
   if (type === "admin") {
     const u = state.currentUser;
-    body = `${hdr(state.isAdmin ? "unlock" : "lock", "Admin Controls")}${u ? `<div class="admin-profile-card">${u.photoURL && /^https:\/\//i.test(u.photoURL) ? `<img class="admin-avatar" src="${escapeHtml(u.photoURL)}" alt="">` : ""}<div style="min-width:0"><div style="font-weight:800;font-size:.9rem">${escapeHtml(u.displayName || "Signed In")}</div><div class="muted" style="font-size:.76rem;overflow:hidden;text-overflow:ellipsis">${escapeHtml(u.email || "")}</div><div style="margin-top:4px">${state.isAdmin ? '<span class="badge badge-fee">Authorized Admin (Firebase Auth)</span>' : '<span class="badge badge-neutral">View-Only Account</span>'}</div></div></div><div class="form-stack">${state.isAdmin ? `<button type="button" class="btn btn-primary" data-action="open-add">${icon("plus", 15)} Log New Visit</button>` : ""}<button type="button" class="btn" data-action="refresh-cloud">${icon("sync", 15)} Sync From Cloud</button><button type="button" class="btn" data-action="export-json">${icon("dl", 15)} Export JSON Backup</button><button type="button" class="btn btn-danger" data-action="sign-out">Sign Out</button></div>`
-      : `<p class="muted mt" style="font-size:.83rem">Public view is read-only. Sign in with an authorized Google admin account to add, edit, or delete visits using verified Firebase ID tokens.</p><div class="form-stack"><button type="button" id="googleSignInBtn" class="btn btn-primary" data-action="google-signin"${state.authLoading ? " disabled" : ""}>${state.authLoading ? "Signing in…" : "Sign In with Google"}</button><button type="button" class="btn" data-action="refresh-cloud">${icon("sync", 15)} Refresh Cloud Data</button><button type="button" class="btn" data-action="export-json">${icon("dl", 15)} Export JSON Backup</button></div>`}<div class="modal-footer"><span class="dim" style="font-size:.72rem;margin-right:auto">v${APP_VERSION} • ${escapeHtml(state.dataSource)}</span><button type="button" class="btn btn-sm" data-action="close-modal">Close</button></div>`;
+    const actions = u
+      ? (state.isAdmin
+        ? `<button type="button" class="btn btn-primary" data-action="open-add">${icon("plus", 15)} Log New Visit</button><button type="button" class="btn" data-action="refresh-cloud">${icon("sync", 15)} Sync From Cloud</button><button type="button" class="btn" data-action="export-json">${icon("dl", 15)} Export JSON Backup</button><button type="button" class="btn btn-danger" data-action="sign-out">Sign Out</button>`
+        : `<button type="button" class="btn btn-danger" data-action="sign-out">Sign Out</button>`)
+      : `<button type="button" id="googleSignInBtn" class="btn btn-primary" data-action="google-signin"${state.authLoading ? " disabled" : ""}>${state.authLoading ? "Signing in…" : "Sign In with Google"}</button>`;
+    body = `${hdr(state.isAdmin ? "unlock" : "lock", "Admin Controls")}${u ? `<div class="admin-profile-card">${u.photoURL && /^https:\/\//i.test(u.photoURL) ? `<img class="admin-avatar" src="${escapeHtml(u.photoURL)}" alt="">` : ""}<div style="min-width:0"><div style="font-weight:800;font-size:.9rem">${escapeHtml(u.displayName || "Signed In")}</div><div class="muted" style="font-size:.76rem;overflow:hidden;text-overflow:ellipsis">${escapeHtml(u.email || "")}</div><div style="margin-top:4px">${state.isAdmin ? '<span class="badge badge-fee">Authorized Admin (Firebase Auth)</span>' : '<span class="badge badge-neutral">View-Only Account</span>'}</div></div></div><div class="form-stack">${actions}</div>`
+      : `<p class="muted mt" style="font-size:.83rem">Public view is read-only. Sign in with an authorized Google admin account to add, edit, or delete visits using verified Firebase ID tokens.</p><div class="form-stack">${actions}</div>`}<div class="modal-footer"><span class="dim" style="font-size:.72rem;margin-right:auto">v${APP_VERSION} • ${escapeHtml(state.dataSource)}</span><button type="button" class="btn btn-sm" data-action="close-modal">Close</button></div>`;
   } else if (type === "add" || (type === "edit" && payload)) {
     const isEd = type === "edit", p = payload || {}, cat = p.category || "Movie", px = isEd ? "edit" : "add";
     const cOpts = ["Movie", "Food", "After 10pm", "Movie Club fee", "Offer", "Cancel"].map((o) => `<option value="${o}"${String(cat).toLowerCase() === o.toLowerCase() ? " selected" : ""}>${o}</option>`).join("");
@@ -510,6 +516,7 @@ async function deleteActivity(idx) {
 }
 
 function exportBackupJson() {
+  if (!state.isAdmin) { showToast("Admin sign-in required."); state.modal = { type: "admin" }; return renderModal(); }
   try {
     const url = URL.createObjectURL(new Blob([JSON.stringify(state.sheetData, null, 2)], { type: "application/json" }));
     const a = Object.assign(document.createElement("a"), { href: url, download: `cinemark_2026_backup_${new Date().toISOString().slice(0, 10)}.json` });
@@ -557,8 +564,14 @@ function handleAction(el, ev) {
   }
   if (a === "google-signin") return handleGoogleSignIn();
   if (a === "sign-out") return handleSignOut();
-  if (a === "refresh-cloud") return fetchLiveCloudData(false);
-  if (a === "export-json") return exportBackupJson();
+  if (a === "refresh-cloud") {
+    if (!state.isAdmin) { showToast("Admin sign-in required."); state.modal = { type: "admin" }; return renderModal(); }
+    return fetchLiveCloudData(false);
+  }
+  if (a === "export-json") {
+    if (!state.isAdmin) { showToast("Admin sign-in required."); state.modal = { type: "admin" }; return renderModal(); }
+    return exportBackupJson();
+  }
   if (a === "open-add") {
     if (!state.isAdmin) { state.modal = { type: "admin" }; return renderModal(); }
     state.addFormGotSnacks = false; state.modal = { type: "add", payload: { category: "Movie" } }; return renderModal();

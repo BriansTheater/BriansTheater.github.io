@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.12.2] - 2026-12-26
+- Hid Cinemark cloud refresh and JSON export from guests.
+- Restricted Cinemark view-only accounts to Sign Out only.
+- Required verified Google email on Report Card admin check.
+- Synced app, Report Card, Cinemark, and overlay versions.
+
 ## [4.12.1] - 2026-12-26
 - Blocked .git and internal files on Firebase and GitHub.
 - Scrubbed hardcoded Firebase database secret from all client pages.

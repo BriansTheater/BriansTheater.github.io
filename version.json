@@ -1,13 +1,12 @@
 {
-  "version": "4.12.1",
+  "version": "4.12.2",
   "releaseDate": "2026-12-26",
-  "title": "Brian's Theater v4.12.1",
+  "title": "Brian's Theater v4.12.2",
   "forceReload": true,
   "notes": [
-    "Blocked .git and internal files on Firebase and GitHub.",
-    "Scrubbed hardcoded Firebase database secret from all client pages.",
-    "Switched admin writes to verified Firebase Auth ID tokens.",
-    "Removed unauthenticated doorMode write bypass in database rules.",
-    "Locked plexUsers and plexRequests reads to verified admins."
+    "Hid Cinemark cloud refresh and JSON export from guests.",
+    "Restricted Cinemark view-only accounts to Sign Out only.",
+    "Required verified Google email on Report Card admin check.",
+    "Synced app, Report Card, Cinemark, and overlay versions."
   ]
 }

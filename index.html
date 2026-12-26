@@ -5253,7 +5253,7 @@
   <!-- 459+ Past Movies Catalog Data is dynamically hydrated asynchronously via ensurePastMoviesCatalogLoaded() without blocking initial render -->
 
   <script>
-    const APP_VERSION = "4.12.1";
+    const APP_VERSION = "4.12.2";
     window.APP_VERSION = APP_VERSION;
 
     const LAZY_IMG_PLACEHOLDER = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E";
@@ -7096,6 +7096,12 @@
 
     // App Store Style Release Notes for Brian's Theater
     const APP_STORE_RELEASES = {
+      "4.12.2": [
+        "Hid Cinemark cloud refresh and JSON export from guests.",
+        "Restricted Cinemark view-only accounts to Sign Out only.",
+        "Required verified Google email on Report Card admin check.",
+        "Synced app, Report Card, Cinemark, and overlay versions."
+      ],
       "4.12.1": [
         "Blocked .git and internal files on Firebase and GitHub.",
         "Scrubbed hardcoded Firebase database secret from all client pages.",
