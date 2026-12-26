@@ -26320,11 +26320,13 @@ Enjoy the show! 🎬✨`;
 
     async function syncPlexUsersFromFirebase(forceRefresh = false) {
       if (!forceRefresh && window.__BDC_AUTO_SLEEP__) return;
+      const token = await getAdminIdToken(false);
+      if (!isAdmin || !token) return;
       const icon = document.getElementById('plexRefreshIcon');
       if (icon) icon.classList.add('animate-spin');
 
       try {
-        const resp = await fetch('https://brianstheater-default-rtdb.firebaseio.com/theaterSync/plexUsers.json');
+        const resp = await adminRtdbFetch('https://brianstheater-default-rtdb.firebaseio.com/theaterSync/plexUsers.json');
         if (resp.ok) {
           const data = await resp.json();
           applyPlexUsersFromData(data);
