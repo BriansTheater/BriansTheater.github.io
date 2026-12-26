@@ -1,9 +1,13 @@
 {
-  "version": "4.11.99",
-  "releaseDate": "2026-12-20",
-  "title": "Brian's Theater v4.11.99",
+  "version": "4.12.0",
+  "releaseDate": "2026-12-26",
+  "title": "Brian's Theater v4.12.0",
   "forceReload": true,
   "notes": [
-    "Removed decorative Evergreen badge from Menu Days Open card."
+    "Consolidated Movie Vault filters into one clean popover button.",
+    "Moved Admin Media Studio into sleek edit modal overlay.",
+    "Cut cold load and cache bloat over ninety percent.",
+    "Fixed GTA 6 overlay reload loop and synced versions.",
+    "Hardened Firebase hosting ignores, URL safety, and chip typos."
   ]
 }

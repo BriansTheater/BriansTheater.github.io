@@ -586,7 +586,11 @@
               if (p && s.poster) p.src = s.poster;
               if (st && s.nextTitle) st.textContent = s.nextTitle;
               if (sd && s.nextDate) sd.textContent = s.nextDate;
-              if (sp && s.nextPoster) sp.src = s.nextPoster;
+              if (sp && s.nextPoster) {
+                const schedView = document.getElementById('view-schedule');
+                if (schedView && schedView.classList.contains('hidden')) sp.setAttribute('data-lazy-src', s.nextPoster);
+                else sp.src = s.nextPoster;
+              }
             });
           }
         }
@@ -879,7 +883,7 @@
         <span id="schedNextTitle">Borderlands</span>
         <span id="schedNextDate">Saturday, Sept 19, 2026 • 7:00 PM PST</span>
         <div id="schedNextPosterContainer">
-          <img id="schedNextPoster" src="https://image.tmdb.org/t/p/w780/mKOBdgaEFguADkJhfFslY7TYxIh.jpg" alt="" referrerpolicy="no-referrer" />
+          <img id="schedNextPoster" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E" data-lazy-src="https://image.tmdb.org/t/p/w780/mKOBdgaEFguADkJhfFslY7TYxIh.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" />
         </div>
         <div id="schedCountdownGrid">
           <div id="schedColDays"><div id="countDays">00</div></div>
@@ -965,75 +969,98 @@
           <p class="text-xs text-slate-400 mt-0.5">Full archive of past screenings and requested films & shows</p>
         </div>
 
-        <!-- Theater Stats Overview Bar (Top Row) -->
-        <div class="grid grid-cols-3 gap-2 sm:gap-4 p-2.5 sm:p-3 rounded-xl bg-slate-950/70 border border-slate-800/80 shadow-inner">
-          <div class="flex flex-col items-center sm:items-start px-2 py-1">
-            <span class="text-[10px] uppercase font-bold tracking-wider text-slate-400">🍿 Movies</span>
-            <span id="vaultStatMovies" class="text-sm sm:text-base font-black text-emerald-400 font-mono">467 Movies</span>
-          </div>
-          <div class="flex flex-col items-center sm:items-start px-2 py-1">
-            <span class="text-[10px] uppercase font-bold tracking-wider text-slate-400">📺 TV Shows</span>
-            <span id="vaultStatTv" class="text-sm sm:text-base font-black text-amber-400 font-mono">37 TV Shows</span>
-          </div>
-          <div class="flex flex-col items-center sm:items-start px-2 py-1">
-            <span class="text-[10px] uppercase font-bold tracking-wider text-slate-400">🗓️ Days Serving</span>
-            <span id="vaultStatDays" class="text-xs sm:text-sm font-black text-purple-300 font-mono truncate max-w-full">1 yr, 6 mos, 2 days</span>
-          </div>
-        </div>
-
-        <!-- Responsive Filter Pills (Second Row: All Types | Movies | TV & All Sources | Past | Requests) -->
-        <div class="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2 w-full">
-          <!-- Media Type Filter: All Types vs Movies vs TV Shows -->
-          <div class="grid grid-cols-3 sm:flex items-center bg-slate-950 p-1 rounded-xl border border-slate-800 shadow-inner w-full sm:w-auto">
-            <button onclick="setVaultMediaType('all')" id="vTypeAll" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-sky-500 text-slate-950 transition shadow-sm text-center">All Types</button>
-            <button onclick="setVaultMediaType('movie')" id="vTypeMovie" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 transition text-center">🎬 Movies</button>
-            <button onclick="setVaultMediaType('tv')" id="vTypeTv" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 transition text-center">📺 TV</button>
-          </div>
-
-          <!-- Source Filter: All vs Past vs Requests -->
-          <div class="grid grid-cols-3 sm:flex items-center bg-slate-950 p-1 rounded-xl border border-slate-800 shadow-inner w-full sm:w-auto">
-            <button onclick="setVaultFilter('all')" id="vTabAll" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-sky-500 text-slate-950 transition shadow-sm text-center">All Sources</button>
-            <button onclick="setVaultFilter('past')" id="vTabPast" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 transition text-center">⚡ Past</button>
-            <button onclick="setVaultFilter('request')" id="vTabReq" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 transition text-center">⏳ Requests</button>
-          </div>
-        </div>
-
-        <!-- Annual & Holiday Collections Control Hub -->
-        <div id="annualHolidayControls" class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5 p-2.5 sm:p-3 rounded-2xl bg-slate-950/80 border border-slate-800 shadow-inner">
-          <!-- Left: Year Pills (All, 2026, 2025, 2024, Older) -->
-          <div class="flex items-center gap-1.5 overflow-x-auto custom-scrollbar pb-1 sm:pb-0">
-            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider shrink-0 mr-1 hidden sm:inline">📅 Year:</span>
-            <button type="button" onclick="setVaultYearFilter('all')" id="vYear-all" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-sky-500 text-slate-950 transition shadow-sm shrink-0 active:scale-95 cursor-pointer">All Years</button>
-            <button type="button" onclick="setVaultYearFilter('2026')" id="vYear-2026" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white bg-slate-900 border border-slate-800 hover:border-slate-700 transition shrink-0 active:scale-95 cursor-pointer">2026</button>
-            <button type="button" onclick="setVaultYearFilter('2025')" id="vYear-2025" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white bg-slate-900 border border-slate-800 hover:border-slate-700 transition shrink-0 active:scale-95 cursor-pointer">2025</button>
-            <button type="button" onclick="setVaultYearFilter('2024')" id="vYear-2024" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white bg-slate-900 border border-slate-800 hover:border-slate-700 transition shrink-0 active:scale-95 cursor-pointer">2024</button>
-            <button type="button" onclick="setVaultYearFilter('older')" id="vYear-older" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white bg-slate-900 border border-slate-800 hover:border-slate-700 transition shrink-0 active:scale-95 cursor-pointer">Vintage</button>
-          </div>
-
-          <!-- Right: Holiday & Marathon Event Shortcuts -->
-          <div class="flex items-center gap-2 shrink-0 overflow-x-auto custom-scrollbar">
-            <button type="button" onclick="toggleVaultHolidayFilter('halloween')" id="vHol-halloween" title="Filter to Halloween & Horror Screenings" class="px-2.5 py-1.5 rounded-xl text-xs font-bold text-orange-400 hover:text-orange-300 bg-orange-950/40 hover:bg-orange-950/70 border border-orange-800/60 hover:border-orange-500 transition flex items-center gap-1.5 shrink-0 active:scale-95 cursor-pointer">
-              <span>🎃</span> <span>Halloween</span>
-            </button>
-            <button type="button" onclick="toggleVaultHolidayFilter('christmas')" id="vHol-christmas" title="Filter to Christmas & Holiday Screening Festival" class="px-2.5 py-1.5 rounded-xl text-xs font-bold text-emerald-400 hover:text-emerald-300 bg-emerald-950/40 hover:bg-emerald-950/70 border border-emerald-800/60 hover:border-emerald-500 transition flex items-center gap-1.5 shrink-0 active:scale-95 cursor-pointer">
-              <span>🎄</span> <span>Christmas</span>
-            </button>
-            <button type="button" onclick="toggleVaultHolidayFilter('marathon')" id="vHol-marathon" title="Show All Franchise Sagas & Movie Marathons" class="px-2.5 py-1.5 rounded-xl text-xs font-bold text-amber-400 hover:text-amber-300 bg-amber-950/40 hover:bg-amber-950/70 border border-amber-800/60 hover:border-amber-500 transition flex items-center gap-1.5 shrink-0 active:scale-95 cursor-pointer">
-              <span>⚡</span> <span>Franchise Sagas</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Search Input & Info Bar (Zero-Collision Responsive Layout) -->
+        <!-- Unified Search + Compact Filters Popover Bar -->
         <div class="flex flex-col gap-2">
-          <div class="relative flex items-center">
-            <span class="absolute left-3.5 text-slate-400 pointer-events-none text-sm">🔍</span>
-            <input type="text" id="vaultSearch" oninput="handleVaultSearchInput()" placeholder="Search movie, genre, year, or actor..." class="w-full pl-9 pr-10 py-2.5 sm:py-3 text-xs sm:text-sm rounded-xl bg-slate-950 border border-slate-700 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-400 transition">
-            <button id="vaultSearchClearBtn" onclick="clearVaultSearch()" class="hidden absolute right-3 text-slate-400 hover:text-slate-200 p-1 rounded-lg text-xs transition" title="Clear search">✕</button>
+          <div class="relative flex items-center gap-2">
+            <div class="relative flex-1 min-w-0 flex items-center">
+              <span class="absolute left-3.5 text-slate-400 pointer-events-none text-sm">🔍</span>
+              <input type="text" id="vaultSearch" oninput="handleVaultSearchInput()" placeholder="Search movie, genre, year, or actor..." class="w-full pl-9 pr-10 py-2.5 sm:py-3 text-xs sm:text-sm rounded-xl bg-slate-950 border border-slate-700 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-400 transition">
+              <button type="button" id="vaultSearchClearBtn" onclick="clearVaultSearch()" class="hidden absolute right-3 text-slate-400 hover:text-slate-200 p-1 rounded-lg text-xs transition cursor-pointer" title="Clear search">✕</button>
+            </div>
+            <button type="button" id="btnVaultFiltersToggle" onclick="toggleVaultFiltersPopover()" aria-expanded="false" aria-controls="vaultFiltersPopover" class="shrink-0 px-3.5 py-2.5 sm:py-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 hover:border-sky-400/70 text-slate-100 text-xs sm:text-sm font-bold transition flex items-center gap-1.5 shadow-sm active:scale-95 cursor-pointer whitespace-nowrap">
+              <span>🎛️</span>
+              <span>Filters</span>
+              <span id="vaultFiltersActiveBadge" class="hidden ml-0.5 px-1.5 py-0.5 rounded-full bg-sky-500 text-slate-950 text-[10px] font-black leading-none font-mono">0</span>
+            </button>
+
+            <!-- Floating Dark Frosted Filters Popover -->
+            <div id="vaultFiltersPopover" role="dialog" aria-label="Movie Vault Filters" class="hidden absolute right-0 top-full mt-2 z-40 w-full sm:w-[440px] max-w-[calc(100vw-2rem)] max-h-[75vh] overflow-y-auto custom-scrollbar rounded-2xl bg-slate-950/95 backdrop-blur-xl border border-slate-700/80 p-4 shadow-2xl flex-col gap-3.5">
+              <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                <span class="text-xs font-black uppercase tracking-wider text-sky-300 flex items-center gap-1.5">
+                  <span>🎛️</span> <span>Filter Vault</span>
+                </span>
+                <button type="button" onclick="toggleVaultFiltersPopover(false)" class="text-slate-400 hover:text-white text-xs px-2 py-0.5 rounded-lg hover:bg-slate-800 transition cursor-pointer" aria-label="Close filters">✕</button>
+              </div>
+
+              <!-- 1. Media Type -->
+              <div class="flex flex-col gap-1.5">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Media Type</span>
+                <div class="grid grid-cols-3 items-center bg-slate-900 p-1 rounded-xl border border-slate-800 gap-1">
+                  <button type="button" onclick="setVaultMediaType('all')" id="vTypeAll" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-sky-500 text-slate-950 transition shadow-sm text-center cursor-pointer">All Types</button>
+                  <button type="button" onclick="setVaultMediaType('movie')" id="vTypeMovie" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 transition text-center cursor-pointer">🎬 Movies</button>
+                  <button type="button" onclick="setVaultMediaType('tv')" id="vTypeTv" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 transition text-center cursor-pointer">📺 TV</button>
+                </div>
+              </div>
+
+              <!-- 2. Source -->
+              <div class="flex flex-col gap-1.5">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Source</span>
+                <div class="grid grid-cols-3 items-center bg-slate-900 p-1 rounded-xl border border-slate-800 gap-1">
+                  <button type="button" onclick="setVaultFilter('all')" id="vTabAll" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-sky-500 text-slate-950 transition shadow-sm text-center cursor-pointer">All Sources</button>
+                  <button type="button" onclick="setVaultFilter('past')" id="vTabPast" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 transition text-center cursor-pointer">⚡ Past</button>
+                  <button type="button" onclick="setVaultFilter('request')" id="vTabReq" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 transition text-center cursor-pointer">⏳ Requests</button>
+                </div>
+              </div>
+
+              <!-- 3. Year -->
+              <div id="annualHolidayControls" class="flex flex-col gap-3">
+                <div class="flex flex-col gap-1.5">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">📅 Screening Year</span>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" onclick="setVaultYearFilter('all')" id="vYear-all" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-sky-500 text-slate-950 transition shadow-sm shrink-0 active:scale-95 cursor-pointer">All Years</button>
+                    <button type="button" onclick="setVaultYearFilter('2026')" id="vYear-2026" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white bg-slate-900 border border-slate-800 hover:border-slate-700 transition shrink-0 active:scale-95 cursor-pointer">2026</button>
+                    <button type="button" onclick="setVaultYearFilter('2025')" id="vYear-2025" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white bg-slate-900 border border-slate-800 hover:border-slate-700 transition shrink-0 active:scale-95 cursor-pointer">2025</button>
+                    <button type="button" onclick="setVaultYearFilter('2024')" id="vYear-2024" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white bg-slate-900 border border-slate-800 hover:border-slate-700 transition shrink-0 active:scale-95 cursor-pointer">2024</button>
+                    <button type="button" onclick="setVaultYearFilter('older')" id="vYear-older" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white bg-slate-900 border border-slate-800 hover:border-slate-700 transition shrink-0 active:scale-95 cursor-pointer">Vintage</button>
+                  </div>
+                </div>
+
+                <!-- 4. Collections -->
+                <div class="flex flex-col gap-1.5">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Collections &amp; Events</span>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="toggleVaultHolidayFilter('halloween')" id="vHol-halloween" title="Filter to Halloween & Horror Screenings" class="px-2.5 py-1.5 rounded-xl text-xs font-bold text-orange-400 hover:text-orange-300 bg-orange-950/40 hover:bg-orange-950/70 border border-orange-800/60 hover:border-orange-500 transition flex items-center gap-1.5 shrink-0 active:scale-95 cursor-pointer">
+                      <span>🎃</span> <span>Halloween</span>
+                    </button>
+                    <button type="button" onclick="toggleVaultHolidayFilter('christmas')" id="vHol-christmas" title="Filter to Christmas & Holiday Screening Festival" class="px-2.5 py-1.5 rounded-xl text-xs font-bold text-emerald-400 hover:text-emerald-300 bg-emerald-950/40 hover:bg-emerald-950/70 border border-emerald-800/60 hover:border-emerald-500 transition flex items-center gap-1.5 shrink-0 active:scale-95 cursor-pointer">
+                      <span>🎄</span> <span>Christmas</span>
+                    </button>
+                    <button type="button" onclick="toggleVaultHolidayFilter('marathon')" id="vHol-marathon" title="Show All Franchise Sagas & Movie Marathons" class="px-2.5 py-1.5 rounded-xl text-xs font-bold text-amber-400 hover:text-amber-300 bg-amber-950/40 hover:bg-amber-950/70 border border-amber-800/60 hover:border-amber-500 transition flex items-center gap-1.5 shrink-0 active:scale-95 cursor-pointer">
+                      <span>⚡</span> <span>Franchise Sagas</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 5. Popover Footer -->
+              <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-800">
+                <button type="button" onclick="resetAllVaultFilters()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-rose-300 border border-slate-700 text-xs font-semibold transition cursor-pointer">
+                  Reset All Filters
+                </button>
+                <button type="button" onclick="toggleVaultFiltersPopover(false)" class="px-4 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-black transition shadow-sm cursor-pointer">
+                  Done
+                </button>
+              </div>
+            </div>
           </div>
-          <div class="flex items-center justify-between px-1 text-[11px] sm:text-xs text-slate-400 font-mono">
-            <span id="vaultCount">Loading library...</span>
-            <span id="vaultFilterStatus" class="text-sky-400/90 font-medium">All Types • All Sources</span>
+
+          <!-- Compact Status & Active Filter Chips Row -->
+          <div class="flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] sm:text-xs text-slate-400 font-mono">
+            <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+              <span id="vaultCount">Loading library...</span>
+              <div id="vaultActiveFilterChips" class="flex flex-wrap items-center gap-1.5"></div>
+            </div>
+            <span id="vaultFilterStatus" class="text-sky-400/90 font-medium text-[11px]">All Types • All Sources</span>
           </div>
         </div>
 
@@ -1045,8 +1072,8 @@
     <!-- TAB 4: 📝 REQUEST -->
     <div id="view-requests" class="tab-view hidden flex flex-col gap-6 max-w-3xl mx-auto w-full">
 
-      <!-- Header & Google Form Toggle -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-1">
+      <!-- Header -->
+      <div class="flex items-center justify-between gap-3 px-1">
         <div class="flex items-center gap-3">
           <div class="w-11 h-11 rounded-2xl brand-morphic-gradient p-0.5 shadow-lg flex items-center justify-center text-slate-950 font-black text-xl shrink-0 shadow-teal-500/20">
             🍿
@@ -1055,14 +1082,6 @@
             <h2 class="text-lg sm:text-xl font-black uppercase tracking-wider brand-morphic-text m-0 leading-tight">Movie Requests</h2>
             <p class="text-xs text-slate-400 mt-0.5">Suggest films & shows directly to Brian for upcoming screening nights</p>
           </div>
-        </div>
-        <div class="flex items-center gap-2">
-          <button type="button" id="btnToggleRawGoogleForm" onclick="toggleRawGoogleFormView()" class="px-3.5 py-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 text-slate-300 border border-slate-700/80 text-xs font-semibold transition flex items-center gap-1.5 shadow-sm cursor-pointer backdrop-blur-md">
-            <span>📋</span> <span id="toggleRawGoogleFormLabel">Raw Google Form</span>
-          </button>
-          <a href="https://docs.google.com/forms/d/e/1FAIpQLSccTDJ65kIZZMV4bjjgeu2KXV6KLhiY7LtrA35qIls1wy9qZg/viewform" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-xl brand-morphic-gradient hover:opacity-95 text-slate-950 text-xs font-black transition flex items-center gap-1.5 shadow-md shadow-teal-500/20">
-            <span>↗️</span> <span>Open in Tab</span>
-          </a>
         </div>
       </div>
 
@@ -1234,6 +1253,15 @@
 
       </div>
 
+      <!-- Subtle Footer: Alternate Google Form Links -->
+      <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1 text-xs">
+        <button type="button" id="btnToggleRawGoogleForm" onclick="toggleRawGoogleFormView()" class="px-3 py-1.5 rounded-xl bg-slate-900/60 hover:bg-slate-800 text-slate-400 hover:text-slate-200 border border-slate-800 text-[11px] font-medium transition flex items-center gap-1.5 cursor-pointer">
+          <span>📋</span> <span id="toggleRawGoogleFormLabel">Raw Google Form</span>
+        </button>
+        <a href="https://docs.google.com/forms/d/e/1FAIpQLSccTDJ65kIZZMV4bjjgeu2KXV6KLhiY7LtrA35qIls1wy9qZg/viewform" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-slate-900/60 hover:bg-slate-800 text-slate-400 hover:text-teal-300 border border-slate-800 text-[11px] font-medium transition flex items-center gap-1.5">
+          <span>↗️</span> <span>Open in Tab</span>
+        </a>
+      </div>
 
       <!-- OPTIONAL EMBEDDED GOOGLE FORM VIEW (Toggled if desired) -->
       <div id="rawGoogleFormWrapper" class="hidden rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl overflow-hidden flex flex-col" style="height: 80vh; min-height: 750px;">
@@ -1851,52 +1879,49 @@
           <!-- Main Active Workspace Container -->
           <div class="flex-1 min-w-0 flex flex-col gap-5">
 
-            <!-- 0. 🏠 OVERVIEW HUB (Default Bento Command Center) -->
-            <div id="adminSection-overview" class="flex flex-col gap-4 admin-section min-w-0">
-
-              <!-- Hero Bar: Live Tonight Control Deck -->
-              <div class="p-3.5 sm:p-4 rounded-2xl bg-slate-950/95 border border-sky-500/35 shadow-xl flex flex-col gap-3 min-w-0">
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 min-w-0">
-                  <div class="flex items-center gap-3.5 min-w-0 flex-1">
-                    <img id="hubTonightPoster" src="https://image.tmdb.org/t/p/w300/9wSbe4CwObACCQvaUVhWQyLR5Vz.jpg" alt="Tonight Poster" class="w-11 h-16 rounded-xl object-cover border border-sky-500/40 bg-black shrink-0 shadow" onerror="this.src=getCinemaPlaceholder(this.alt);">
-                    <div class="min-w-0 flex-1">
-                      <div class="flex items-center gap-2 flex-wrap">
-                        <span id="hubTonightBadge" class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-sky-500/20 text-sky-300 border border-sky-500/40 whitespace-nowrap">TONIGHT 7:00 PM</span>
-                        <span id="hubTonightMeta" class="text-[11px] font-mono text-slate-400 truncate">--</span>
-                      </div>
-                      <h3 id="hubTonightTitle" class="text-sm sm:text-lg font-black text-white truncate mt-1">Checking schedule...</h3>
+            <!-- Sticky Tonight & Door Mode Control Bar (Single Source of Truth) -->
+            <div id="adminStickyTonightBar" class="sticky top-2 z-30 p-3 sm:p-3.5 rounded-2xl bg-slate-950/95 backdrop-blur-xl border border-sky-500/35 shadow-xl flex flex-col gap-2.5 min-w-0">
+              <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5 min-w-0">
+                <div class="flex items-center gap-3 min-w-0 flex-1">
+                  <img id="hubTonightPoster" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E" data-lazy-src="https://image.tmdb.org/t/p/w300/9wSbe4CwObACCQvaUVhWQyLR5Vz.jpg" alt="Tonight Poster" loading="lazy" class="w-10 h-14 rounded-xl object-cover border border-sky-500/40 bg-black shrink-0 shadow" onerror="this.src=getCinemaPlaceholder(this.alt);">
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span id="hubTonightBadge" class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-sky-500/20 text-sky-300 border border-sky-500/40 whitespace-nowrap">TONIGHT 7:00 PM</span>
+                      <span id="hubTonightMeta" class="text-[11px] font-mono text-slate-400 truncate">--</span>
                     </div>
-                  </div>
-
-                  <!-- Tonight Quick Stage Actions -->
-                  <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-                    <button type="button" onclick="openSwitchMovieForTonight()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-sky-300 border border-sky-500/40 text-xs font-bold transition active:scale-95 cursor-pointer whitespace-nowrap">
-                      🎬 Switch Movie
-                    </button>
-                    <button type="button" onclick="openRescheduleForTonight()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-500/40 text-xs font-bold transition active:scale-95 cursor-pointer whitespace-nowrap">
-                      🗓️ Reschedule
-                    </button>
-                    <button type="button" onclick="quickCloseTonightAndReschedule()" class="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/50 text-xs font-bold transition active:scale-95 cursor-pointer whitespace-nowrap">
-                      🚪 Close Tonight
-                    </button>
+                    <h3 id="hubTonightTitle" class="text-sm sm:text-base font-black text-white truncate mt-0.5">Checking schedule...</h3>
                   </div>
                 </div>
-
-                <!-- Slim Door Mode & Early-End Bar -->
-                <div class="pt-2.5 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 min-w-0">
-                  <div class="flex flex-wrap items-center gap-2 min-w-0">
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 shrink-0">🚪 Door Mode:</span>
-                    <div class="inline-flex items-center p-0.5 rounded-xl bg-slate-900 border border-slate-800 gap-1">
-                      <button type="button" data-hub-door="auto" onclick="setDoorOverrideMode('auto')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-500 text-slate-950 transition cursor-pointer">Auto 10m</button>
-                      <button type="button" data-hub-door="force_open" onclick="setDoorOverrideMode('force_open')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-300 hover:bg-slate-800 transition cursor-pointer">Force Open</button>
-                      <button type="button" data-hub-door="force_closed" onclick="setDoorOverrideMode('force_closed')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-300 hover:bg-slate-800 transition cursor-pointer">Force Close</button>
-                    </div>
-                  </div>
-                  <button type="button" onclick="concludeCurrentShowEarly()" class="px-3 py-1 rounded-xl text-[11px] font-bold bg-rose-950/70 hover:bg-rose-900 text-rose-300 border border-rose-500/40 transition active:scale-95 cursor-pointer whitespace-nowrap" title="End movie early and lock doors until next show">
-                    ⏹ End Movie Early &amp; Close Doors
+                <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                  <button type="button" onclick="openSwitchMovieForTonight()" class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-sky-300 border border-sky-500/40 text-xs font-bold transition active:scale-95 cursor-pointer whitespace-nowrap">
+                    🎬 Switch Movie
+                  </button>
+                  <button type="button" onclick="openRescheduleForTonight()" class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-500/40 text-xs font-bold transition active:scale-95 cursor-pointer whitespace-nowrap">
+                    🗓️ Reschedule
+                  </button>
+                  <button type="button" onclick="quickCloseTonightAndReschedule()" class="px-2.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/50 text-xs font-bold transition active:scale-95 cursor-pointer whitespace-nowrap">
+                    🚪 Close Tonight
                   </button>
                 </div>
               </div>
+              <div class="pt-2 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 min-w-0">
+                <div class="flex flex-wrap items-center gap-2 min-w-0">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 shrink-0">🚪 Door Mode:</span>
+                  <span id="adminDoorModeBadge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-sky-950 text-sky-400 border border-sky-800 shrink-0">AUTO (10m)</span>
+                  <div class="inline-flex items-center p-0.5 rounded-xl bg-slate-900 border border-slate-800 gap-1">
+                    <button type="button" id="btnDoorAuto" data-hub-door="auto" onclick="setDoorOverrideMode('auto')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-500 text-slate-950 transition cursor-pointer whitespace-nowrap">Auto 10m</button>
+                    <button type="button" id="btnDoorForceOpen" data-hub-door="force_open" onclick="setDoorOverrideMode('force_open')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-300 hover:bg-slate-800 transition cursor-pointer whitespace-nowrap">Force Open</button>
+                    <button type="button" id="btnDoorForceClose" data-hub-door="force_closed" onclick="setDoorOverrideMode('force_closed')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-300 hover:bg-slate-800 transition cursor-pointer whitespace-nowrap">Force Close</button>
+                  </div>
+                </div>
+                <button type="button" id="btnConcludeShowEarly" onclick="concludeCurrentShowEarly()" class="px-3 py-1 rounded-xl text-[11px] font-bold bg-rose-950/70 hover:bg-rose-900 text-rose-300 border border-rose-500/40 transition active:scale-95 cursor-pointer whitespace-nowrap" title="Concludes the currently playing movie immediately, locking doors until the next scheduled show's 10-minute window">
+                  ⏹ End Early
+                </button>
+              </div>
+            </div>
+
+            <!-- 0. 🏠 OVERVIEW HUB (Default Bento Command Center) -->
+            <div id="adminSection-overview" class="flex flex-col gap-4 admin-section min-w-0">
 
               <!-- 3x2 Bento Grid -->
               <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 min-w-0">
@@ -2095,38 +2120,10 @@
                 </button>
               </div>
 
-              <!-- Card 1B: Auditorium Doors & Enter Button -->
+              <!-- Card 1B: Enter Theater Button & Watch Link -->
               <div class="p-5 rounded-2xl bg-slate-950 border border-amber-500/40 flex flex-col gap-4 shadow-xl min-w-0">
-                <!-- Auditorium Door Access Mode Controls -->
-                <div class="flex flex-col gap-2.5">
-                  <div class="flex items-center justify-between">
-                    <h3 class="text-sm font-bold text-sky-400 uppercase tracking-wider flex items-center gap-2">
-                      <span>🚪</span> Auditorium Door Mode
-                    </h3>
-                    <span id="adminDoorModeBadge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-sky-950 text-sky-400 border border-sky-800">AUTO (10m)</span>
-                  </div>
-                  <div class="grid grid-cols-3 gap-1.5">
-                    <button type="button" id="btnDoorAuto" onclick="setDoorOverrideMode('auto')" class="py-2 px-1.5 rounded-lg text-xs font-bold bg-sky-500 text-slate-950 border border-sky-400 transition shadow-sm cursor-pointer">
-                      Auto (10m)
-                    </button>
-                    <button type="button" id="btnDoorForceOpen" onclick="setDoorOverrideMode('force_open')" class="py-2 px-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700 hover:border-amber-400 transition shadow-sm cursor-pointer">
-                      Force Open
-                    </button>
-                    <button type="button" id="btnDoorForceClose" onclick="setDoorOverrideMode('force_closed')" class="py-2 px-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700 hover:border-red-400 transition shadow-sm cursor-pointer">
-                      Force Close
-                    </button>
-                  </div>
-                  <button type="button" id="btnConcludeShowEarly" onclick="concludeCurrentShowEarly()" class="w-full py-2 px-3 rounded-lg text-xs font-black bg-gradient-to-r from-rose-950 via-slate-900 to-amber-950/80 hover:brightness-110 text-rose-300 border border-rose-600/50 hover:border-rose-400 transition active:scale-95 shadow flex items-center justify-center gap-1.5 cursor-pointer" title="Concludes the currently playing movie immediately, locking doors until the next scheduled show's 10-minute window">
-                    <span>⏹️</span>
-                    <span>End Movie Early &amp; Close Doors (Keep Auto ON)</span>
-                  </button>
-                  <p class="text-[11px] text-slate-400 leading-normal">
-                    Auto opens doors 10 min before show. Ending early locks doors now while keeping Auto active for the next scheduled movie.
-                  </p>
-                </div>
-
                 <!-- Sleek Enter Theater Button Preview & Modal Trigger -->
-                <div class="pt-3 border-t border-slate-800 flex flex-col gap-3">
+                <div class="flex flex-col gap-3">
                   <div class="flex items-center justify-between">
                     <h4 class="text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
                       <span>✨</span> Enter Theater Button &amp; Watch Link
@@ -2154,46 +2151,11 @@
                     <span id="adminEnterIconModeBadge">AUTO THEME</span>
                   </div>
                 </div>
-
-                <!-- Tonight Quick Emergency Controls -->
-                <div class="pt-3 border-t border-slate-800 flex items-center justify-between gap-2 flex-wrap">
-                  <button type="button" onclick="openRescheduleForTonight()" class="flex-1 py-2 px-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-500/40 text-xs font-bold transition cursor-pointer">
-                    🗓️ Reschedule Tonight
-                  </button>
-                  <button type="button" onclick="quickCloseTonightAndReschedule()" class="flex-1 py-2 px-2.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 text-xs font-bold transition cursor-pointer">
-                    🚪 Close Tonight
-                  </button>
-                </div>
               </div>
             </div>
 
             <!-- 2. 📅 SCHEDULE, SEASON PLANNER & RESTORED CONTROLS WORKSPACE -->
             <div id="adminSection-reschedule" class="hidden p-4 sm:p-5 rounded-2xl bg-slate-950 border border-emerald-500/40 flex flex-col gap-5 shadow-2xl admin-section min-w-0">
-              <!-- Quick Tonight Screening Status Card (Restored!) -->
-              <div id="adminTonightStatusCard" class="p-4 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div class="flex items-center gap-3 min-w-0">
-                  <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-xl shrink-0">
-                    🎬
-                  </div>
-                  <div class="min-w-0">
-                    <span class="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider">Tonight's Screening Status</span>
-                    <h4 id="adminTonightTitle" class="text-sm sm:text-base font-bold text-white truncate">Checking schedule...</h4>
-                    <p id="adminTonightSub" class="text-xs text-slate-400 font-mono truncate">--</p>
-                  </div>
-                </div>
-                <div class="flex flex-wrap items-center gap-2 shrink-0">
-                  <button type="button" id="btnAdminSwitchTonight" onclick="openSwitchMovieForTonight()" class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition shadow flex items-center gap-1 active:scale-95 cursor-pointer">
-                    <span>🎬</span> Switch Movie
-                  </button>
-                  <button type="button" id="btnAdminReschedTonight" onclick="openRescheduleForTonight()" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition shadow flex items-center gap-1 active:scale-95 cursor-pointer">
-                    <span>🗓️</span> Reschedule Tonight
-                  </button>
-                  <button type="button" onclick="quickCloseTonightAndReschedule()" class="px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 text-xs font-bold transition flex items-center gap-1 active:scale-95 shadow-sm cursor-pointer">
-                    <span>🚪</span> Close Theater Tonight
-                  </button>
-                </div>
-              </div>
-
               <!-- Middle Row: Season Planner + Intermission + Annual Holiday Festivals (All Restored!) -->
               <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 min-w-0">
                 <!-- Card A: Season Planner Calendar Hub -->
@@ -2705,314 +2667,40 @@
               </div>
             </div>
 
-        <!-- 4. Unified Movie Media & Metadata Studio (Posters, Trailers & Summaries) -->
-        <div id="adminSection-unified-media" class="hidden p-5 sm:p-6 rounded-2xl bg-slate-950 border border-amber-500/50 flex flex-col gap-5 shadow-2xl admin-section min-w-0">
+        <!-- 4. Unified Movie Media Library Workspace (Click any card or edit button to open Editor Modal) -->
+        <div id="adminSection-unified-media" class="hidden p-4 sm:p-5 rounded-2xl bg-slate-950 border border-amber-500/50 flex flex-col gap-4 shadow-2xl admin-section min-w-0">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
             <div>
               <h3 class="text-sm sm:text-base font-bold text-amber-400 uppercase tracking-wider flex items-center gap-2">
-                <span>🎬</span> Unified Movie Media & Metadata Studio
+                <span>🎬</span> Media Library &amp; Studio
               </h3>
-              <p class="text-xs text-slate-400 mt-0.5">Select any movie once to configure posters & artwork, official trailers, and plot summaries all in one place.</p>
+              <p class="text-xs text-slate-400 mt-0.5">Click any card below or pick a title to open the sleek Media Editor overlay.</p>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
               <span class="text-xs px-2.5 py-1 rounded bg-amber-500/20 text-amber-300 font-mono" id="adminMediaMovieCount">Loading Titles...</span>
               <span class="hidden" id="adminArtworkMovieCount"></span>
               <span class="hidden" id="adminTrailerMovieCount"></span>
-            </div>
-          </div>
-
-          <!-- Master Movie Selector, Title Rename & Live Google Sheets Sync Bar -->
-          <div class="flex flex-col gap-3.5 p-4 rounded-xl bg-slate-900/90 border border-slate-800 shadow-inner">
-            <!-- Row 1: Movie Selector & TMDB Auto-Fill Engine (2 equal, spacious columns) -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
-              <!-- Movie Selector -->
-              <div class="lg:col-span-6 flex flex-col gap-1 min-w-0">
-                <div class="flex items-center justify-between">
-                  <label class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-                    <span>🍿</span> Select Movie to Configure
-                  </label>
-                  <button type="button" onclick="syncDirectlyFromGoogleSheets()" id="btnSyncGoogleSheets" class="py-1 px-2.5 bg-slate-800 hover:bg-slate-700 text-sky-300 hover:text-sky-200 border border-sky-500/40 text-[11px] font-bold rounded-lg shadow transition active:scale-95 flex items-center gap-1" title="Pull latest updates directly from Google Sheets now">
-                    <span>🔄</span> Sync Sheets
-                  </button>
-                </div>
-                <select id="adminMediaMovieSelect" onchange="onAdminSelectMediaMovie()" class="w-full mt-0.5 px-3.5 py-2.5 text-xs sm:text-sm rounded-xl bg-slate-950 border border-slate-700 text-slate-100 font-semibold focus:border-amber-400">
-                  <!-- Populated dynamically with schedule + vault movies -->
-                </select>
-                <!-- Hidden compatibility mirrors -->
-                <select id="adminArtworkMovieSelect" class="hidden"></select>
-                <select id="adminTrailerMovieSelect" class="hidden"></select>
-              </div>
-
-              <!-- TMDB Search & Auto-Fill -->
-              <div class="lg:col-span-6 flex flex-col gap-1 min-w-0">
-                <div class="flex items-center justify-between">
-                  <label class="text-xs font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
-                    <span>🔍</span> Search TMDB & Auto-Fill
-                  </label>
-                  <span class="text-[10px] text-slate-400 font-mono">Find Poster, Trailer & Info</span>
-                </div>
-                <div class="flex items-center gap-2 mt-0.5">
-                  <input type="text" id="adminMediaSearchTitleInput" onkeydown="if(event.key==='Enter'){event.preventDefault();fetchTmdbAllMediaForSelectedMovie();}" placeholder="Search TMDB movie or TV series..." class="flex-1 min-w-0 px-3.5 py-2.5 text-xs sm:text-sm rounded-xl bg-slate-950 border border-amber-500/50 text-slate-100 font-medium focus:border-amber-400 focus:ring-1 focus:ring-amber-400">
-                  <input type="hidden" id="adminArtworkSearchTitleInput">
-                  <input type="hidden" id="adminTrailerSearchTitleInput">
-                  <button type="button" onclick="fetchTmdbAllMediaForSelectedMovie()" id="btnFetchTmdbMediaAll" class="py-2.5 px-4 bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 hover:opacity-95 text-slate-950 font-black text-xs rounded-xl shadow-md flex items-center justify-center gap-1.5 transition active:scale-95 shrink-0">
-                    <span>🔍</span> Search TMDB
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <!-- Row 2: Dedicated Movie Title Editor & Renaming Engine (Full Width & Spacious) -->
-            <div class="p-3 rounded-xl bg-slate-950/80 border border-emerald-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-              <div class="flex items-center gap-2 min-w-0 shrink-0">
-                <div class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-sm font-bold border border-emerald-500/30">
-                  ✏️
-                </div>
-                <div>
-                  <div class="text-xs font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
-                    Movie Title Editor
-                  </div>
-                  <div class="text-[10px] text-slate-400">Fix typos or rename title across site & Google Sheets</div>
-                </div>
-              </div>
-              <div class="flex items-center gap-2 flex-1 min-w-0">
-                <input type="text" id="adminMediaEditTitleInput" placeholder="Edit or correct movie title here..." class="flex-1 min-w-0 px-3.5 py-2 text-xs sm:text-sm rounded-xl bg-slate-900 border border-emerald-500/50 text-slate-100 font-medium focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400">
-                <button type="button" onclick="renameCurrentMovieTitle()" id="btnRenameMovieTitle" class="py-2 px-4 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs rounded-xl shadow-md flex items-center justify-center gap-1.5 transition active:scale-95 shrink-0" title="Rename this movie across website and Google Sheets">
-                  <span>✏️</span> Rename Title
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Interactive TMDB Candidates Results Gallery -->
-          <div id="adminMediaCandidateContainer" class="hidden flex-col gap-2.5 p-3.5 rounded-xl bg-slate-900/95 border border-amber-500/40 shadow-xl">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-              <div class="flex items-center gap-2">
-                <span class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
-                  <span>✨</span> TMDB Matches Found (Select Any Candidate to Load Poster, Trailer & Synopsis)
-                </span>
-                <span id="adminMediaCandidateCount" class="text-[10px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono">0</span>
-                <span class="hidden" id="adminArtworkCandidateCount"></span>
-                <span class="hidden" id="adminTrailerCandidateCount"></span>
-              </div>
-              <button type="button" onclick="closeAdminMediaCandidates()" class="text-xs text-slate-400 hover:text-rose-400 flex items-center gap-1 transition px-1.5 py-0.5 rounded hover:bg-slate-800">
-                <span>✕</span> Close
-              </button>
-            </div>
-            <div id="adminMediaCandidateGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 max-h-80 overflow-y-auto pr-1">
-              <!-- Injected dynamically -->
-            </div>
-            <div id="adminArtworkCandidateContainer" class="hidden"></div>
-            <div id="adminTrailerCandidateContainer" class="hidden"></div>
-          </div>
-
-          <!-- Master Save & Control Bar (Sticky & Prominent) -->
-          <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-900/95 border border-amber-500/40 shadow-xl">
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-black uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
-                <span>⚡</span> Studio Control Center
-              </span>
-              <span class="text-[11px] text-slate-300 font-mono bg-slate-950 px-2 py-0.5 rounded border border-slate-800 truncate max-w-[200px] sm:max-w-xs" id="adminStudioActiveMovieLabel">Select a movie</span>
-            </div>
-            <div class="flex items-center gap-2 flex-wrap">
-              <button type="button" onclick="applySelectedArtworkToStageNow()" class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 font-bold text-xs transition flex items-center gap-1.5 active:scale-95">
-                <span>⭐</span> Stage Spotlight
-              </button>
-              <button type="button" onclick="resetSelectedMovieAllToDefault()" class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-750 text-slate-400 hover:text-slate-200 text-xs font-semibold transition flex items-center gap-1.5 active:scale-95">
-                <span>🔄</span> Reset to Defaults
-              </button>
-              <button type="button" onclick="saveSelectedMovieMediaBundle()" id="btnSaveMediaBundle" class="py-2.5 px-5 rounded-xl bg-gradient-to-r from-amber-400 via-orange-400 to-amber-500 hover:opacity-95 text-slate-950 font-black text-xs sm:text-sm shadow-xl transition flex items-center gap-2 active:scale-95">
-                <span>🚀</span> Push All to Site & Sheets (Save Media Bundle)
+              <button type="button" onclick="syncDirectlyFromGoogleSheets()" id="btnSyncGoogleSheets" class="py-1.5 px-3 bg-slate-800 hover:bg-slate-700 text-sky-300 hover:text-sky-200 border border-sky-500/40 text-xs font-bold rounded-xl shadow transition active:scale-95 flex items-center gap-1.5 cursor-pointer" title="Pull latest updates directly from Google Sheets now">
+                <span>🔄</span> Sync Sheets
               </button>
             </div>
           </div>
 
-          <!-- Unified Dual-Stage: Poster/Artwork & Official Trailer Together -->
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            <!-- Left: Poster & Artwork Controls & Live Preview -->
-            <div class="lg:col-span-6 flex flex-col gap-3.5 p-4 rounded-xl bg-slate-900/90 border border-slate-800 shadow">
-              <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-                <span class="text-xs font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
-                  <span>🖼️</span> Poster & Artwork
-                </span>
-                <span class="text-[10px] text-slate-400 font-mono">Custom Image or TMDB</span>
-              </div>
-
-              <div>
-                <label class="text-[11px] font-semibold text-slate-300">Image URL</label>
-                <div class="flex gap-2 mt-1">
-                  <input type="text" id="adminArtworkUrlInput" placeholder="Paste image URL (TMDB, Linktree, etc.)..." class="flex-1 px-3 py-2 text-xs rounded-lg bg-slate-950 border border-slate-700 text-slate-100 focus:border-amber-400 font-mono">
-                  <button type="button" onclick="previewCustomArtworkUrl()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-lg shrink-0 transition active:scale-95">
-                    Preview
-                  </button>
-                </div>
-              </div>
-
-              <!-- Quick Choice Chips (Backdrop vs Poster) -->
-              <div class="flex items-center gap-2 flex-wrap" id="adminArtworkQuickChips">
-                <button type="button" onclick="useAdminCandidateArtwork('backdrop')" id="btnUseBackdropChip" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-mono text-slate-300 transition border border-slate-700">Use 16:9 Backdrop</button>
-                <button type="button" onclick="useAdminCandidateArtwork('poster')" id="btnUsePosterChip" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-mono text-slate-300 transition border border-slate-700">Use Vertical Poster</button>
-                <button type="button" onclick="loadAdminMovieImageOptions()" id="btnLoadTmdbImages" class="px-2.5 py-1 rounded bg-amber-500/20 hover:bg-amber-500/30 text-[10px] font-mono font-bold text-amber-300 transition border border-amber-500/40 cursor-pointer">🔍 Load TMDB Images</button>
-              </div>
-
-              <!-- Visual TMDB Poster & Backdrop Selector Grid -->
-              <div id="adminArtworkPickerSection" class="flex flex-col gap-2 p-2.5 rounded-xl bg-slate-950/90 border border-slate-800">
-                <div class="flex items-center justify-between gap-2 flex-wrap">
-                  <div class="flex items-center gap-1.5">
-                    <span class="text-[10px] font-mono font-bold text-amber-300 uppercase tracking-wider">Choose Main Image:</span>
-                    <span id="adminArtworkPickerBadge" class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-slate-900 text-slate-400 border border-slate-800">0 Images</span>
-                  </div>
-                  <div class="flex items-center gap-1">
-                    <button type="button" id="artFilterBtn-all" onclick="setAdminArtworkPickerFilter('all')" class="px-2 py-0.5 rounded text-[9px] font-mono font-bold bg-amber-400 text-slate-950 cursor-pointer">All</button>
-                    <button type="button" id="artFilterBtn-poster" onclick="setAdminArtworkPickerFilter('poster')" class="px-2 py-0.5 rounded text-[9px] font-mono font-bold bg-slate-800 text-slate-300 hover:text-white cursor-pointer">Posters</button>
-                    <button type="button" id="artFilterBtn-backdrop" onclick="setAdminArtworkPickerFilter('backdrop')" class="px-2 py-0.5 rounded text-[9px] font-mono font-bold bg-slate-800 text-slate-300 hover:text-white cursor-pointer">16:9</button>
-                  </div>
-                </div>
-                <div id="adminArtworkOptionsGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-[210px] overflow-y-auto pr-1 scrollbar-thin">
-                  <div class="col-span-full py-4 text-center text-[11px] text-slate-500">Select a movie above to load poster & backdrop options.</div>
-                </div>
-              </div>
-
-              <!-- Live Artwork Preview Card -->
-              <div class="relative w-full aspect-[16/10] rounded-xl overflow-hidden border-2 border-slate-750 bg-black shadow-inner flex items-center justify-center">
-                <img id="adminArtworkPreviewImg" src="https://image.tmdb.org/t/p/w780/tqSR6GOG2Hde0gwG3vO1Bw6TTo5.jpg" alt="Artwork Preview" class="w-full h-full object-cover">
-                <div class="absolute bottom-1.5 left-2 right-2 px-2 py-1 rounded bg-slate-950/80 backdrop-blur-sm text-[10px] font-mono text-amber-300 truncate" id="adminArtworkPreviewCaption">
-                  Select a movie
-                </div>
-              </div>
-              <div class="w-full text-[10px] text-slate-400 text-center font-mono truncate" id="adminArtworkPreviewUrl">
-                --
-              </div>
-
-              <div class="flex items-center gap-2 pt-2 border-t border-slate-800 flex-wrap">
-                <label class="cursor-pointer py-2 px-3 bg-slate-950 hover:bg-slate-800 text-slate-300 text-xs font-semibold rounded-lg border border-slate-750 flex items-center justify-center gap-1.5 transition active:scale-95 text-center flex-1 min-w-[120px]">
-                  <span>📁</span> Browse Local
-                  <input type="file" id="adminArtworkFileInput" accept="image/*" class="hidden">
-                </label>
-                <button type="button" onclick="resetSelectedMovieArtworkToDefault()" class="py-2 px-3 bg-slate-950 hover:bg-slate-800 text-slate-400 hover:text-slate-200 text-xs font-semibold rounded-lg border border-slate-750 transition active:scale-95">
-                  <span>🔄</span> Reset
-                </button>
-                <button type="button" onclick="saveSelectedMovieArtwork()" id="btnSaveArtwork" class="py-2 px-3.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs rounded-lg transition active:scale-95 shadow">
-                  <span>💾</span> Save Image
-                </button>
-                <button type="button" onclick="openBulkApplyToSeriesModal()" id="btnBulkApplySeries" class="py-2 px-3 bg-gradient-to-r from-amber-500 to-orange-500 hover:brightness-110 text-slate-950 font-black text-xs rounded-lg transition active:scale-95 shadow flex items-center gap-1.5 cursor-pointer" title="Bulk apply this artwork to all matching series or franchise movies in the schedule">
-                  <span>⚡</span> <span>Bulk Apply to Series...</span>
-                </button>
-              </div>
-            </div>
-
-            <!-- Right: Official Trailer Controls & Interactive Player Preview -->
-            <div class="lg:col-span-6 flex flex-col gap-3.5 p-4 rounded-xl bg-slate-900/90 border border-slate-800 shadow">
-              <div class="flex items-center justify-between border-b border-slate-800 pb-2 gap-2 flex-wrap">
-                <span class="text-xs font-bold uppercase tracking-wider text-sky-300 flex items-center gap-1.5">
-                  <span>🎬</span> Official Trailer
-                </span>
-                <div class="flex items-center gap-2">
-                  <span class="text-[10px] text-slate-400 font-mono" id="adminTrailerPreviewStatus">Select a movie</span>
-                </div>
-              </div>
-
-              <div>
-                <label class="text-[11px] font-semibold text-slate-300">YouTube Trailer URL or Video ID</label>
-                <div class="flex gap-2 mt-1">
-                  <input type="text" id="adminTrailerCustomUrlInput" placeholder="https://www.youtube.com/watch?v=... or Video ID" class="flex-1 px-3 py-2 text-xs rounded-lg bg-slate-950 border border-slate-700 text-slate-100 focus:border-sky-400 font-mono">
-                  <button type="button" onclick="previewCustomTrailerInput()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-lg shrink-0 transition active:scale-95">
-                    Preview
-                  </button>
-                </div>
-              </div>
-
-              <!-- Quick Trailer Status / ID Display -->
-              <div class="flex items-center justify-between text-[11px] font-mono text-slate-400">
-                <span id="adminTrailerCurrentIdDisplay">Trailer: <span class="text-slate-500">None</span></span>
-                <button type="button" onclick="testSelectedMovieTrailerInTheater()" class="text-amber-400 hover:text-amber-300 font-bold flex items-center gap-1 text-xs">
-                  <span>⚡</span> Test in Theater Player
-                </button>
-              </div>
-
-              <!-- Live Interactive Player / Placeholder -->
-              <div class="relative w-full aspect-[16/10] rounded-xl overflow-hidden bg-black border-2 border-slate-750 shadow-inner flex items-center justify-center">
-                <div id="adminTrailerPreviewPlaceholder" class="flex flex-col items-center justify-center p-4 text-center text-slate-500 text-xs gap-1.5">
-                  <span class="text-2xl">🎬</span>
-                  <span>Select a movie or search TMDB to preview trailer</span>
-                </div>
-                <iframe id="adminTrailerPreviewIframe" class="w-full h-full hidden" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-              </div>
-              <div class="w-full text-[10px] text-slate-500 text-center font-mono">
-                Embedded YouTube Player with No-Cookie Privacy
-              </div>
-
-              <div class="flex items-center gap-2 pt-2 border-t border-slate-800">
-                <button type="button" onclick="resetSelectedMovieTrailerToDefault()" class="py-2 px-3 bg-slate-950 hover:bg-slate-800 text-slate-300 text-xs font-semibold rounded-lg border border-slate-750 transition active:scale-95 flex-1">
-                  <span>🔄</span> Reset to Default
-                </button>
-                <button type="button" onclick="clearSelectedMovieTrailer()" class="py-2 px-3 bg-slate-950 hover:bg-rose-950/60 text-slate-400 hover:text-rose-300 text-xs font-semibold rounded-lg border border-slate-750 transition active:scale-95">
-                  <span>🗑️</span> Clear
-                </button>
-                <button type="button" onclick="saveSelectedMovieTrailer()" id="btnSaveTrailer" class="py-2 px-3.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs rounded-lg transition active:scale-95 shadow">
-                  <span>💾</span> Save Trailer
-                </button>
-              </div>
-            </div>
+          <!-- Compact Quick Movie Selector Bar -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 p-3 rounded-xl bg-slate-900/90 border border-slate-800 shadow-inner">
+            <select id="adminMediaMovieSelect" onchange="onAdminSelectMediaMovie()" class="flex-1 min-w-0 px-3.5 py-2.5 text-xs sm:text-sm rounded-xl bg-slate-950 border border-slate-700 text-slate-100 font-semibold focus:border-amber-400">
+              <!-- Populated dynamically with schedule + vault movies -->
+            </select>
+            <!-- Hidden compatibility mirrors -->
+            <select id="adminArtworkMovieSelect" class="hidden"></select>
+            <select id="adminTrailerMovieSelect" class="hidden"></select>
+            <button type="button" id="btnOpenAdminMediaEditor" onclick="openAdminMediaEditorModal()" class="py-2.5 px-4 bg-gradient-to-r from-amber-400 via-orange-400 to-amber-500 hover:opacity-95 text-slate-950 font-black text-xs sm:text-sm rounded-xl shadow-md flex items-center justify-center gap-1.5 transition active:scale-95 shrink-0 cursor-pointer whitespace-nowrap">
+              <span>✏️</span> <span>Edit Selected Movie</span>
+            </button>
           </div>
 
-          <!-- Bottom: Synopsis & Card Metadata (All on Same Page!) -->
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 p-4 rounded-xl bg-slate-900/90 border border-slate-800 shadow">
-            <div class="lg:col-span-7 flex flex-col gap-3">
-              <div class="flex items-center justify-between">
-                <label class="text-xs font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
-                  <span>📝</span> Plot Summary / Overview
-                </label>
-                <span class="text-[10px] text-slate-400 font-mono">Editable Synopsis Shown on Cards</span>
-              </div>
-              <textarea id="adminMediaSummaryInput" rows="4" placeholder="Enter movie overview or search TMDB above to auto-fill..." class="w-full p-3 text-xs sm:text-sm rounded-xl bg-slate-950 border border-slate-700 text-slate-100 leading-relaxed focus:border-amber-400 scrollbar-thin"></textarea>
-
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                <div>
-                  <label class="text-[11px] font-semibold text-slate-400">Release Year</label>
-                  <input type="text" id="adminMediaYearInput" placeholder="e.g. 2025" class="w-full mt-1 px-3 py-1.5 text-xs rounded-lg bg-slate-950 border border-slate-700 text-slate-100 focus:border-amber-400 font-mono">
-                </div>
-                <div>
-                  <label class="text-[11px] font-semibold text-slate-400">Runtime</label>
-                  <input type="text" id="adminMediaRuntimeInput" placeholder="e.g. 1h 45m" class="w-full mt-1 px-3 py-1.5 text-xs rounded-lg bg-slate-950 border border-slate-700 text-slate-100 focus:border-amber-400 font-mono">
-                </div>
-                <div>
-                  <label class="text-[11px] font-semibold text-slate-400">Genres</label>
-                  <input type="text" id="adminMediaGenreInput" placeholder="e.g. Horror, Mystery" class="w-full mt-1 px-3 py-1.5 text-xs rounded-lg bg-slate-950 border border-slate-700 text-slate-100 focus:border-amber-400 font-mono">
-                </div>
-              </div>
-
-              <div class="flex items-center gap-2 pt-2 border-t border-slate-800">
-                <button type="button" onclick="saveSelectedMovieSummary()" id="btnSaveMediaSummary" class="py-2 px-3.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs rounded-lg transition active:scale-95 shadow">
-                  <span>💾</span> Save Summary
-                </button>
-                <button type="button" onclick="resetSelectedMovieSummaryToDefault()" class="py-2 px-3 bg-slate-950 hover:bg-slate-800 text-slate-300 text-xs font-semibold rounded-lg border border-slate-750 transition active:scale-95">
-                  <span>🔄</span> Reset Summary
-                </button>
-              </div>
-            </div>
-
-            <!-- Right: Live Card Summary Preview -->
-            <div class="lg:col-span-5 flex flex-col gap-2 p-3.5 rounded-xl bg-slate-950 border border-slate-800 shadow-inner">
-              <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-                <span>👁️</span> Card Summary Preview
-              </span>
-              <div class="flex items-center justify-between border-b border-slate-850 pb-1.5">
-                <span class="text-xs font-bold text-slate-200 truncate" id="adminSummaryPreviewTitle">Selected Movie</span>
-                <span class="text-[10px] font-mono text-sky-300 bg-sky-950/60 px-2 py-0.5 rounded border border-sky-800/60" id="adminSummaryPreviewYear">Year</span>
-              </div>
-              <div class="flex items-center justify-between text-[10px] text-slate-400 font-mono">
-                <span id="adminSummaryPreviewRuntime">Runtime: --</span>
-                <span id="adminSummaryPreviewGenres">Genres: --</span>
-              </div>
-              <div class="text-xs text-slate-300 leading-relaxed max-h-36 overflow-y-auto pr-1 whitespace-pre-line scrollbar-thin font-sans select-text" id="adminSummaryPreviewText">
-                Select a movie to preview and edit its summary.
-              </div>
-            </div>
-          </div>
-
-          <!-- Bottom: Upcoming Lineup Mini-Gallery with Bulk Apply Support -->
-          <div class="mt-1 pt-3 border-t border-slate-850" id="adminArtworkGalleryContainer">
+          <!-- Upcoming Lineup Gallery with Bulk Apply Support (Right at the Top!) -->
+          <div id="adminArtworkGalleryContainer">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5 mb-2.5">
               <div class="flex items-center gap-2 flex-wrap">
                 <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
@@ -3065,7 +2753,7 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 max-h-[520px] overflow-y-auto pr-1 scrollbar-thin" id="adminArtworkGalleryGrid">
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 max-h-[560px] overflow-y-auto pr-1 scrollbar-thin" id="adminArtworkGalleryGrid">
               <!-- Rendered dynamically -->
             </div>
           </div>
@@ -4149,7 +3837,7 @@
             <option value="Netflix">Netflix</option>
             <option value="Tubi">Tubi</option>
             <option value="Peacock">Peacock</option>
-            <option value="Parmount+">Paramount+</option>
+            <option value="Paramount+">Paramount+</option>
             <option value="Starz">Starz</option>
             <option value="Theaters">Theaters</option>
             <option value="Prime">Prime</option>
@@ -4687,7 +4375,7 @@
           </div>
           <!-- Live Preview Card -->
           <div class="flex items-center gap-3 p-2 rounded-xl bg-slate-900/60 border border-slate-800/80">
-            <img id="bulkModalPreviewImg" src="https://image.tmdb.org/t/p/w780/tqSR6GOG2Hde0gwG3vO1Bw6TTo5.jpg" alt="Bulk Poster Preview" class="w-14 h-20 rounded-lg object-cover bg-black border border-slate-700 shrink-0" onerror="this.onerror=null; if(typeof getCinemaPlaceholder==='function') this.src=getCinemaPlaceholder('Movie');">
+            <img id="bulkModalPreviewImg" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E" data-lazy-src="https://image.tmdb.org/t/p/w780/tqSR6GOG2Hde0gwG3vO1Bw6TTo5.jpg" alt="Bulk Poster Preview" loading="lazy" class="w-14 h-20 rounded-lg object-cover bg-black border border-slate-700 shrink-0" onerror="this.onerror=null; if(typeof getCinemaPlaceholder==='function') this.src=getCinemaPlaceholder('Movie');">
             <div class="min-w-0 text-xs">
               <div class="font-bold text-slate-200">Live Artwork Preview</div>
               <div class="text-[10px] text-slate-400 font-mono truncate" id="bulkModalPreviewUrlCaption">No URL specified</div>
@@ -4750,6 +4438,290 @@
         </button>
       </div>
 
+    </div>
+  </div>
+
+  <!-- ADMIN MEDIA EDITOR MODAL OVERLAY -->
+  <div id="adminMediaEditorModal" class="fixed inset-0 z-[90] hidden items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="adminStudioActiveMovieLabel" onclick="if (event.target === this) closeAdminMediaEditorModal()">
+    <div class="relative w-full max-w-5xl max-h-[92vh] overflow-y-auto rounded-2xl bg-slate-950 border border-amber-500/50 shadow-2xl flex flex-col custom-scrollbar text-slate-100">
+      <!-- Sticky Modal Header -->
+      <div class="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2.5 px-4 sm:px-5 py-3 bg-slate-950/95 backdrop-blur-md border-b border-amber-500/35">
+        <div class="flex items-center gap-2.5 min-w-0 flex-1">
+          <span class="text-xs font-black uppercase tracking-wider text-amber-400 flex items-center gap-1.5 shrink-0">
+            <span>🎬</span> <span>Edit Media</span>
+          </span>
+          <span class="text-[11px] sm:text-xs text-slate-200 font-mono bg-slate-900 px-2.5 py-0.5 rounded border border-slate-700 truncate max-w-[180px] sm:max-w-sm" id="adminStudioActiveMovieLabel">Select a movie</span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="saveSelectedMovieMediaBundle()" class="py-1.5 px-3.5 rounded-xl bg-gradient-to-r from-amber-400 via-orange-400 to-amber-500 hover:opacity-95 text-slate-950 font-black text-xs shadow transition flex items-center gap-1.5 active:scale-95 cursor-pointer">
+            <span>💾</span> <span>Save</span>
+          </button>
+          <button type="button" onclick="closeAdminMediaEditorModal()" class="py-1.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700 font-bold text-xs transition cursor-pointer" aria-label="Close Media Editor">
+            ✕ Close
+          </button>
+        </div>
+      </div>
+
+      <!-- Modal Editor Body -->
+      <div class="p-4 sm:p-5 flex flex-col gap-4">
+        <!-- TMDB Search & Title Rename Bar -->
+        <div class="flex flex-col gap-3 p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 shadow-inner">
+          <div class="flex flex-col gap-1 min-w-0">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+                <span>🔍</span> Search TMDB &amp; Auto-Fill
+              </label>
+              <span class="text-[10px] text-slate-400 font-mono">Find Poster, Trailer &amp; Info</span>
+            </div>
+            <div class="flex items-center gap-2 mt-0.5">
+              <input type="text" id="adminMediaSearchTitleInput" onkeydown="if(event.key==='Enter'){event.preventDefault();fetchTmdbAllMediaForSelectedMovie();}" placeholder="Search TMDB movie or TV series..." class="flex-1 min-w-0 px-3.5 py-2 text-xs sm:text-sm rounded-xl bg-slate-950 border border-amber-500/50 text-slate-100 font-medium focus:border-amber-400 focus:ring-1 focus:ring-amber-400">
+              <input type="hidden" id="adminArtworkSearchTitleInput">
+              <input type="hidden" id="adminTrailerSearchTitleInput">
+              <button type="button" onclick="fetchTmdbAllMediaForSelectedMovie()" id="btnFetchTmdbMediaAll" class="py-2 px-4 bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 hover:opacity-95 text-slate-950 font-black text-xs rounded-xl shadow-md flex items-center justify-center gap-1.5 transition active:scale-95 shrink-0 cursor-pointer">
+                <span>🔍</span> Search TMDB
+              </button>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-950/80 border border-emerald-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2 min-w-0 shrink-0">
+              <div class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-sm font-bold border border-emerald-500/30">
+                ✏️
+              </div>
+              <div>
+                <div class="text-xs font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
+                  Movie Title Editor
+                </div>
+                <div class="text-[10px] text-slate-400">Fix typos or rename title across site &amp; Google Sheets</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 flex-1 min-w-0">
+              <input type="text" id="adminMediaEditTitleInput" placeholder="Edit or correct movie title here..." class="flex-1 min-w-0 px-3.5 py-2 text-xs sm:text-sm rounded-xl bg-slate-900 border border-emerald-500/50 text-slate-100 font-medium focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400">
+              <button type="button" onclick="renameCurrentMovieTitle()" id="btnRenameMovieTitle" class="py-2 px-4 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs rounded-xl shadow-md flex items-center justify-center gap-1.5 transition active:scale-95 shrink-0 cursor-pointer" title="Rename this movie across website and Google Sheets">
+                <span>✏️</span> Rename Title
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive TMDB Candidates Results Gallery -->
+        <div id="adminMediaCandidateContainer" class="hidden flex-col gap-2.5 p-3.5 rounded-xl bg-slate-900/95 border border-amber-500/40 shadow-xl">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+                <span>✨</span> TMDB Matches Found (Select Any Candidate to Load Poster, Trailer &amp; Synopsis)
+              </span>
+              <span id="adminMediaCandidateCount" class="text-[10px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono">0</span>
+              <span class="hidden" id="adminArtworkCandidateCount"></span>
+              <span class="hidden" id="adminTrailerCandidateCount"></span>
+            </div>
+            <button type="button" onclick="closeAdminMediaCandidates()" class="text-xs text-slate-400 hover:text-rose-400 flex items-center gap-1 transition px-1.5 py-0.5 rounded hover:bg-slate-800 cursor-pointer">
+              <span>✕</span> Close
+            </button>
+          </div>
+          <div id="adminMediaCandidateGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 max-h-80 overflow-y-auto pr-1">
+            <!-- Injected dynamically -->
+          </div>
+          <div id="adminArtworkCandidateContainer" class="hidden"></div>
+          <div id="adminTrailerCandidateContainer" class="hidden"></div>
+        </div>
+
+        <!-- Master Save & Control Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-slate-900/95 border border-amber-500/40 shadow-xl">
+          <span class="text-xs font-black uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+            <span>⚡</span> Studio Control Center
+          </span>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" onclick="applySelectedArtworkToStageNow()" class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 font-bold text-xs transition flex items-center gap-1.5 active:scale-95 cursor-pointer">
+              <span>⭐</span> Stage Spotlight
+            </button>
+            <button type="button" onclick="resetSelectedMovieAllToDefault()" class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-750 text-slate-400 hover:text-slate-200 text-xs font-semibold transition flex items-center gap-1.5 active:scale-95 cursor-pointer">
+              <span>🔄</span> Reset to Defaults
+            </button>
+            <button type="button" onclick="saveSelectedMovieMediaBundle()" id="btnSaveMediaBundle" class="py-2 px-4 rounded-xl bg-gradient-to-r from-amber-400 via-orange-400 to-amber-500 hover:opacity-95 text-slate-950 font-black text-xs sm:text-sm shadow-xl transition flex items-center gap-2 active:scale-95 cursor-pointer">
+              <span>🚀</span> Push All to Site &amp; Sheets (Save Media Bundle)
+            </button>
+          </div>
+        </div>
+
+        <!-- Unified Dual-Stage: Poster/Artwork & Official Trailer Together -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Left: Poster & Artwork Controls & Live Preview -->
+          <div class="lg:col-span-6 flex flex-col gap-3.5 p-4 rounded-xl bg-slate-900/90 border border-slate-800 shadow">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+                <span>🖼️</span> Poster &amp; Artwork
+              </span>
+              <span class="text-[10px] text-slate-400 font-mono">Custom Image or TMDB</span>
+            </div>
+
+            <div>
+              <label class="text-[11px] font-semibold text-slate-300">Image URL</label>
+              <div class="flex gap-2 mt-1">
+                <input type="text" id="adminArtworkUrlInput" placeholder="Paste image URL (TMDB, Linktree, etc.)..." class="flex-1 px-3 py-2 text-xs rounded-lg bg-slate-950 border border-slate-700 text-slate-100 focus:border-amber-400 font-mono">
+                <button type="button" onclick="previewCustomArtworkUrl()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-lg shrink-0 transition active:scale-95 cursor-pointer">
+                  Preview
+                </button>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 flex-wrap" id="adminArtworkQuickChips">
+              <button type="button" onclick="useAdminCandidateArtwork('backdrop')" id="btnUseBackdropChip" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-mono text-slate-300 transition border border-slate-700 cursor-pointer">Use 16:9 Backdrop</button>
+              <button type="button" onclick="useAdminCandidateArtwork('poster')" id="btnUsePosterChip" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-mono text-slate-300 transition border border-slate-700 cursor-pointer">Use Vertical Poster</button>
+              <button type="button" onclick="loadAdminMovieImageOptions()" id="btnLoadTmdbImages" class="px-2.5 py-1 rounded bg-amber-500/20 hover:bg-amber-500/30 text-[10px] font-mono font-bold text-amber-300 transition border border-amber-500/40 cursor-pointer">🔍 Load TMDB Images</button>
+            </div>
+
+            <div id="adminArtworkPickerSection" class="flex flex-col gap-2 p-2.5 rounded-xl bg-slate-950/90 border border-slate-800">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[10px] font-mono font-bold text-amber-300 uppercase tracking-wider">Choose Main Image:</span>
+                  <span id="adminArtworkPickerBadge" class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-slate-900 text-slate-400 border border-slate-800">0 Images</span>
+                </div>
+                <div class="flex items-center gap-1">
+                  <button type="button" id="artFilterBtn-all" onclick="setAdminArtworkPickerFilter('all')" class="px-2 py-0.5 rounded text-[9px] font-mono font-bold bg-amber-400 text-slate-950 cursor-pointer">All</button>
+                  <button type="button" id="artFilterBtn-poster" onclick="setAdminArtworkPickerFilter('poster')" class="px-2 py-0.5 rounded text-[9px] font-mono font-bold bg-slate-800 text-slate-300 hover:text-white cursor-pointer">Posters</button>
+                  <button type="button" id="artFilterBtn-backdrop" onclick="setAdminArtworkPickerFilter('backdrop')" class="px-2 py-0.5 rounded text-[9px] font-mono font-bold bg-slate-800 text-slate-300 hover:text-white cursor-pointer">16:9</button>
+                </div>
+              </div>
+              <div id="adminArtworkOptionsGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-[210px] overflow-y-auto pr-1 scrollbar-thin">
+                <div class="col-span-full py-4 text-center text-[11px] text-slate-500">Select a movie above to load poster &amp; backdrop options.</div>
+              </div>
+            </div>
+
+            <div class="relative w-full aspect-[16/10] rounded-xl overflow-hidden border-2 border-slate-750 bg-black shadow-inner flex items-center justify-center">
+              <img id="adminArtworkPreviewImg" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E" data-lazy-src="https://image.tmdb.org/t/p/w780/tqSR6GOG2Hde0gwG3vO1Bw6TTo5.jpg" alt="Artwork Preview" loading="lazy" class="w-full h-full object-cover">
+              <div class="absolute bottom-1.5 left-2 right-2 px-2 py-1 rounded bg-slate-950/80 backdrop-blur-sm text-[10px] font-mono text-amber-300 truncate" id="adminArtworkPreviewCaption">
+                Select a movie
+              </div>
+            </div>
+            <div class="w-full text-[10px] text-slate-400 text-center font-mono truncate" id="adminArtworkPreviewUrl">
+              --
+            </div>
+
+            <div class="flex items-center gap-2 pt-2 border-t border-slate-800 flex-wrap">
+              <label class="cursor-pointer py-2 px-3 bg-slate-950 hover:bg-slate-800 text-slate-300 text-xs font-semibold rounded-lg border border-slate-750 flex items-center justify-center gap-1.5 transition active:scale-95 text-center flex-1 min-w-[120px]">
+                <span>📁</span> Browse Local
+                <input type="file" id="adminArtworkFileInput" accept="image/*" class="hidden">
+              </label>
+              <button type="button" onclick="resetSelectedMovieArtworkToDefault()" class="py-2 px-3 bg-slate-950 hover:bg-slate-800 text-slate-400 hover:text-slate-200 text-xs font-semibold rounded-lg border border-slate-750 transition active:scale-95 cursor-pointer">
+                <span>🔄</span> Reset
+              </button>
+              <button type="button" onclick="saveSelectedMovieArtwork()" id="btnSaveArtwork" class="py-2 px-3.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs rounded-lg transition active:scale-95 shadow cursor-pointer">
+                <span>💾</span> Save Image
+              </button>
+              <button type="button" onclick="openBulkApplyToSeriesModal()" id="btnBulkApplySeries" class="py-2 px-3 bg-gradient-to-r from-amber-500 to-orange-500 hover:brightness-110 text-slate-950 font-black text-xs rounded-lg transition active:scale-95 shadow flex items-center gap-1.5 cursor-pointer" title="Bulk apply this artwork to all matching series or franchise movies in the schedule">
+                <span>⚡</span> <span>Bulk Apply to Series...</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Right: Official Trailer Controls & Interactive Player Preview -->
+          <div class="lg:col-span-6 flex flex-col gap-3.5 p-4 rounded-xl bg-slate-900/90 border border-slate-800 shadow">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2 gap-2 flex-wrap">
+              <span class="text-xs font-bold uppercase tracking-wider text-sky-300 flex items-center gap-1.5">
+                <span>🎬</span> Official Trailer
+              </span>
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] text-slate-400 font-mono" id="adminTrailerPreviewStatus">Select a movie</span>
+              </div>
+            </div>
+
+            <div>
+              <label class="text-[11px] font-semibold text-slate-300">YouTube Trailer URL or Video ID</label>
+              <div class="flex gap-2 mt-1">
+                <input type="text" id="adminTrailerCustomUrlInput" placeholder="https://www.youtube.com/watch?v=... or Video ID" class="flex-1 px-3 py-2 text-xs rounded-lg bg-slate-950 border border-slate-700 text-slate-100 focus:border-sky-400 font-mono">
+                <button type="button" onclick="previewCustomTrailerInput()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-lg shrink-0 transition active:scale-95 cursor-pointer">
+                  Preview
+                </button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between text-[11px] font-mono text-slate-400">
+              <span id="adminTrailerCurrentIdDisplay">Trailer: <span class="text-slate-500">None</span></span>
+              <button type="button" onclick="testSelectedMovieTrailerInTheater()" class="text-amber-400 hover:text-amber-300 font-bold flex items-center gap-1 text-xs cursor-pointer">
+                <span>⚡</span> Test in Theater Player
+              </button>
+            </div>
+
+            <div class="relative w-full aspect-[16/10] rounded-xl overflow-hidden bg-black border-2 border-slate-750 shadow-inner flex items-center justify-center">
+              <div id="adminTrailerPreviewPlaceholder" class="flex flex-col items-center justify-center p-4 text-center text-slate-500 text-xs gap-1.5">
+                <span class="text-2xl">🎬</span>
+                <span>Select a movie or search TMDB to preview trailer</span>
+              </div>
+              <iframe id="adminTrailerPreviewIframe" class="w-full h-full hidden" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+            <div class="w-full text-[10px] text-slate-500 text-center font-mono">
+              Embedded YouTube Player with No-Cookie Privacy
+            </div>
+
+            <div class="flex items-center gap-2 pt-2 border-t border-slate-800">
+              <button type="button" onclick="resetSelectedMovieTrailerToDefault()" class="py-2 px-3 bg-slate-950 hover:bg-slate-800 text-slate-300 text-xs font-semibold rounded-lg border border-slate-750 transition active:scale-95 flex-1 cursor-pointer">
+                <span>🔄</span> Reset to Default
+              </button>
+              <button type="button" onclick="clearSelectedMovieTrailer()" class="py-2 px-3 bg-slate-950 hover:bg-rose-950/60 text-slate-400 hover:text-rose-300 text-xs font-semibold rounded-lg border border-slate-750 transition active:scale-95 cursor-pointer">
+                <span>🗑️</span> Clear
+              </button>
+              <button type="button" onclick="saveSelectedMovieTrailer()" id="btnSaveTrailer" class="py-2 px-3.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs rounded-lg transition active:scale-95 shadow cursor-pointer">
+                <span>💾</span> Save Trailer
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom: Synopsis & Card Metadata -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 p-4 rounded-xl bg-slate-900/90 border border-slate-800 shadow">
+          <div class="lg:col-span-7 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+                <span>📝</span> Plot Summary / Overview
+              </label>
+              <span class="text-[10px] text-slate-400 font-mono">Editable Synopsis Shown on Cards</span>
+            </div>
+            <textarea id="adminMediaSummaryInput" rows="4" placeholder="Enter movie overview or search TMDB above to auto-fill..." class="w-full p-3 text-xs sm:text-sm rounded-xl bg-slate-950 border border-slate-700 text-slate-100 leading-relaxed focus:border-amber-400 scrollbar-thin"></textarea>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div>
+                <label class="text-[11px] font-semibold text-slate-400">Release Year</label>
+                <input type="text" id="adminMediaYearInput" placeholder="e.g. 2025" class="w-full mt-1 px-3 py-1.5 text-xs rounded-lg bg-slate-950 border border-slate-700 text-slate-100 focus:border-amber-400 font-mono">
+              </div>
+              <div>
+                <label class="text-[11px] font-semibold text-slate-400">Runtime</label>
+                <input type="text" id="adminMediaRuntimeInput" placeholder="e.g. 1h 45m" class="w-full mt-1 px-3 py-1.5 text-xs rounded-lg bg-slate-950 border border-slate-700 text-slate-100 focus:border-amber-400 font-mono">
+              </div>
+              <div>
+                <label class="text-[11px] font-semibold text-slate-400">Genres</label>
+                <input type="text" id="adminMediaGenreInput" placeholder="e.g. Horror, Mystery" class="w-full mt-1 px-3 py-1.5 text-xs rounded-lg bg-slate-950 border border-slate-700 text-slate-100 focus:border-amber-400 font-mono">
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 pt-2 border-t border-slate-800">
+              <button type="button" onclick="saveSelectedMovieSummary()" id="btnSaveMediaSummary" class="py-2 px-3.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs rounded-lg transition active:scale-95 shadow cursor-pointer">
+                <span>💾</span> Save Summary
+              </button>
+              <button type="button" onclick="resetSelectedMovieSummaryToDefault()" class="py-2 px-3 bg-slate-950 hover:bg-slate-800 text-slate-300 text-xs font-semibold rounded-lg border border-slate-750 transition active:scale-95 cursor-pointer">
+                <span>🔄</span> Reset Summary
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 flex flex-col gap-2 p-3.5 rounded-xl bg-slate-950 border border-slate-800 shadow-inner">
+            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+              <span>👁️</span> Card Summary Preview
+            </span>
+            <div class="flex items-center justify-between border-b border-slate-850 pb-1.5">
+              <span class="text-xs font-bold text-slate-200 truncate" id="adminSummaryPreviewTitle">Selected Movie</span>
+              <span class="text-[10px] font-mono text-sky-300 bg-sky-950/60 px-2 py-0.5 rounded border border-sky-800/60" id="adminSummaryPreviewYear">Year</span>
+            </div>
+            <div class="flex items-center justify-between text-[10px] text-slate-400 font-mono">
+              <span id="adminSummaryPreviewRuntime">Runtime: --</span>
+              <span id="adminSummaryPreviewGenres">Genres: --</span>
+            </div>
+            <div class="text-xs text-slate-300 leading-relaxed max-h-36 overflow-y-auto pr-1 whitespace-pre-line scrollbar-thin font-sans select-text" id="adminSummaryPreviewText">
+              Select a movie to preview and edit its summary.
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -5281,8 +5253,49 @@
   <!-- 459+ Past Movies Catalog Data is dynamically hydrated asynchronously via ensurePastMoviesCatalogLoaded() without blocking initial render -->
 
   <script>
-    const APP_VERSION = "4.11.99";
+    const APP_VERSION = "4.12.0";
     window.APP_VERSION = APP_VERSION;
+
+    const LAZY_IMG_PLACEHOLDER = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E";
+    window.LAZY_IMG_PLACEHOLDER = LAZY_IMG_PLACEHOLDER;
+
+    function isAnyContainerHidden(ids) {
+      if (!Array.isArray(ids)) ids = [ids];
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (!el || el.classList.contains('hidden')) return true;
+      }
+      return false;
+    }
+
+    function setImgSrcSmart(imgEl, url, containerIds) {
+      if (!imgEl || !url) return;
+      if (isAnyContainerHidden(containerIds)) {
+        imgEl.setAttribute('data-lazy-src', url);
+        if (!imgEl.getAttribute('src') || !imgEl.getAttribute('src').startsWith('data:image/svg+xml')) {
+          imgEl.src = LAZY_IMG_PLACEHOLDER;
+        }
+      } else {
+        imgEl.removeAttribute('data-lazy-src');
+        if (imgEl.src !== url) imgEl.src = url;
+      }
+    }
+
+    window.hydrateLazyImages = function(rootEl) {
+      const scope = rootEl || document;
+      if (!scope || !scope.querySelectorAll) return 0;
+      const imgs = scope.querySelectorAll('img[data-lazy-src]');
+      let count = 0;
+      imgs.forEach(img => {
+        const lazySrc = img.getAttribute('data-lazy-src');
+        if (lazySrc) {
+          img.src = lazySrc;
+          img.removeAttribute('data-lazy-src');
+          count++;
+        }
+      });
+      return count;
+    };
 
     // =========================================================================
     // 💤 GLOBAL AUTO-SLEEP BANDWIDTH SHIELD (0 KB/s idle/hidden Firebase drop)
@@ -5879,9 +5892,24 @@
       updateEnterIconStudioUI();
     }
 
+    function safeUrl(raw, fallback = 'http://tiny.cc/partywatch') {
+      if (typeof raw !== 'string') return fallback;
+      const trimmed = raw.trim();
+      if (!trimmed || /[\u0000-\u001f]/.test(trimmed)) return fallback;
+      if (/^(\/(?![\/\\])|\.\/|#)/.test(trimmed)) return trimmed;
+      try {
+        const parsed = new URL(trimmed);
+        if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+          return trimmed;
+        }
+      } catch (_) {}
+      return fallback;
+    }
+    window.safeUrl = safeUrl;
+
     function syncPartyWatchUrls(url, text, iconL, iconR, iconModeArg) {
       if (url && typeof url === 'string') {
-        partyWatchUrl = url.trim();
+        partyWatchUrl = safeUrl(url, 'http://tiny.cc/partywatch');
         window.partyWatchUrl = partyWatchUrl;
         try { localStorage.setItem('brian_theater_party_url', partyWatchUrl); } catch(e) {}
       }
@@ -5914,7 +5942,7 @@
         window.enterIconRight = enterIconRight;
       }
 
-      const raw = (partyWatchUrl || "http://tiny.cc/partywatch").trim();
+      const raw = safeUrl(partyWatchUrl || "http://tiny.cc/partywatch");
       const btnLink = document.getElementById('btnEnterAuditorium');
       const btnText = document.getElementById('btnEnterAuditoriumText');
       const iconLeftEl = document.getElementById('btnEnterIconLeft');
@@ -5968,7 +5996,7 @@
       if (enterBtn && !enterBtn.dataset.listenerAttached) {
         enterBtn.dataset.listenerAttached = "true";
         enterBtn.addEventListener('click', function(e) {
-          const dest = (typeof partyWatchUrl !== 'undefined' ? partyWatchUrl : window.partyWatchUrl) || "http://tiny.cc/partywatch";
+          const dest = safeUrl((typeof partyWatchUrl !== 'undefined' ? partyWatchUrl : window.partyWatchUrl) || "http://tiny.cc/partywatch");
           if (!dest) return;
           this.href = dest;
           try {
@@ -6054,8 +6082,9 @@
         }
       ];
 
+      const safeTargetUrl = safeUrl(url);
       targets.forEach(t => {
-        if (t.btn) t.btn.href = url;
+        if (t.btn) t.btn.href = safeTargetUrl;
         if (t.textEl) t.textEl.textContent = text;
         if (t.leftEl) {
           t.leftEl.textContent = left;
@@ -6086,7 +6115,7 @@
       const previewLeft = document.getElementById('modalEnterPreviewIconLeft');
       const previewRight = document.getElementById('modalEnterPreviewIconRight');
 
-      if (previewBtn) previewBtn.href = url;
+      if (previewBtn) previewBtn.href = safeUrl(url);
       if (previewText) previewText.textContent = text;
       if (previewLeft) {
         previewLeft.textContent = left;
@@ -6104,7 +6133,7 @@
         showTheaterToast("🔒 Admin authentication required.");
         return;
       }
-      const url = (document.getElementById('adminEnterButtonUrl')?.value || '').trim() || "http://tiny.cc/partywatch";
+      const url = safeUrl((document.getElementById('adminEnterButtonUrl')?.value || '').trim() || "http://tiny.cc/partywatch");
       const text = (document.getElementById('adminEnterButtonText')?.value || '').trim() || "Enter";
       const iconL = (document.getElementById('adminEnterIconLeft')?.value ?? '').trim();
       const iconR = (document.getElementById('adminEnterIconRight')?.value ?? '').trim();
@@ -6148,7 +6177,7 @@
         showTheaterToast("🔒 Admin authentication required.");
         return;
       }
-      const url = (document.getElementById('modalEnterButtonUrl')?.value || '').trim() || "http://tiny.cc/partywatch";
+      const url = safeUrl((document.getElementById('modalEnterButtonUrl')?.value || '').trim() || "http://tiny.cc/partywatch");
       const text = (document.getElementById('modalEnterButtonText')?.value || '').trim() || "Enter";
       const iconL = (document.getElementById('modalEnterIconLeft')?.value ?? '').trim();
       const iconR = (document.getElementById('modalEnterIconRight')?.value ?? '').trim();
@@ -7035,6 +7064,13 @@
 
     // App Store Style Release Notes for Brian's Theater
     const APP_STORE_RELEASES = {
+      "4.12.0": [
+        "Consolidated Movie Vault filters into one clean popover button.",
+        "Moved Admin Media Studio into sleek edit modal overlay.",
+        "Cut cold load and cache bloat over ninety percent.",
+        "Fixed GTA 6 overlay reload loop and synced versions.",
+        "Hardened Firebase hosting ignores, URL safety, and chip typos."
+      ],
       "4.11.99": [
         "Removed decorative Evergreen badge from Menu Days Open card."
       ],
@@ -8048,6 +8084,7 @@
         if (!view) return;
         if (tab === targetTab) {
           view.classList.remove('hidden');
+          if (typeof window.hydrateLazyImages === 'function') window.hydrateLazyImages(view);
           if (btn) {
             btn.className = "tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-500 text-slate-950 shadow-md transition flex items-center gap-2";
           }
@@ -8477,7 +8514,7 @@
           const stagePoster = document.getElementById('stagePoster');
           if (stagePoster) stagePoster.src = optImg;
           const schedNextPoster = document.getElementById('schedNextPoster');
-          if (schedNextPoster) schedNextPoster.src = optImg;
+          if (schedNextPoster) setImgSrcSmart(schedNextPoster, optImg, 'view-schedule');
           if (!skipRender && typeof getActiveSeasonalTheme === 'function' && getActiveSeasonalTheme().theme === 'moviescene' && typeof updatePortalMovieSceneEngine === 'function') {
             updatePortalMovieSceneEngine(nextObj.title || cleanTitle, optImg);
           }
@@ -8608,7 +8645,7 @@
         if (stagePoster && stagePoster.src !== curtainImg) stagePoster.src = curtainImg;
         if (stagePosterBadgeTitle) stagePosterBadgeTitle.textContent = `SEASON INTERMISSION`;
         if (stagePosterBadgeDate) stagePosterBadgeDate.textContent = `${nextInfo.monthInfo?.upcomingMonth || 'Next'} Schedule In Prep`;
-        if (schedNextPoster && schedNextPoster.src !== curtainImg) schedNextPoster.src = curtainImg;
+        if (schedNextPoster) setImgSrcSmart(schedNextPoster, curtainImg, 'view-schedule');
         return;
       }
 
@@ -8628,7 +8665,7 @@
 
       if (schedNextPoster) {
         const nextImg = optimizeArtworkUrl(getMovieArtworkUrl(nextInfo.movie || nextMovie) || (data && data.nextPoster));
-        if (schedNextPoster.src !== nextImg) schedNextPoster.src = nextImg;
+        setImgSrcSmart(schedNextPoster, nextImg, 'view-schedule');
       }
 
       if (typeof getActiveSeasonalTheme === 'function' && getActiveSeasonalTheme().theme === 'moviescene' && typeof updatePortalMovieSceneEngine === 'function') {
@@ -10097,27 +10134,8 @@
       const curDoorMode = (typeof doorOverrideMode !== 'undefined') ? doorOverrideMode : (window.doorOverrideMode || 'auto');
       const curIsAdmin = (typeof isAdmin !== 'undefined') ? isAdmin : (window.isAdmin || false);
 
-      // 1. Tab 6 Admin Studio controls
-      const btnAuto = document.getElementById('btnDoorAuto');
-      const btnOpen = document.getElementById('btnDoorForceOpen');
-      const btnClose = document.getElementById('btnDoorForceClose');
+      // 1. Admin Door Mode Badge & Unified Sticky Pill Switch
       const badge = document.getElementById('adminDoorModeBadge');
-
-      if (btnAuto) {
-        btnAuto.className = (curDoorMode === 'auto')
-          ? 'py-2 px-1.5 rounded-lg text-xs font-bold bg-sky-500 text-slate-950 border border-sky-400 transition shadow-sm'
-          : 'py-2 px-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700 hover:border-sky-400 transition shadow-sm';
-      }
-      if (btnOpen) {
-        btnOpen.className = (curDoorMode === 'force_open')
-          ? 'py-2 px-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 border border-amber-400 transition shadow-sm'
-          : 'py-2 px-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700 hover:border-amber-400 transition shadow-sm';
-      }
-      if (btnClose) {
-        btnClose.className = (curDoorMode === 'force_closed')
-          ? 'py-2 px-1.5 rounded-lg text-xs font-bold bg-red-500 text-white border border-red-400 transition shadow-sm'
-          : 'py-2 px-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700 hover:border-red-400 transition shadow-sm';
-      }
 
       const doorBadgeStyles = {
         auto: { text: 'AUTO (10m)', cls: 'text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-sky-950 text-sky-400 border border-sky-800 shrink-0' },
@@ -10135,13 +10153,13 @@
         const dMode = btn.getAttribute('data-hub-door');
         const active = (dMode === curDoorMode);
         if (active && dMode === 'auto') {
-          btn.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-sky-500 text-slate-950 transition cursor-pointer';
+          btn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-500 text-slate-950 transition cursor-pointer whitespace-nowrap';
         } else if (active && dMode === 'force_open') {
-          btn.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-amber-500 text-slate-950 transition cursor-pointer';
+          btn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500 text-slate-950 transition cursor-pointer whitespace-nowrap';
         } else if (active && dMode === 'force_closed') {
-          btn.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-red-500 text-white transition cursor-pointer';
+          btn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-red-500 text-white transition cursor-pointer whitespace-nowrap';
         } else {
-          btn.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-300 hover:bg-slate-800 transition cursor-pointer';
+          btn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-300 hover:bg-slate-800 transition cursor-pointer whitespace-nowrap';
         }
       });
 
@@ -10156,7 +10174,11 @@
       const cur = (typeof partyWatchUrl !== 'undefined' ? partyWatchUrl : window.partyWatchUrl) || "http://tiny.cc/partywatch";
       const res = prompt("Enter stream / party watch URL (e.g. http://tiny.cc/partywatch):", cur);
       if (res && res.trim()) {
-        const cleaned = res.trim();
+        const cleaned = safeUrl(res.trim(), '');
+        if (!cleaned) {
+          showTheaterToast("⚠️ Only http://, https://, or relative URLs are allowed.");
+          return;
+        }
         syncPartyWatchUrls(cleaned);
         showTheaterToast(`🔗 Updated party watch URL to ${cleaned}!`);
 
@@ -10388,8 +10410,8 @@
           const dateTxt = `${movieItem.date} • ${movieItem.startTime} PST`;
           if (sDate.textContent !== dateTxt) sDate.textContent = dateTxt;
         }
-        if (sPoster && movieItem.posterUrl && sPoster.src !== movieItem.posterUrl) {
-          sPoster.src = movieItem.posterUrl;
+        if (sPoster && movieItem.posterUrl) {
+          setImgSrcSmart(sPoster, movieItem.posterUrl, 'view-schedule');
         }
       }
 
@@ -10715,7 +10737,7 @@
             poster: posterEl ? posterEl.src : "",
             nextTitle: sTitle ? sTitle.textContent : "",
             nextDate: sDate ? sDate.textContent : "",
-            nextPoster: sPoster ? sPoster.src : "",
+            nextPoster: sPoster ? (sPoster.getAttribute('data-lazy-src') || sPoster.src) : "",
             targetMs: targetNextMs || 0
           }));
           try {
@@ -12435,6 +12457,9 @@
         if (!el) return;
         el.classList.toggle('hidden', key !== activeNavKey);
       });
+      if (sectionMap[activeNavKey] && !isAnyContainerHidden('view-admin') && typeof window.hydrateLazyImages === 'function') {
+        window.hydrateLazyImages(sectionMap[activeNavKey]);
+      }
 
       if (activeNavKey === 'overview') {
         renderAdminRescheduleList();
@@ -12461,10 +12486,65 @@
     }
     window.setAdminSectionFilter = setAdminSectionFilter;
 
+    window.openAdminMediaEditorModal = function(title) {
+      const modal = document.getElementById('adminMediaEditorModal');
+      if (!modal) return;
+      if (typeof title === 'string' && title.trim()) {
+        const select = document.getElementById('adminMediaMovieSelect');
+        if (select) {
+          const clean = title.replace(/^🎬\s*/, '').trim();
+          let found = false;
+          for (let i = 0; i < select.options.length; i++) {
+            if (select.options[i].value.toLowerCase() === clean.toLowerCase()) {
+              select.selectedIndex = i;
+              found = true;
+              break;
+            }
+          }
+          if (!found) {
+            const opt = document.createElement('option');
+            opt.value = clean;
+            opt.textContent = clean;
+            select.appendChild(opt);
+            select.value = clean;
+          }
+        }
+      }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (typeof onAdminSelectMediaMovie === 'function') onAdminSelectMediaMovie();
+      if (typeof window.hydrateLazyImages === 'function') window.hydrateLazyImages(modal);
+    };
+
+    window.closeAdminMediaEditorModal = function() {
+      const modal = document.getElementById('adminMediaEditorModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+      const previewIframe = document.getElementById('adminTrailerPreviewIframe');
+      if (previewIframe) {
+        previewIframe.src = '';
+        previewIframe.removeAttribute('data-pending-src');
+      }
+    };
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      const medModal = document.getElementById('adminMediaEditorModal');
+      if (medModal && !medModal.classList.contains('hidden')) {
+        window.closeAdminMediaEditorModal();
+      }
+      const vPop = document.getElementById('vaultFiltersPopover');
+      if (vPop && !vPop.classList.contains('hidden') && typeof window.toggleVaultFiltersPopover === 'function') {
+        window.toggleVaultFiltersPopover(false);
+      }
+    });
+
     function openAdminMediaMovieByTitle(title) {
       setAdminSectionFilter('media');
-      if (typeof selectMovieFromMediaStudio === 'function' && title) {
-        selectMovieFromMediaStudio(title);
+      if (title && typeof window.openAdminMediaEditorModal === 'function') {
+        window.openAdminMediaEditorModal(title);
       }
     }
     window.openAdminMediaMovieByTitle = openAdminMediaMovieByTitle;
@@ -12472,23 +12552,26 @@
     function openAdminMediaWithQuery() {
       const q = (document.getElementById('hubMediaQuickSearch')?.value || '').trim();
       setAdminSectionFilter('media');
-      if (!q) return;
 
       const select = document.getElementById('adminMediaMovieSelect');
-      if (select) {
+      let matchedTitle = '';
+      if (q && select) {
         const lowerQ = q.toLowerCase();
         for (let i = 0; i < select.options.length; i++) {
           if (select.options[i].value.toLowerCase().includes(lowerQ)) {
             select.selectedIndex = i;
-            if (typeof onAdminSelectMediaMovie === 'function') onAdminSelectMediaMovie();
+            matchedTitle = select.options[i].value;
             break;
           }
         }
       }
+      if (typeof window.openAdminMediaEditorModal === 'function') {
+        window.openAdminMediaEditorModal(matchedTitle || undefined);
+      }
       const searchInput = document.getElementById('adminMediaSearchTitleInput');
-      if (searchInput) {
+      if (searchInput && q) {
         searchInput.value = q;
-        searchInput.focus();
+        setTimeout(() => searchInput.focus(), 40);
       }
     }
     window.openAdminMediaWithQuery = openAdminMediaWithQuery;
@@ -12525,7 +12608,7 @@
 
           if (topTitle) topTitle.textContent = cleanT;
           if (topTime) topTime.textContent = activeObj?.isLive ? 'LIVE NOW' : `TONIGHT ${showTime}`;
-          if (hubPoster && poster) hubPoster.src = poster;
+          if (hubPoster && poster) setImgSrcSmart(hubPoster, poster, 'view-admin');
           if (hubBadge) {
             if (isPostponed) {
               hubBadge.textContent = 'POSTPONED • DOORS CLOSED';
@@ -12627,13 +12710,17 @@
           if (previewMovies.length === 0) {
             posterStrip.innerHTML = '<div class="col-span-5 py-4 text-center text-[11px] text-slate-500 bg-slate-900/60 rounded-xl border border-slate-800">Open Studio to browse all movies</div>';
           } else {
+            const deferHubImg = isAnyContainerHidden(['view-admin', 'adminSection-overview']);
             posterStrip.innerHTML = previewMovies.map(m => {
               const t = String(m.title || 'Movie').replace(/^🎬\s*/, '').trim();
               const safeT = escapeJsAttr(t);
               const p = (typeof getMovieArtworkUrl === 'function' ? getMovieArtworkUrl(m) : (m.posterUrl || ''));
+              const pAttr = deferHubImg
+                ? `src="${LAZY_IMG_PLACEHOLDER}" data-lazy-src="${escapeHtml(p)}" loading="lazy"`
+                : `src="${escapeHtml(p)}"`;
               return `
                 <button type="button" onclick="openAdminMediaMovieByTitle('${safeT}')" class="aspect-[2/3] rounded-lg overflow-hidden border border-slate-700 hover:border-sky-400 bg-black transition hover:scale-105 cursor-pointer shadow" title="Edit ${escapeHtml(t)}">
-                  <img src="${escapeHtml(p)}" alt="${escapeHtml(t)}" class="w-full h-full object-cover" onerror="this.src=getCinemaPlaceholder(this.alt);">
+                  <img ${pAttr} alt="${escapeHtml(t)}" class="w-full h-full object-cover" onerror="this.src=getCinemaPlaceholder(this.alt);">
                 </button>
               `;
             }).join('');
@@ -13129,23 +13216,33 @@
           let availPill = '';
           if (typeof getMovieAvailabilityStatus === 'function' && String(m.status || '').toUpperCase() !== 'CONCLUDED') {
             const av = getMovieAvailabilityStatus(m);
+            const avKeyEsc = escapeJsAttr(av.key || '');
+            const avStateEsc = escapeJsAttr(av.state || '');
+            const avSourceEsc = escapeJsAttr(av.source || '');
+            const dateKeyEsc = escapeJsAttr(dateKey || '');
+            const yearEsc = escapeJsAttr(m.year || '');
             if (av.state === 'ready') {
               const readyLbl = (av.source === 'plex' || av.plexMatched) ? '✅ On Plex' : '✅ Ready';
-              availPill = `<button type="button" onclick="cycleMovieAvailabilityStatus('${escapeHtml(av.key)}', '${av.state}', '${av.source}', '${safeTitle}')" class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 hover:bg-emerald-500/30 transition cursor-pointer shrink-0">${readyLbl}</button>`;
+              availPill = `<button type="button" onclick="cycleMovieAvailabilityStatus('${avKeyEsc}', '${avStateEsc}', '${avSourceEsc}', '${safeTitle}')" class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 hover:bg-emerald-500/30 transition cursor-pointer shrink-0">${readyLbl}</button>`;
             } else if (av.state === 'awaiting_release') {
               const rdInfo = (typeof formatReleaseDateBadgeText === 'function') ? formatReleaseDateBadgeText(av.releaseDate) : { label: av.releaseDate };
               const relLbl = `${av.isAfterShowtime ? '⛔' : '📅'} Drops ${rdInfo?.label || av.releaseDate}`;
-              availPill = `<button type="button" onclick="openAwaitingReleaseModal('${escapeHtml(av.key)}', '${safeTitle}', '${escapeHtml(dateKey)}', '${escapeHtml(m.year || '')}')" class="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/35 hover:bg-sky-500/30 transition cursor-pointer shrink-0">${escapeHtml(relLbl)}</button>`;
+              availPill = `<button type="button" onclick="openAwaitingReleaseModal('${avKeyEsc}', '${safeTitle}', '${dateKeyEsc}', '${yearEsc}')" class="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/35 hover:bg-sky-500/30 transition cursor-pointer shrink-0">${escapeHtml(relLbl)}</button>`;
             } else {
               const chkLbl = av.state === 'missing' ? '❌ Missing' : (av.source === 'not_in_plex' ? '🔍 Not on Plex' : '⚠️ Check');
-              availPill = `<button type="button" onclick="cycleMovieAvailabilityStatus('${escapeHtml(av.key)}', '${av.state}', '${av.source}', '${safeTitle}')" class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/35 hover:bg-amber-500/30 transition cursor-pointer shrink-0">${chkLbl}</button>`;
+              availPill = `<button type="button" onclick="cycleMovieAvailabilityStatus('${avKeyEsc}', '${avStateEsc}', '${avSourceEsc}', '${safeTitle}')" class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/35 hover:bg-amber-500/30 transition cursor-pointer shrink-0">${chkLbl}</button>`;
             }
           }
+
+          const deferReschedImg = isAnyContainerHidden(['view-admin', 'adminSection-reschedule']);
+          const reschedImgAttr = deferReschedImg
+            ? `src="${LAZY_IMG_PLACEHOLDER}" data-lazy-src="${escapeHtml(poster)}" loading="lazy"`
+            : `src="${escapeHtml(poster)}"`;
 
           return `
             <div class="p-3 rounded-xl bg-slate-900 border ${isPostponed ? 'border-amber-500/30' : 'border-slate-800'} flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-slate-700 transition">
               <div class="flex items-center gap-3 min-w-0">
-                <img src="${escapeHtml(poster)}" alt="${escapeHtml(title)}" class="w-10 h-12 rounded object-cover border border-slate-700 shrink-0" onerror="this.src=getCinemaPlaceholder(this.alt);">
+                <img ${reschedImgAttr} alt="${escapeHtml(title)}" class="w-10 h-12 rounded object-cover border border-slate-700 shrink-0" onerror="this.src=getCinemaPlaceholder(this.alt);">
                 <div class="min-w-0 flex-1">
                   <div class="flex items-center gap-2 flex-wrap">
                     <h5 class="text-xs sm:text-sm font-bold text-slate-100 truncate">${escapeHtml(title)}</h5>
@@ -13162,7 +13259,7 @@
                 <button type="button" onclick="openRescheduleMovieModal('${safeTitle}')" class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-semibold transition flex items-center gap-1 active:scale-95 cursor-pointer">
                   <span>🗓️</span> Reschedule
                 </button>
-                <button type="button" onclick="removeMovieFromLiveSchedule('${safeTitle}', '${escapeHtml(dateKey)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-300 border border-rose-500/40 text-xs font-bold transition flex items-center gap-1 active:scale-95 cursor-pointer" title="Remove this movie from the live schedule">
+                <button type="button" onclick="removeMovieFromLiveSchedule('${safeTitle}', '${escapeJsAttr(dateKey || '')}')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-300 border border-rose-500/40 text-xs font-bold transition flex items-center gap-1 active:scale-95 cursor-pointer" title="Remove this movie from the live schedule">
                   <span>🗑️</span> Remove
                 </button>
               </div>
@@ -13989,6 +14086,7 @@
       const modal = document.getElementById('schedulerCalendarPopupModal');
       if (modal) modal.classList.remove('hidden');
       renderSchedulerCalendarPopup();
+      if (modal && typeof window.hydrateLazyImages === 'function') window.hydrateLazyImages(modal);
     }
 
     function closeSchedulerCalendarPopup() {
@@ -14366,6 +14464,7 @@
 
       const weekdayHeaders = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
+      const deferCalImg = isAnyContainerHidden('schedulerCalendarPopupModal');
       container.innerHTML = visibleMonths.map((mSpec) => {
         const mOpen = mSpec.days.filter(d => d.status === 'movie_night_open').length;
         const mBooked = mSpec.days.filter(d => d.status === 'movie_scheduled').length;
@@ -14442,9 +14541,12 @@
               const fmStart = fm.startTime || fm.time || '9:15 PM';
               const fmEnd = fm.endTime || '11:15 PM';
               const safeFmTitle = escapeJsAttr(fmTitle);
+              const fmImgAttr = deferCalImg
+                ? `src="${LAZY_IMG_PLACEHOLDER}" data-lazy-src="${escapeHtml(fmPoster)}" loading="lazy"`
+                : `src="${escapeHtml(fmPoster)}" loading="lazy"`;
               return `
                 <div class="flex items-center gap-1.5 p-1 rounded-lg bg-slate-950/75 border border-violet-500/35 mt-1">
-                  <img src="${escapeHtml(fmPoster)}" alt="${escapeHtml(fmTitle)}" class="w-5 h-7 rounded object-cover border border-violet-400/40 bg-black shrink-0 pointer-events-none" onerror="this.src=getCinemaPlaceholder(this.alt);">
+                  <img ${fmImgAttr} alt="${escapeHtml(fmTitle)}" class="w-5 h-7 rounded object-cover border border-violet-400/40 bg-black shrink-0 pointer-events-none" onerror="this.src=getCinemaPlaceholder(this.alt);">
                   <div class="min-w-0 flex-1">
                     <div class="text-[10px] font-bold text-violet-100 truncate" title="${escapeHtml(fmTitle)}"><span class="text-violet-400 font-black">#${fIdx + 2}</span> ${escapeHtml(fmTitle)}</div>
                     <div class="text-[9px] font-mono text-amber-300/90 truncate">${escapeHtml(fmStart)} – ${escapeHtml(fmEnd)}</div>
@@ -14463,6 +14565,9 @@
                   ? 'border-violet-500/75 hover:border-violet-400 bg-slate-900/95'
                   : (!mSpec.isPublished ? 'border-amber-500/60 hover:border-amber-400' : 'border-sky-500/60 hover:border-sky-400'));
 
+            const mImgAttr = deferCalImg
+              ? `src="${LAZY_IMG_PLACEHOLDER}" data-lazy-src="${escapeHtml(mPoster)}" loading="lazy"`
+              : `src="${escapeHtml(mPoster)}" loading="lazy"`;
             return `
               <div data-cal-date="${day.dateKey}" data-cal-status="movie_scheduled" onclick="handleCalendarCellClick('${day.dateKey}', event)" draggable="true" ondragstart="handleCalendarMovieDragStart(event, '${day.dateKey}', '${safeTitle}')" ondragend="handleCalendarMovieDragEnd(event)" ondragover="handleCalendarDayDragOver(event)" ondragenter="handleCalendarDayDragEnter(event)" ondragleave="handleCalendarDayDragLeave(event)" ondrop="handleCalendarDayDrop(event, '${day.dateKey}')" class="sched-cal-cell min-h-[110px] md:min-h-[118px] p-2 rounded-xl bg-slate-900/95 border-2 ${cellBorderClass} flex flex-col justify-between gap-1.5 shadow-lg transition cursor-grab active:cursor-grabbing hover:scale-[1.01] group ${dimClass}">
                 <div class="flex items-center justify-between gap-1 flex-wrap">
@@ -14475,7 +14580,7 @@
 
                 <div class="flex flex-col my-0.5">
                   <div class="flex items-center gap-2">
-                    <img src="${escapeHtml(mPoster)}" alt="${escapeHtml(mTitle)}" class="w-8 h-12 rounded object-cover ${hasAnyConflict ? 'border border-rose-400/60' : (!mSpec.isPublished ? 'border border-amber-400/40' : 'border border-sky-400/40')} bg-black shrink-0 pointer-events-none" onerror="this.src=getCinemaPlaceholder(this.alt);">
+                    <img ${mImgAttr} alt="${escapeHtml(mTitle)}" class="w-8 h-12 rounded object-cover ${hasAnyConflict ? 'border border-rose-400/60' : (!mSpec.isPublished ? 'border border-amber-400/40' : 'border border-sky-400/40')} bg-black shrink-0 pointer-events-none" onerror="this.src=getCinemaPlaceholder(this.alt);">
                     <div class="min-w-0 flex-1">
                       <div class="text-xs font-black text-white truncate" title="${escapeHtml(mTitle)}">${dayMovies.length >= 2 ? '<span class="text-sky-400 font-black">#1</span> ' : ''}${escapeHtml(mTitle)}</div>
                       <div class="text-[10px] font-mono text-amber-300 truncate">${escapeHtml(mStart)} – ${escapeHtml(mEnd)}</div>
@@ -14490,7 +14595,7 @@
                   <button type="button" onclick="event.stopPropagation(); openSmartScheduleMovieModal('${day.dateKey}', '', { mode: 'add' })" class="flex-1 min-w-0 py-1 px-1.5 rounded bg-violet-500/20 hover:bg-violet-500/35 text-violet-200 border border-violet-400/40 text-[10px] font-bold transition cursor-pointer truncate" title="Add another feature (Double / Triple Feature)">
                     + Feature
                   </button>
-                  <button type="button" onclick="event.stopPropagation(); openCalendarCellOptionsMenu(event, '${day.dateKey}', '${safeTitle}', '${escapeHtml(av.key)}', '${av.state}', '${av.source}', '${escapeHtml(m.year || '')}')" class="shrink-0 py-1 px-2 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-amber-300 border border-slate-700 hover:border-amber-400/60 text-[11px] font-bold transition cursor-pointer" title="Movie Options">
+                  <button type="button" onclick="event.stopPropagation(); openCalendarCellOptionsMenu(event, '${escapeJsAttr(day.dateKey)}', '${safeTitle}', '${escapeJsAttr(av.key || '')}', '${escapeJsAttr(av.state || '')}', '${escapeJsAttr(av.source || '')}', '${escapeJsAttr(m.year || '')}')" class="shrink-0 py-1 px-2 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-amber-300 border border-slate-700 hover:border-amber-400/60 text-[11px] font-bold transition cursor-pointer" title="Movie Options">
                     ⚙️
                   </button>
                 </div>
@@ -14937,6 +15042,7 @@
         return;
       }
 
+      const deferSmartGridImg = isAnyContainerHidden(['view-admin', 'adminSection-reschedule']);
       grid.innerHTML = filtered.map(day => {
         const todayPill = day.isToday
           ? `<span class="px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-black text-[9px] uppercase">Tonight</span>`
@@ -14964,7 +15070,7 @@
               </div>
 
               <div class="flex items-center gap-2.5">
-                <img src="${escapeHtml(mPoster)}" alt="${escapeHtml(mTitle)}" class="w-11 h-16 rounded-lg object-cover border border-sky-500/40 bg-black shrink-0 shadow" onerror="this.src=getCinemaPlaceholder(this.alt);">
+                <img ${deferSmartGridImg ? `src="${LAZY_IMG_PLACEHOLDER}" data-lazy-src="${escapeHtml(mPoster)}" loading="lazy"` : `src="${escapeHtml(mPoster)}" loading="lazy"`} alt="${escapeHtml(mTitle)}" class="w-11 h-16 rounded-lg object-cover border border-sky-500/40 bg-black shrink-0 shadow" onerror="this.src=getCinemaPlaceholder(this.alt);">
                 <div class="min-w-0 flex-1">
                   <div class="text-xs sm:text-sm font-black text-white truncate" title="${escapeHtml(mTitle)}">${escapeHtml(mTitle)}</div>
                   <div class="text-[11px] font-mono text-amber-300 mt-0.5">${escapeHtml(mStart)} – ${escapeHtml(mEnd)}</div>
@@ -17520,6 +17626,7 @@
         return;
       }
 
+      const deferAdminGalleryImg = isAnyContainerHidden(['view-admin', 'adminSection-unified-media']);
       gallery.innerHTML = filtered.map(s => {
         const title = s.title || "Untitled";
         const cleanTitle = title.replace(/^🎬\s*/, '').trim();
@@ -17534,7 +17641,11 @@
 
         const clickHandler = adminGalleryBulkSelectMode
           ? `toggleAdminGalleryItemSelection(this.dataset.title, event)`
-          : `selectMovieFromMediaStudio(this.dataset.title, 'artwork')`;
+          : `openAdminMediaEditorModal(this.dataset.title)`;
+
+        const artImgAttr = deferAdminGalleryImg
+          ? `src="${LAZY_IMG_PLACEHOLDER}" data-lazy-src="${escapeHtml(artUrl)}" loading="lazy"`
+          : `src="${escapeHtml(artUrl)}" loading="lazy"`;
 
         return `
           <div data-title="${escapeHtml(cleanTitle)}" onclick="${clickHandler}" class="cursor-pointer group/art p-2 rounded-xl border ${cardBorderClass} transition flex flex-col gap-1.5 shadow-md relative select-none">
@@ -17544,7 +17655,7 @@
               </div>
             ` : ''}
             <div class="relative w-full aspect-[16/10] rounded-lg overflow-hidden bg-black border ${isSelected ? 'border-amber-400/60' : 'border-slate-800'}">
-              <img src="${escapeHtml(artUrl)}" alt="${escapeHtml(title)}" class="w-full h-full object-cover group-hover/art:scale-105 transition duration-200" loading="lazy" onerror="this.src=getCinemaPlaceholder(this.alt);">
+              <img ${artImgAttr} alt="${escapeHtml(title)}" class="w-full h-full object-cover group-hover/art:scale-105 transition duration-200" onerror="this.src=getCinemaPlaceholder(this.alt);">
               <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent pointer-events-none"></div>
               ${isSelected ? `
                 <div class="absolute top-1 right-1 px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 text-[9px] font-black shadow flex items-center gap-0.5">
@@ -17735,6 +17846,7 @@
 
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+      if (typeof window.hydrateLazyImages === 'function') window.hydrateLazyImages(modal);
     }
 
     function closeBulkApplyModal() {
@@ -18030,7 +18142,6 @@
         }
         if (subtab) switchMediaSubTab(subtab);
         onAdminSelectMediaMovie();
-        select.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
     }
 
@@ -18069,11 +18180,20 @@
       const urlText = document.getElementById('adminArtworkPreviewUrl');
       const currentArtUrl = cleanTitle ? getMovieArtworkUrl(cleanTitle) : getCinemaPlaceholder("Brian's Theater");
 
+      const editorModalOpen = !isAnyContainerHidden('adminMediaEditorModal');
       if (artUrlInput) artUrlInput.value = currentArtUrl;
-      if (previewImg) previewImg.src = currentArtUrl;
+      if (previewImg) {
+        if (editorModalOpen) {
+          previewImg.removeAttribute('data-lazy-src');
+          previewImg.src = currentArtUrl;
+        } else {
+          previewImg.setAttribute('data-lazy-src', currentArtUrl);
+          previewImg.src = LAZY_IMG_PLACEHOLDER;
+        }
+      }
       if (caption) caption.textContent = cleanTitle || "Cinema Stage";
       if (urlText) urlText.textContent = currentArtUrl;
-      if (cleanTitle && typeof loadAdminMovieImageOptions === 'function') {
+      if (editorModalOpen && cleanTitle && typeof loadAdminMovieImageOptions === 'function') {
         loadAdminMovieImageOptions(cleanTitle);
       }
 
@@ -18091,7 +18211,14 @@
 
       if (currentTrailerId) {
         if (previewIframe) {
-          previewIframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(currentTrailerId)}?rel=0`;
+          const embedSrc = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(currentTrailerId)}?rel=0`;
+          if (editorModalOpen) {
+            if (previewIframe.src !== embedSrc) previewIframe.src = embedSrc;
+            previewIframe.removeAttribute('data-pending-src');
+          } else {
+            previewIframe.src = '';
+            previewIframe.setAttribute('data-pending-src', embedSrc);
+          }
           previewIframe.classList.remove('hidden');
         }
         if (placeholder) placeholder.classList.add('hidden');
@@ -18539,15 +18666,19 @@
         return;
       }
 
+      const deferOptImg = isAnyContainerHidden('adminMediaEditorModal');
       grid.innerHTML = filtered.map(({ item, idx }) => {
         const isActive = curUrl && (curUrl === item.fullUrl || curUrl.includes(item.filePath));
         const ringCls = isActive
           ? 'border-amber-400 ring-2 ring-amber-400 bg-amber-950/30'
           : 'border-slate-800 hover:border-amber-400/70 bg-slate-900';
+        const thumbAttr = deferOptImg
+          ? `src="${LAZY_IMG_PLACEHOLDER}" data-lazy-src="${escapeHtml(item.thumbUrl)}" loading="lazy"`
+          : `src="${escapeHtml(item.thumbUrl)}" loading="lazy"`;
         return `
           <button type="button" onclick="selectAdminArtworkOption(${idx})" class="relative group rounded-lg overflow-hidden border ${ringCls} transition cursor-pointer text-left p-0.5">
             <div class="w-full ${item.kind === 'poster' ? 'aspect-[2/3]' : 'aspect-video'} bg-black rounded overflow-hidden">
-              <img src="${escapeHtml(item.thumbUrl)}" alt="${escapeHtml(item.label)}" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover group-hover:scale-105 transition duration-200">
+              <img ${thumbAttr} alt="${escapeHtml(item.label)}" referrerpolicy="no-referrer" class="w-full h-full object-cover group-hover:scale-105 transition duration-200">
             </div>
             <span class="absolute top-1 left-1 px-1 py-0.5 rounded bg-slate-950/85 text-[8px] font-mono font-bold ${item.kind === 'poster' ? 'text-sky-300' : 'text-amber-300'}">${item.kind === 'poster' ? 'POSTER' : '16:9'}</span>
             ${isActive ? '<span class="absolute top-1 right-1 px-1 py-0.5 rounded bg-amber-400 text-slate-950 text-[8px] font-black">✓</span>' : ''}
@@ -19269,7 +19400,11 @@
       setAdminSectionFilter('media');
       if (subtab) switchMediaSubTab(subtab);
       setTimeout(() => {
-        selectMovieFromMediaStudio(title, subtab);
+        if (typeof window.openAdminMediaEditorModal === 'function') {
+          window.openAdminMediaEditorModal(title);
+        } else {
+          selectMovieFromMediaStudio(title, subtab);
+        }
       }, 150);
     }
 
@@ -19662,7 +19797,7 @@
       // Sync party watch URL, button text, and custom/theme icons from Firebase in real time
       if ((data.partyUrl || data.enterButtonText !== undefined || data.enterButtonIconLeft !== undefined || data.enterButtonIconRight !== undefined || data.enterButtonIconMode !== undefined) && typeof syncPartyWatchUrls === 'function') {
         const incomingMode = data.enterButtonIconMode || ((data.enterButtonIconLeft !== undefined || data.enterButtonIconRight !== undefined) ? enterIconMode : undefined);
-        const incomingUrl = data.partyUrl || partyWatchUrl || "http://tiny.cc/partywatch";
+        const incomingUrl = safeUrl(data.partyUrl || partyWatchUrl || "http://tiny.cc/partywatch");
         syncPartyWatchUrls(
           incomingUrl,
           data.enterButtonText !== undefined ? data.enterButtonText : enterButtonText,
@@ -20267,18 +20402,145 @@
     window.syncUnifiedTheaterScreenedCount = syncUnifiedTheaterScreenedCount;
     setTimeout(() => { syncUnifiedTheaterScreenedCount(); }, 50);
 
-    function setVaultMediaType(type) {
-      vMediaType = type;
-      vaultPageSize = 24;
+    function toggleVaultFiltersPopover(forceState) {
+      const pop = document.getElementById('vaultFiltersPopover');
+      const btn = document.getElementById('btnVaultFiltersToggle');
+      if (!pop) return;
+      const shouldOpen = (typeof forceState === 'boolean') ? forceState : pop.classList.contains('hidden');
+      if (shouldOpen) {
+        pop.classList.remove('hidden');
+        pop.classList.add('flex');
+      } else {
+        pop.classList.add('hidden');
+        pop.classList.remove('flex');
+      }
+      if (btn) btn.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
+    }
+    window.toggleVaultFiltersPopover = toggleVaultFiltersPopover;
+
+    document.addEventListener('click', (e) => {
+      const pop = document.getElementById('vaultFiltersPopover');
+      const btn = document.getElementById('btnVaultFiltersToggle');
+      if (!pop || pop.classList.contains('hidden')) return;
+      if (pop.contains(e.target) || (btn && btn.contains(e.target))) return;
+      toggleVaultFiltersPopover(false);
+    });
+
+    function syncVaultMediaTypeButtons(type) {
       ['all', 'movie', 'tv'].forEach(t => {
         const btn = document.getElementById(t === 'all' ? 'vTypeAll' : (t === 'movie' ? 'vTypeMovie' : 'vTypeTv'));
         if (!btn) return;
         if (t === type) {
-          btn.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-500 text-slate-950 transition shadow-sm";
+          btn.className = "px-2.5 py-1.5 rounded-lg text-xs font-bold bg-sky-500 text-slate-950 transition shadow-sm text-center cursor-pointer";
         } else {
-          btn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 transition";
+          btn.className = "px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 transition text-center cursor-pointer";
         }
       });
+    }
+
+    function syncVaultSourceButtons(filter) {
+      ['all', 'past', 'request'].forEach(f => {
+        const btn = document.getElementById(f === 'all' ? 'vTabAll' : (f === 'past' ? 'vTabPast' : 'vTabReq'));
+        if (!btn) return;
+        if (f === filter) {
+          btn.className = "px-2.5 py-1.5 rounded-lg text-xs font-bold bg-sky-500 text-slate-950 transition shadow-sm text-center cursor-pointer";
+        } else {
+          btn.className = "px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 transition text-center cursor-pointer";
+        }
+      });
+    }
+
+    function removeVaultFilterChip(kind) {
+      if (kind === 'mediaType') {
+        vMediaType = 'all';
+        syncVaultMediaTypeButtons('all');
+      } else if (kind === 'source') {
+        vFilter = 'all';
+        syncVaultSourceButtons('all');
+      } else if (kind === 'year') {
+        activeVaultYearFilter = 'all';
+        syncYearPillButtons('all');
+      } else if (kind === 'holiday') {
+        activeVaultHolidayFilter = null;
+        if (typeof updateHolidayButtonsState === 'function') updateHolidayButtonsState();
+      } else if (kind === 'collection') {
+        activeVaultCollectionFilter = null;
+      }
+      vaultPageSize = 24;
+      updateVaultFiltersSummaryUI();
+      renderVault();
+    }
+    window.removeVaultFilterChip = removeVaultFilterChip;
+
+    function resetAllVaultFilters() {
+      vMediaType = 'all';
+      vFilter = 'all';
+      activeVaultYearFilter = 'all';
+      activeVaultHolidayFilter = null;
+      activeVaultCollectionFilter = null;
+      if (typeof vaultShowAllHolidayIndividual !== 'undefined') vaultShowAllHolidayIndividual = false;
+      const input = document.getElementById('vaultSearch');
+      if (input) input.value = '';
+      const clearBtn = document.getElementById('vaultSearchClearBtn');
+      if (clearBtn) clearBtn.classList.add('hidden');
+      syncVaultMediaTypeButtons('all');
+      syncVaultSourceButtons('all');
+      if (typeof syncYearPillButtons === 'function') syncYearPillButtons('all');
+      if (typeof updateHolidayButtonsState === 'function') updateHolidayButtonsState();
+      vaultPageSize = 24;
+      updateVaultFiltersSummaryUI();
+      renderVault();
+    }
+    window.resetAllVaultFilters = resetAllVaultFilters;
+
+    function updateVaultFiltersSummaryUI() {
+      const chips = [];
+      if (vMediaType && vMediaType !== 'all') {
+        chips.push({ kind: 'mediaType', label: vMediaType === 'movie' ? '🎬 Movies' : '📺 TV' });
+      }
+      if (vFilter && vFilter !== 'all') {
+        chips.push({ kind: 'source', label: vFilter === 'past' ? '⚡ Past' : (vFilter === 'request' ? '⏳ Requests' : vFilter) });
+      }
+      if (activeVaultYearFilter && activeVaultYearFilter !== 'all') {
+        chips.push({ kind: 'year', label: activeVaultYearFilter === 'older' ? '📅 Vintage' : `📅 ${activeVaultYearFilter}` });
+      }
+      if (activeVaultHolidayFilter) {
+        const holLbl = activeVaultHolidayFilter === 'halloween'
+          ? '🎃 Halloween'
+          : (activeVaultHolidayFilter === 'christmas' ? '🎄 Christmas' : '⚡ Franchise Sagas');
+        chips.push({ kind: 'holiday', label: holLbl });
+      }
+      if (activeVaultCollectionFilter) {
+        chips.push({ kind: 'collection', label: `🗂️ ${activeVaultCollectionFilter}` });
+      }
+
+      const activeCount = chips.length;
+      const badge = document.getElementById('vaultFiltersActiveBadge');
+      if (badge) {
+        badge.textContent = String(activeCount);
+        badge.classList.toggle('hidden', activeCount === 0);
+      }
+
+      const chipsEl = document.getElementById('vaultActiveFilterChips');
+      if (chipsEl) {
+        if (activeCount === 0) {
+          chipsEl.innerHTML = '';
+        } else {
+          const chipsHtml = chips.map(c =>
+            `<button type="button" onclick="removeVaultFilterChip('${escapeJsAttr(c.kind)}')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/40 text-[10px] font-bold transition cursor-pointer" title="Remove filter"><span>${escapeHtml(c.label)}</span><span class="text-sky-200/80">×</span></button>`
+          ).join('');
+          const resetHtml = `<button type="button" onclick="resetAllVaultFilters()" class="px-2 py-0.5 rounded-full bg-slate-900 hover:bg-rose-950/60 text-slate-400 hover:text-rose-300 border border-slate-700 text-[10px] font-bold transition cursor-pointer">Reset</button>`;
+          chipsEl.innerHTML = chipsHtml + resetHtml;
+        }
+      }
+    }
+    window.updateVaultFiltersSummaryUI = updateVaultFiltersSummaryUI;
+
+    function setVaultMediaType(type) {
+      vMediaType = type;
+      vaultPageSize = 24;
+      syncVaultMediaTypeButtons(type);
+      updateVaultFiltersSummaryUI();
       renderVault();
     }
 
@@ -20294,7 +20556,14 @@
 
     function escapeJsAttr(str) {
       if (!str) return '';
-      return escapeHtml(String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' '));
+      return escapeHtml(
+        String(str)
+          .replace(/\\/g, '\\\\')
+          .replace(/'/g, "\\'")
+          .replace(/\r?\n/g, ' ')
+          .replace(/\u2028/g, '\\u2028')
+          .replace(/\u2029/g, '\\u2029')
+      );
     }
 
     // Comprehensive Trailers Mapping for Schedule & Vault Movies
@@ -20484,6 +20753,7 @@
       syncYearPillButtons(year);
       activeVaultCollectionFilter = null;
       vaultPageSize = 36;
+      updateVaultFiltersSummaryUI();
       renderVault();
     }
 
@@ -20503,6 +20773,7 @@
       updateHolidayButtonsState();
       activeVaultCollectionFilter = null;
       vaultPageSize = activeVaultHolidayFilter === 'marathon' ? 100 : 50;
+      updateVaultFiltersSummaryUI();
       renderVault();
     }
     window.filterVaultHoliday = toggleVaultHolidayFilter;
@@ -20522,6 +20793,7 @@
       syncYearPillButtons(activeVaultYearFilter);
       updateHolidayButtonsState();
       vaultPageSize = 50;
+      updateVaultFiltersSummaryUI();
       renderVault();
     }
     window.setHalloweenYearFilter = setHalloweenYearFilter;
@@ -20549,6 +20821,7 @@
       syncYearPillButtons(activeVaultYearFilter);
       updateHolidayButtonsState();
       vaultPageSize = 50;
+      updateVaultFiltersSummaryUI();
       renderVault();
     }
     window.setChristmasYearFilter = setChristmasYearFilter;
@@ -22039,13 +22312,17 @@
       const hasTrailer = Boolean(trailerId && trailerId.trim() !== "");
       const cardKey = hub.id || hub.key || `mhub-${idx}`;
 
+      const deferHubCardImg = isAnyContainerHidden('view-vault');
+      const hubImgAttr = deferHubCardImg
+        ? `src="${LAZY_IMG_PLACEHOLDER}" data-lazy-src="${escapeHtml(hub.posterUrl)}" loading="lazy"`
+        : `src="${escapeHtml(hub.posterUrl)}" loading="lazy"`;
       return `
       <div class="p-4 sm:p-5 rounded-2xl bg-slate-950/90 border ${hub.cardBorder} flex flex-col justify-between gap-3.5 shadow-xl hover:border-slate-600 transition group relative overflow-hidden"
            style="box-shadow: 0 10px 30px -10px ${hub.glowColor};">
         <div>
           <!-- Marathon Artwork Banner (16:9 Aspect Ratio) -->
           <div class="relative w-full aspect-[16/9] rounded-xl overflow-hidden border border-slate-800 bg-slate-900 shadow-md mb-2.5 group">
-            <img src="${escapeHtml(hub.posterUrl)}" alt="${escapeHtml(hub.title)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null; this.src=getCinemaPlaceholder(this.alt);">
+            <img ${hubImgAttr} alt="${escapeHtml(hub.title)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" referrerpolicy="no-referrer" onerror="this.onerror=null; this.src=getCinemaPlaceholder(this.alt);">
             <div class="absolute inset-0 bg-gradient-to-b from-slate-950/80 via-transparent to-slate-950/95 pointer-events-none"></div>
             
             <!-- Top-Left Tag Badge: Franchise Tag & Count -->
@@ -22616,6 +22893,7 @@
       renderVault();
 
       const countEl = document.getElementById('vaultCount');
+      if (typeof updateVaultFiltersSummaryUI === 'function') updateVaultFiltersSummaryUI();
       if (countEl && marathonTitle) {
         countEl.textContent = `Showing all ${currentFilteredVault.length} films for ${marathonTitle}`;
       }
@@ -22912,7 +23190,7 @@
           const isDec2026 = isDecember2026Date(sDateStr);
           vaultMovies.push({
             title: cleanTitle,
-            year: details.year || s.year || "2026",
+            year: (details.year && details.year !== '—') ? details.year : (s.year || ""),
             screeningYear: schedYear || '',
             date: schedDate,
             watchDate: schedDate,
@@ -23077,6 +23355,7 @@
       }
 
       const countEl = document.getElementById('vaultCount');
+      if (typeof updateVaultFiltersSummaryUI === 'function') updateVaultFiltersSummaryUI();
       const typeLabel = vMediaType === 'movie' ? 'movies' : (vMediaType === 'tv' ? 'TV shows' : 'titles');
       if (countEl) {
         if (activeVaultCollectionFilter) {
@@ -23195,12 +23474,17 @@
           colPrefix = `${colYear} Collection`;
         }
 
+        const deferVaultImg = isAnyContainerHidden('view-vault');
+        const vaultImgAttr = deferVaultImg
+          ? `src="${LAZY_IMG_PLACEHOLDER}" data-lazy-src="${escapeHtml(posterUrl)}" loading="lazy"`
+          : `src="${escapeHtml(posterUrl)}" loading="lazy"`;
+
         return `
         <div class="vault-movie-card p-3.5 sm:p-5 rounded-2xl bg-slate-950/90 border border-slate-800 flex flex-col justify-between gap-3 shadow-xl hover:border-slate-700 transition group">
           <div>
             <!-- Movie Poster / Artwork Thumbnail Banner (16:9 Aspect Ratio) -->
             <div class="relative w-full aspect-[16/9] rounded-xl overflow-hidden border border-slate-800 bg-slate-900 shadow-md mb-3">
-              <img src="${escapeHtml(posterUrl)}" alt="${escapeHtml(cleanTitle)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null; this.src=getCinemaPlaceholder(this.alt);">
+              <img ${vaultImgAttr} alt="${escapeHtml(cleanTitle)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" referrerpolicy="no-referrer" onerror="this.onerror=null; this.src=getCinemaPlaceholder(this.alt);">
               <div class="absolute inset-0 bg-gradient-to-b from-slate-950/80 via-transparent to-slate-950/95 pointer-events-none"></div>
               
               <!-- Top-Left Tag Badge: Marathon Sub-Card, Parent Hub, TV, or Annual Classic Indicator -->
@@ -23273,7 +23557,7 @@
                   <span>💬</span> SUMMARY
                 </div>
                 ${isAdmin ? `
-                <button type="button" onclick="openAdminMediaStudioForMovie('${escapeHtml(cleanTitle)}', 'summary')" title="Admin: Edit Summary" class="text-[10px] text-amber-400 hover:text-amber-300 px-1.5 py-0.5 rounded bg-amber-400/10 hover:bg-amber-400/20 border border-amber-400/30 transition flex items-center gap-1">
+                <button type="button" onclick="openAdminMediaStudioForMovie('${escapeJsAttr(cleanTitle)}', 'summary')" title="Admin: Edit Summary" class="text-[10px] text-amber-400 hover:text-amber-300 px-1.5 py-0.5 rounded bg-amber-400/10 hover:bg-amber-400/20 border border-amber-400/30 transition flex items-center gap-1">
                   <span>✏️</span> Edit
                 </button>
                 ` : ''}
@@ -23904,15 +24188,8 @@
     function setVaultFilter(filter) {
       vFilter = filter;
       vaultPageSize = 24;
-      ['all', 'past', 'request'].forEach(f => {
-        const btn = document.getElementById(f === 'all' ? 'vTabAll' : (f === 'past' ? 'vTabPast' : 'vTabReq'));
-        if (!btn) return;
-        if (f === filter) {
-          btn.className = "px-2.5 py-1.5 rounded-lg text-xs font-bold bg-sky-500 text-slate-950 transition shadow-sm";
-        } else {
-          btn.className = "px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 transition";
-        }
-      });
+      syncVaultSourceButtons(filter);
+      updateVaultFiltersSummaryUI();
       renderVault();
     }
 
@@ -24233,6 +24510,7 @@
         }
         grid.classList.remove('hidden');
         grid.classList.add('grid');
+        if (typeof window.hydrateLazyImages === 'function') window.hydrateLazyImages(grid);
         if (arrow) arrow.textContent = '▴ Hide Concluded';
       } else {
         grid.classList.add('hidden');
@@ -24243,11 +24521,52 @@
 
     // (sampleSchedule is initialized at the top of the script for immediate access)
 
+    function lookupKnownReleaseYear(rawTitle) {
+      const stripYr = (t) => String(t || '').replace(/^🎬\s*/, '').replace(/\s*\((?:19|20)\d{2}\)\s*/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+      const target = stripYr(rawTitle);
+      if (!target) return '';
+
+      // 1. Check curated ANNUAL_THEMATIC_PACKS (includes Home Alone 3 -> 1997, etc.)
+      if (typeof ANNUAL_THEMATIC_PACKS === 'object' && ANNUAL_THEMATIC_PACKS) {
+        for (const packs of Object.values(ANNUAL_THEMATIC_PACKS)) {
+          if (!Array.isArray(packs)) continue;
+          for (const pack of packs) {
+            if (!pack || !Array.isArray(pack.films)) continue;
+            for (const f of pack.films) {
+              if (!f || !f.year) continue;
+              if (stripYr(f.title) === target) return String(f.year).trim();
+            }
+          }
+        }
+      }
+
+      // 2. Check INITIAL_PAST_MOVIES catalog
+      if (typeof window !== 'undefined' && Array.isArray(window.INITIAL_PAST_MOVIES)) {
+        const hit = window.INITIAL_PAST_MOVIES.find(p => p && p.year && /^(19|20)\d{2}$/.test(String(p.year).trim()) && stripYr(p.title) === target);
+        if (hit) return String(hit.year).trim();
+      }
+
+      // 3. Check non-schedule vaultMovies entries
+      if (typeof vaultMovies !== 'undefined' && Array.isArray(vaultMovies)) {
+        const hit = vaultMovies.find(v => v && v.source !== 'schedule' && v.year && /^(19|20)\d{2}$/.test(String(v.year).trim()) && stripYr(v.title) === target);
+        if (hit) return String(hit.year).trim();
+      }
+
+      return '';
+    }
+
     function parseMovieScheduleDetails(s) {
       const desc = s.desc || "";
+      const screeningYrMatch = String(s.dateKey || s.date || '').match(/\b((?:19|20)\d{2})\b/);
+      const screeningYr = screeningYrMatch ? screeningYrMatch[1] : '';
+      const titleParenYrMatch = String(s.title || '').match(/\(((?:19|20)\d{2})\)/);
+      const titleParenYr = titleParenYrMatch ? titleParenYrMatch[1] : '';
 
-      // 1. Extract Year
-      let year = s.year || "";
+      // 1. Extract Film Release Year (prefer explicit release year over screening year fallback)
+      let year = s.year ? String(s.year).trim() : "";
+      if (titleParenYr && (!year || (screeningYr && year === screeningYr))) {
+        year = titleParenYr;
+      }
       if (!year && desc) {
         const yMatch = desc.match(/Year:\s*(\d{4})/i);
         if (yMatch) year = yMatch[1];
@@ -24256,7 +24575,10 @@
         const yMatch = s.title.match(/\b(19\d\d|20\d\d)\b/);
         if (yMatch) year = yMatch[1];
       }
-      if (!year) year = "2026";
+      if (!year && s.title) {
+        year = lookupKnownReleaseYear(s.title);
+      }
+      if (!year) year = "—";
 
       // 2. Extract Runtime
       let rawRt = s.runtime || s.runTime || "";
@@ -24733,8 +25055,8 @@
             </div>
             <div class="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
               ${badgeHtml}
-              <button type="button" onclick="openAwaitingReleaseModal('${escapeHtml(av.key)}', '${cleanEsc}', '${dateEsc}', '${escapeHtml(s.year || '')}')" class="px-2 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 text-[10px] font-bold cursor-pointer" title="Set Release Date / Note">📅</button>
-              <button type="button" onclick="setMovieAvailabilityStatus('${escapeHtml(av.key)}', '${av.state === 'ready' ? 'missing' : 'ready'}', '${cleanEsc}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[10px] font-bold cursor-pointer">
+              <button type="button" onclick="openAwaitingReleaseModal('${escapeJsAttr(av.key || '')}', '${cleanEsc}', '${dateEsc}', '${escapeJsAttr(s.year || '')}')" class="px-2 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 text-[10px] font-bold cursor-pointer" title="Set Release Date / Note">📅</button>
+              <button type="button" onclick="setMovieAvailabilityStatus('${escapeJsAttr(av.key || '')}', '${av.state === 'ready' ? 'missing' : 'ready'}', '${cleanEsc}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[10px] font-bold cursor-pointer">
                 ${av.state === 'ready' ? 'Mark Missing' : 'Mark Ready'}
               </button>
             </div>
@@ -24790,12 +25112,17 @@
         } catch(e) {}
       }
 
+      const deferSchedImg = isAnyContainerHidden('view-schedule') || Boolean(isConcluded && isAnyContainerHidden('concludedCardsGrid'));
+      const schedImgAttr = deferSchedImg
+        ? `src="${LAZY_IMG_PLACEHOLDER}" data-lazy-src="${escapeHtml(posterUrl)}" loading="lazy"`
+        : `src="${escapeHtml(posterUrl)}" loading="lazy"`;
+
       return `
       <div class="p-4 sm:p-5 rounded-2xl bg-slate-950/90 border ${isConcluded ? 'border-slate-850 opacity-80' : 'border-slate-800'} flex flex-col justify-between gap-3.5 shadow-xl hover:border-slate-700 transition group">
         <div>
           <!-- Movie Poster / Artwork Thumbnail Banner -->
           <div class="relative w-full aspect-[16/9] rounded-xl overflow-hidden border border-slate-800 bg-slate-900 shadow-md mb-3">
-            <img src="${escapeHtml(posterUrl)}" alt="${escapeHtml(s.title || '')}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null; this.src=getCinemaPlaceholder(this.alt);">
+            <img ${schedImgAttr} alt="${escapeHtml(s.title || '')}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" referrerpolicy="no-referrer" onerror="this.onerror=null; this.src=getCinemaPlaceholder(this.alt);">
             <div class="absolute inset-0 bg-gradient-to-b from-slate-950/80 via-transparent to-slate-950/95 pointer-events-none"></div>
             <div class="absolute top-2.5 left-2.5">
               ${renderScheduleTagBadge(s.status, s.tagColor, isConcluded)}
@@ -24906,11 +25233,11 @@
             }
             return `
               <div class="flex items-center gap-1.5">
-                <button type="button" onclick="cycleMovieAvailabilityStatus('${escapeHtml(av.key)}', '${av.state}', '${av.source}', '${cleanTitleEsc}')" class="flex-1 min-w-0 px-3 py-1.5 rounded-xl border ${pillCls} text-[11px] font-black transition flex items-center justify-between gap-2 cursor-pointer active:scale-98">
+                <button type="button" onclick="cycleMovieAvailabilityStatus('${escapeJsAttr(av.key || '')}', '${escapeJsAttr(av.state || '')}', '${escapeJsAttr(av.source || '')}', '${cleanTitleEsc}')" class="flex-1 min-w-0 px-3 py-1.5 rounded-xl border ${pillCls} text-[11px] font-black transition flex items-center justify-between gap-2 cursor-pointer active:scale-98">
                   <span class="truncate">${labelTxt}</span>
                   <span class="text-[9px] font-mono opacity-85 truncate max-w-[120px]">${subTag}</span>
                 </button>
-                <button type="button" onclick="openAwaitingReleaseModal('${escapeHtml(av.key)}', '${cleanTitleEsc}', '${dateEsc}', '${escapeHtml(d.year || s.year || '')}')" title="Set Release Date & Note" class="px-2.5 py-1.5 rounded-xl border border-sky-500/40 bg-sky-500/15 hover:bg-sky-500/30 text-sky-300 text-xs font-bold transition cursor-pointer shrink-0">📅</button>
+                <button type="button" onclick="openAwaitingReleaseModal('${escapeJsAttr(av.key || '')}', '${cleanTitleEsc}', '${dateEsc}', '${escapeJsAttr((d.year && d.year !== '—') ? d.year : (s.year || ''))}')" title="Set Release Date & Note" class="px-2.5 py-1.5 rounded-xl border border-sky-500/40 bg-sky-500/15 hover:bg-sky-500/30 text-sky-300 text-xs font-bold transition cursor-pointer shrink-0">📅</button>
               </div>`;
           })() : ''}
 
@@ -25810,10 +26137,10 @@
               <button type="button" onclick="editPlexUser('${uId}')" class="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 text-xs transition cursor-pointer" title="Edit User">
                 ✏️
               </button>
-              <button type="button" onclick="sendPlexSetupGuide('${escapeHtml(u.usernameOrEmail)}', '${escapeHtml(u.displayName || '')}')" class="p-1.5 rounded-lg bg-slate-900 hover:bg-amber-950/60 text-amber-300 border border-slate-800 hover:border-amber-500/40 text-xs transition cursor-pointer" title="Send Guide / Copy Setup Instructions">
+              <button type="button" onclick="sendPlexSetupGuide('${escapeJsAttr(u.usernameOrEmail || '')}', '${escapeJsAttr(u.displayName || '')}')" class="p-1.5 rounded-lg bg-slate-900 hover:bg-amber-950/60 text-amber-300 border border-slate-800 hover:border-amber-500/40 text-xs transition cursor-pointer" title="Send Guide / Copy Setup Instructions">
                 📩
               </button>
-              <button type="button" onclick="copyPlexInviteLink('${escapeHtml(u.usernameOrEmail)}')" class="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 text-xs transition cursor-pointer" title="Copy Invite Link">
+              <button type="button" onclick="copyPlexInviteLink('${escapeJsAttr(u.usernameOrEmail || '')}')" class="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 text-xs transition cursor-pointer" title="Copy Invite Link">
                 📋
               </button>
               <button type="button" onclick="deletePlexUser('${uId}')" class="p-1.5 rounded-lg bg-slate-900 hover:bg-red-950/60 text-red-400 border border-slate-800 hover:border-red-500/40 text-xs transition cursor-pointer" title="Delete User">
@@ -26068,11 +26395,11 @@ Enjoy the show! 🎬✨`;
       "Netflix",
       "Tubi",
       "Peacock",
-      "Parmount+",
+      "Paramount+",
       "Starz",
       "Theaters",
       "Prime",
-      "I Dont Know"
+      "I Don't Know"
     ];
 
     let reqSearchDebounceTimer = null;
@@ -26085,7 +26412,7 @@ Enjoy the show! 🎬✨`;
         chipsContainer.innerHTML = REQUEST_PLATFORMS.map(platform => `
           <button 
             type="button" 
-            onclick="selectRequestPlatformChip('${escapeHtml(platform)}')" 
+            onclick="selectRequestPlatformChip('${escapeJsAttr(platform)}')" 
             data-platform="${escapeHtml(platform)}"
             class="platform-chip px-3 py-2 rounded-xl bg-slate-950/60 hover:bg-slate-800/80 text-slate-300 border border-white/5 hover:border-teal-400/40 font-semibold text-xs cursor-pointer transition flex items-center justify-center text-center truncate active:scale-95 backdrop-blur-md">
             ${escapeHtml(platform)}

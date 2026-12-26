@@ -1,32 +1,12 @@
-// VERSION: 4.11.99
+// VERSION: 4.12.0
 // Brian's Theater PWA Service Worker
 // Offline Support & Asset Caching for Google / iOS Apps
 // ==========================================
 
-const CACHE_NAME = 'brian-theater-v4.11.99';
+const CACHE_NAME = 'brian-theater-v4.12.0';
 const MEDIA_CACHE_NAME = 'brian-theater-media-v6';
 const STATIC_ASSETS = [
   './manifest.json',
-  './twitch.html',
-  './gta6.html',
-  './twitch_studio.html',
-  './stpatricks_motion_demo.html',
-  './images/cinema_stream_background.jpg',
-  './images/christmas_stream_background.jpg',
-  './images/halloween_stream_background.jpg',
-  './images/newyears_stream_background.jpg',
-  './images/valentines_stream_background.jpg',
-  './images/stpatricks_stream_background.jpg',
-  './images/realistic_leprechaun_cutout.png',
-  './images/july4th_stream_background.jpg',
-  './images/thanksgiving_stream_background.jpg',
-  './audio/tg_harvest_acoustic.mp3',
-  './audio/tg_jazz_trio.mp3',
-  './audio/tg_autumn_fiddle.mp3',
-  './audio/tg_hearth_piano.mp3',
-  './audio/turkey_scream_jumpscare.mp3',
-  './audio/turkey_scream_data.js',
-  './halloween-icons.html',
   './past_movies_data.js',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -99,9 +79,11 @@ self.addEventListener('fetch', event => {
     );
   }
 
-  // 3. Fast Stale-While-Revalidate / Cache-First for Posters & Artwork
+  // 3. Fast Stale-While-Revalidate / Cache-First for Posters, Artwork & Audio
   if (
     event.request.destination === 'image' ||
+    event.request.destination === 'audio' ||
+    requestUrl.pathname.includes('/audio/') ||
     requestUrl.hostname.includes('image.tmdb.org') ||
     requestUrl.hostname.includes('upload.wikimedia.org') ||
     requestUrl.hostname.includes('lh3.googleusercontent.com')

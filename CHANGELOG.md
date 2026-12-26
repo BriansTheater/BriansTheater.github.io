@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.12.0] - 2026-12-26
+- Consolidated Movie Vault filters into one clean popover button.
+- Moved Admin Media Studio into sleek edit modal overlay.
+- Cut cold load and cache bloat over ninety percent.
+- Fixed GTA 6 overlay reload loop and synced versions.
+- Hardened Firebase hosting ignores, URL safety, and chip typos.
+
 ## [4.11.99] - 2026-12-20
 - Removed decorative Evergreen badge from Menu Days Open card.
 
@@ -66,7 +73,7 @@
 - Respect manual Turn Jam ON when Spotify sync is stale.
 
 ## [4.11.78] - 2026-12-10
-- Flash red dot and OFFLINE label when Jam or player offline.
+- Flash red OFFLINE dot when Jam or player disconnects.
 
 ## [4.11.77] - 2026-12-10
 - Added 1-click Turn Jam ON toggle and Open Spotify button.
