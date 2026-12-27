@@ -1,5 +1,10 @@
 # Changelog
 
+## [4.12.3] - 2026-12-26
+- Added TV Show Tracker card to Other projects tab.
+- Balanced three-card grid across phone, tablet, and desktop.
+- Synced version across app, Report Card, and overlays.
+
 ## [4.12.2] - 2026-12-26
 - Hid Cinemark cloud refresh and JSON export from guests.
 - Restricted Cinemark view-only accounts to Sign Out only.
