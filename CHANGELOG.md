@@ -1,5 +1,13 @@
 # Changelog
 
+## [4.12.4] - 2026-12-26
+- Redesigned Attendance Report Card with dark-cinema glass styling.
+- Replaced bloated headers with single sticky 56px topbar.
+- Added circular grade rings and five-tab mobile bottom nav.
+- Promoted Incident Log and upgraded Trends and Awards tabs.
+- Removed Tailwind CDN for faster static stylesheet loading.
+- Added sleek Admin modal sheet keeping verified auth locked.
+
 ## [4.12.3] - 2026-12-26
 - Added TV Show Tracker card to Other projects tab.
 - Balanced three-card grid across phone, tablet, and desktop.

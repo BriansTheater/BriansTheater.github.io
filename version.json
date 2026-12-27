@@ -1,11 +1,14 @@
 {
-  "version": "4.12.3",
+  "version": "4.12.4",
   "releaseDate": "2026-12-26",
-  "title": "Brian's Theater v4.12.3",
+  "title": "Brian's Theater v4.12.4",
   "forceReload": true,
   "notes": [
-    "Added TV Show Tracker card to Other projects tab.",
-    "Balanced three-card grid across phone, tablet, and desktop.",
-    "Synced version across app, Report Card, and overlays."
+    "Redesigned Attendance Report Card with dark-cinema glass styling.",
+    "Replaced bloated headers with single sticky 56px topbar.",
+    "Added circular grade rings and five-tab mobile bottom nav.",
+    "Promoted Incident Log and upgraded Trends and Awards tabs.",
+    "Removed Tailwind CDN for faster static stylesheet loading.",
+    "Added sleek Admin modal sheet keeping verified auth locked."
   ]
 }
