@@ -1,5 +1,9 @@
 # Changelog
 
+## [4.12.5] - 2026-12-27
+- Added Movie Starts In countdown to Twitch overlay.
+- Kept countdown live during ten-minute Doors Open seating window.
+
 ## [4.12.4] - 2026-12-26
 - Redesigned Attendance Report Card with dark-cinema glass styling.
 - Replaced bloated headers with single sticky 56px topbar.

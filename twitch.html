@@ -615,12 +615,12 @@
     </section>
 
     <!-- C. CENTER HERO POSTER FRAME (16:9 Glowing Widescreen) -->
-    <section class="relative w-full max-w-2xl sm:max-w-3xl mb-3 sm:mb-4 flex items-center justify-center">
+    <section class="relative w-full max-w-2xl sm:max-w-3xl mb-2 sm:mb-3 flex items-center justify-center">
       <!-- Glow Aura -->
       <div id="heroGlowAura" class="hero-glow-aura"></div>
 
       <!-- Poster & Live Trailer Frame -->
-      <div id="posterFrame" class="relative z-10 w-full overflow-hidden rounded-2xl sm:rounded-3xl border border-amber-500/50 bg-slate-950/95 shadow-[0_0_40px_rgba(245,158,11,0.35)] aspect-[16/9] max-h-[42vh] flex items-center justify-center">
+      <div id="posterFrame" class="relative z-10 w-full overflow-hidden rounded-2xl sm:rounded-3xl border border-amber-500/50 bg-slate-950/95 shadow-[0_0_40px_rgba(245,158,11,0.35)] aspect-[16/9] max-h-[39vh] flex items-center justify-center">
         <!-- Static/Closed Poster Image -->
         <img
           id="heroPosterImg"
@@ -714,8 +714,14 @@
 
     <!-- D. DIGITAL COUNTDOWN CARD CONTAINER -->
     <section id="countdownContainer" class="w-full max-w-xl">
-      <div id="countdownBox" class="w-full bg-slate-950/90 backdrop-blur-md rounded-2xl sm:rounded-3xl p-4 sm:p-5 border border-amber-500/40 shadow-[0_0_30px_rgba(245,158,11,0.25)] flex flex-col items-center gap-3">
+      <div id="countdownBox" class="w-full bg-slate-950/90 backdrop-blur-md rounded-2xl sm:rounded-3xl p-3 sm:p-3.5 border border-amber-500/40 shadow-[0_0_30px_rgba(245,158,11,0.25)] flex flex-col items-center gap-2">
         
+        <!-- Doors Open Status Pill (Visible during 10-min seating window before movie starts) -->
+        <div id="doorsOpenStatusPill" class="hidden inline-flex items-center gap-2 px-4 py-1 rounded-full bg-emerald-400/20 border border-emerald-400/70 text-emerald-200 font-mono text-xs sm:text-sm font-black tracking-[0.2em] uppercase shadow-[0_0_20px_rgba(16,185,129,0.45)]">
+          <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
+          <span id="doorsOpenStatusPillText">THEATER DOORS ARE OPEN!</span>
+        </div>
+
         <!-- Header Label -->
         <div id="countdownHeader" class="text-xs sm:text-sm font-mono font-bold tracking-[0.25em] text-amber-300 uppercase flex items-center justify-center gap-2">
           <span id="countdownHeaderText">THEATER DOORS OPEN IN</span>
@@ -750,13 +756,19 @@
 
         </div>
 
+        <!-- Compact Movie Start Sub-Timer Pill (Option A: Visible before doors open) -->
+        <div id="movieStartsSubTimer" class="hidden inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-slate-900/90 border border-sky-400/45 shadow-[0_0_16px_rgba(56,189,248,0.22)] font-mono text-xs sm:text-sm">
+          <span class="text-sky-300 font-bold tracking-[0.16em] uppercase">🎬 MOVIE STARTS IN</span>
+          <span id="movieStartsSubTimerValue" class="text-amber-300 font-black tracking-wider">00:00:00</span>
+        </div>
+
         <!-- Stream Watch URL Banner (Visible during countdown) -->
-        <div id="countdownUrlBadge" class="w-full flex items-center justify-center pt-2">
+        <div id="countdownUrlBadge" class="w-full flex items-center justify-center pt-0.5">
           <a
             id="countdownUrlLink"
             href="http://tiny.cc/BriansTheater"
             target="_blank"
-            class="w-full py-3.5 sm:py-4 px-4 sm:px-6 rounded-2xl bg-gradient-to-r from-amber-500/15 via-orange-500/20 to-purple-500/15 hover:from-amber-500/25 hover:via-orange-500/30 hover:to-purple-500/25 border-2 border-amber-400/80 hover:border-amber-300 shadow-[0_0_30px_rgba(245,158,11,0.4)] transition-all flex items-center justify-between gap-3 sm:gap-4 group cursor-pointer overflow-hidden"
+            class="w-full py-2.5 sm:py-3 px-4 sm:px-6 rounded-2xl bg-gradient-to-r from-amber-500/15 via-orange-500/20 to-purple-500/15 hover:from-amber-500/25 hover:via-orange-500/30 hover:to-purple-500/25 border-2 border-amber-400/80 hover:border-amber-300 shadow-[0_0_30px_rgba(245,158,11,0.4)] transition-all flex items-center justify-between gap-3 sm:gap-4 group cursor-pointer overflow-hidden"
           >
             <div class="flex items-center justify-center shrink-0">
               <span id="countdownJoinLeftIcon" class="text-2xl sm:text-3xl md:text-4xl filter drop-shadow select-none">🎃</span>
@@ -778,12 +790,12 @@
         </div>
 
         <!-- Enter Theater Action Button (Activated when Doors Open) -->
-        <div id="doorsOpenActions" class="hidden w-full pt-2">
+        <div id="doorsOpenActions" class="hidden w-full pt-0.5">
           <a
             id="doorsOpenLink"
             href="http://tiny.cc/BriansTheater"
             target="_blank"
-            class="theater-btn w-full py-3.5 sm:py-4 px-4 sm:px-6 rounded-2xl bg-gradient-to-r from-orange-500 via-purple-600 to-emerald-500 hover:from-orange-400 hover:via-purple-500 hover:to-emerald-400 text-white font-black shadow-[0_0_40px_rgba(249,115,22,0.6)] hover:shadow-[0_0_55px_rgba(168,85,247,0.85)] border-2 border-orange-400/80 transition transform active:scale-95 flex items-center justify-between gap-3 sm:gap-4 group cursor-pointer overflow-hidden"
+            class="theater-btn w-full py-2.5 sm:py-3 px-4 sm:px-6 rounded-2xl bg-gradient-to-r from-orange-500 via-purple-600 to-emerald-500 hover:from-orange-400 hover:via-purple-500 hover:to-emerald-400 text-white font-black shadow-[0_0_40px_rgba(249,115,22,0.6)] hover:shadow-[0_0_55px_rgba(168,85,247,0.85)] border-2 border-orange-400/80 transition transform active:scale-95 flex items-center justify-between gap-3 sm:gap-4 group cursor-pointer overflow-hidden"
           >
             <div class="flex items-center justify-center shrink-0">
               <span id="doorsOpenLeftIcon" class="text-2xl sm:text-3xl md:text-4xl filter drop-shadow select-none">🎃</span>
@@ -1835,12 +1847,12 @@
       const doorsOpenLeftIcon = document.getElementById('doorsOpenLeftIcon');
       const doorsOpenRightIcon = document.getElementById('doorsOpenRightIcon');
 
-      if (posterFrame) posterFrame.className = `relative z-10 w-full overflow-hidden rounded-2xl sm:rounded-3xl border ${conf.posterBorder} bg-slate-950/95 aspect-[16/9] max-h-[42vh] flex items-center justify-center transition-all duration-500`;
-      if (countdownBox) countdownBox.className = `w-full bg-slate-950/90 backdrop-blur-md rounded-2xl sm:rounded-3xl p-4 sm:p-5 border ${conf.countdownBorder} flex flex-col items-center gap-3 transition-all duration-500`;
-      if (joinBanner) joinBanner.className = `w-full py-3.5 sm:py-4 px-4 sm:px-6 rounded-2xl bg-gradient-to-r ${conf.joinBanner} transition-all flex items-center justify-between gap-3 sm:gap-4 group cursor-pointer overflow-hidden`;
+      if (posterFrame) posterFrame.className = `relative z-10 w-full overflow-hidden rounded-2xl sm:rounded-3xl border ${conf.posterBorder} bg-slate-950/95 aspect-[16/9] max-h-[39vh] flex items-center justify-center transition-all duration-500`;
+      if (countdownBox) countdownBox.className = `w-full bg-slate-950/90 backdrop-blur-md rounded-2xl sm:rounded-3xl p-3 sm:p-3.5 border ${conf.countdownBorder} flex flex-col items-center gap-2 transition-all duration-500`;
+      if (joinBanner) joinBanner.className = `w-full py-2.5 sm:py-3 px-4 sm:px-6 rounded-2xl bg-gradient-to-r ${conf.joinBanner} transition-all flex items-center justify-between gap-3 sm:gap-4 group cursor-pointer overflow-hidden`;
       if (joinLeftIcon) joinLeftIcon.textContent = conf.joinIcons[0];
       if (joinRightIcon) joinRightIcon.textContent = conf.joinIcons[1];
-      if (doorsOpenLink) doorsOpenLink.className = `theater-btn w-full py-3.5 sm:py-4 px-4 sm:px-6 rounded-2xl bg-gradient-to-r ${conf.doorsBanner} transition transform active:scale-95 flex items-center justify-between gap-3 sm:gap-4 group cursor-pointer overflow-hidden`;
+      if (doorsOpenLink) doorsOpenLink.className = `theater-btn w-full py-2.5 sm:py-3 px-4 sm:px-6 rounded-2xl bg-gradient-to-r ${conf.doorsBanner} transition transform active:scale-95 flex items-center justify-between gap-3 sm:gap-4 group cursor-pointer overflow-hidden`;
       if (doorsOpenLeftIcon) doorsOpenLeftIcon.textContent = conf.doorsIcons[0];
       if (doorsOpenRightIcon) doorsOpenRightIcon.textContent = conf.doorsIcons[1];
 
@@ -5071,100 +5083,28 @@
       }
     }
 
-    // 1. Digital Countdown Clock Loop (Synchronized with main theater doors opening)
-    function updateCountdown() {
-      const now = Date.now();
+    function formatCompactCountdown(diffMs) {
+      const totalSeconds = Math.max(0, Math.floor(diffMs / 1000));
+      const days = Math.floor(totalSeconds / 86400);
+      const hours = Math.floor((totalSeconds % 86400) / 3600);
+      const mins = Math.floor((totalSeconds % 3600) / 60);
+      const secs = totalSeconds % 60;
+      const hh = String(hours).padStart(2, '0');
+      const mm = String(mins).padStart(2, '0');
+      const ss = String(secs).padStart(2, '0');
+      if (days > 0) return `${days}d ${hh}:${mm}:${ss}`;
+      if (hours > 0) return `${hh}:${mm}:${ss}`;
+      return `${mm}:${ss}`;
+    }
 
-      // AUTO-PROGRESSION: If current movie is concluded or ended, automatically advance to next upcoming premiere!
-      if (typeof resolveActiveOrNextMovie === 'function') {
-        const curEnd = Number(activeMovie.endMs) || 0;
-        const curStart = Number(activeMovie.startMs) || 0;
-        if (isMovieConcluded(activeMovie, now) || (curEnd > 0 && now >= curEnd) || (curStart > 0 && now >= curStart + (4 * 3600000))) {
-          resolveActiveOrNextMovie(now);
-        }
-      }
-
-      const startMs = Number(activeMovie.startMs) || 0;
-      const endMs = Number(activeMovie.endMs) || (startMs ? startMs + (105 * 60 * 1000) : 0);
-
-      // Doors open 10 minutes (600,000ms) prior to screening time
-      const doorsOpenMs = startMs - 600000;
-      const diffDoors = Math.max(0, doorsOpenMs - now);
-      const isWithin10Mins = (diffDoors <= 0 && now < startMs);
-      const isLiveScreening = (startMs > 0 && now >= startMs && (!endMs || now < endMs));
-
-      const countdownHeader = document.getElementById('countdownHeaderText');
-      const doorsOpenBadge = document.getElementById('doorsOpenBadge');
-      const doorsOpenActions = document.getElementById('doorsOpenActions');
-      const countdownGrid = document.getElementById('countdownGrid');
-      const screeningSubtitle = document.getElementById('screeningStatusBadge');
-
-      const isForcedOpen = (activeMovie.doorMode === 'force_open' || activeMovie.doorMode === 'open');
-      const isForcedClosed = (activeMovie.doorMode === 'force_closed');
-      const areDoorsOpen = isForcedOpen || (!isForcedClosed && (isWithin10Mins || isLiveScreening));
-
-      const heroPoster = document.getElementById('heroPosterImg');
-      const heroTrailer = document.getElementById('heroTrailerContainer');
-      const heroTrailerFrame = document.getElementById('heroTrailerFrame');
-
-      const countdownUrlBadge = document.getElementById('countdownUrlBadge');
-      const doorsOpenLink = document.getElementById('doorsOpenLink');
-      const streamTheaterUrl = 'http://tiny.cc/BriansTheater';
-      const targetWatchUrl = (activeMovie.partyUrl || lastKnownPayload.partyUrl || streamTheaterUrl).trim();
-      const displayWatchText = (targetWatchUrl.includes('partywatch') || !targetWatchUrl) ? 'tiny.cc/BriansTheater' : targetWatchUrl.replace(/^https?:\/\//i, '');
-
-      if (doorsOpenLink) doorsOpenLink.href = targetWatchUrl;
-      if (doorsOpenBtnText) doorsOpenBtnText.textContent = displayWatchText;
-      const countUrlLink = document.getElementById('countdownUrlLink');
-      const countUrlText = document.getElementById('countdownUrlText');
-      if (countUrlLink) countUrlLink.href = targetWatchUrl;
-      if (countUrlText) countUrlText.textContent = displayWatchText;
-
-      if (areDoorsOpen) {
-        // Doors Open / Live Screen state
-        if (countdownHeader) {
-          countdownHeader.textContent = isLiveScreening ? "LIVE SCREENING IN PROGRESS!" : "THEATER DOORS ARE OPEN!";
-        }
-        if (doorsOpenBadge) doorsOpenBadge.classList.remove('hidden');
-        if (doorsOpenActions) doorsOpenActions.classList.remove('hidden');
-        if (countdownUrlBadge) countdownUrlBadge.classList.add('hidden');
-        if (countdownGrid) countdownGrid.classList.add('hidden');
-        if (screeningSubtitle) {
-          screeningSubtitle.textContent = isLiveScreening ? "NOW SCREENING IN THEATER" : "DOORS OPEN • SEATING NOW";
-          screeningSubtitle.className = "text-[11px] sm:text-xs font-mono font-bold tracking-[0.26em] text-emerald-400 uppercase";
-        }
-
-        // Live Cinema Trailer Replay in place of Poster (Movies only — TV shows keep poster image)
-        applyHeroTrailerOrPosterDisplay(true);
-        return;
-      }
-
-      // Revert trailer back to poster when doors closed (unless Preview Now is forced on)
-      applyHeroTrailerOrPosterDisplay(false);
-
-      // Doors Closed Countdown State
-      if (doorsOpenBadge) doorsOpenBadge.classList.add('hidden');
-      if (doorsOpenActions) doorsOpenActions.classList.add('hidden');
-      if (countdownUrlBadge) countdownUrlBadge.classList.remove('hidden');
-      if (countdownGrid) countdownGrid.classList.remove('hidden');
-      const currentTheme = (typeof getActiveThemeName === 'function') ? getActiveThemeName() : 'normal';
-      const conf = (typeof THEME_CONFIG !== 'undefined' && THEME_CONFIG[currentTheme]) ? THEME_CONFIG[currentTheme] : THEME_CONFIG.normal;
-      if (screeningSubtitle) {
-        screeningSubtitle.textContent = conf.statusText;
-        screeningSubtitle.className = `text-[11px] sm:text-xs font-mono font-bold tracking-[0.26em] ${conf.statusColor} uppercase`;
-      }
-      if (countdownHeader) {
-        countdownHeader.textContent = conf.countdownHeader;
-        countdownHeader.className = `text-xs sm:text-sm font-mono font-bold tracking-[0.25em] ${conf.countdownHeaderColor} uppercase flex items-center justify-center gap-2`;
-      }
-
-      // Target countdown to doors opening (10 min before show)
-      const totalSeconds = Math.max(0, Math.floor(diffDoors / 1000));
+    function renderCountdownDigits(diffMs, styleMode, conf) {
+      const totalSeconds = Math.max(0, Math.floor(diffMs / 1000));
       const days = Math.floor(totalSeconds / 86400);
       const hours = Math.floor((totalSeconds % 86400) / 3600);
       const mins = Math.floor((totalSeconds % 3600) / 60);
       const secs = totalSeconds % 60;
 
+      const countdownGrid = document.getElementById('countdownGrid');
       const colDays = document.getElementById('colDays');
       const colHours = document.getElementById('colHours');
       const colMins = document.getElementById('colMins');
@@ -5180,15 +5120,22 @@
       if (countMins) countMins.textContent = String(mins).padStart(2, '0');
       if (countSecs) countSecs.textContent = String(secs).padStart(2, '0');
 
-      if (countDays) countDays.className = `text-2xl sm:text-4xl font-black ${conf.digitText} tracking-tight leading-none`;
-      if (countHours) countHours.className = `text-2xl sm:text-4xl font-black ${conf.digitText} tracking-tight leading-none`;
-      if (countMins) countMins.className = `text-2xl sm:text-4xl font-black ${conf.digitText} tracking-tight leading-none`;
-      if (countSecs) countSecs.className = `text-2xl sm:text-4xl font-black ${conf.digitSecsText} tracking-tight leading-none`;
+      const isMovieOpenStyle = (styleMode === 'movie_open');
+      const digitTextClass = isMovieOpenStyle ? 'text-emerald-300' : conf.digitText;
+      const digitSecsClass = isMovieOpenStyle ? 'text-cyan-300' : conf.digitSecsText;
+      const digitCardClass = isMovieOpenStyle
+        ? 'border-emerald-400/45 shadow-[0_0_16px_rgba(16,185,129,0.22)]'
+        : conf.digitCard;
 
-      if (colDays) colDays.className = `flex flex-col items-center justify-center bg-slate-900/90 border ${conf.digitCard} rounded-xl p-2 sm:p-2.5 shadow-md`;
-      if (colHours) colHours.className = `flex flex-col items-center justify-center bg-slate-900/90 border ${conf.digitCard} rounded-xl p-2 sm:p-2.5 shadow-md`;
-      if (colMins) colMins.className = `flex flex-col items-center justify-center bg-slate-900/90 border ${conf.digitCard} rounded-xl p-2 sm:p-2.5 shadow-md`;
-      if (colSecs) colSecs.className = `flex flex-col items-center justify-center bg-slate-900/90 border ${conf.digitCard} rounded-xl p-2 sm:p-2.5 shadow-md`;
+      if (countDays) countDays.className = `text-2xl sm:text-4xl font-black ${digitTextClass} tracking-tight leading-none`;
+      if (countHours) countHours.className = `text-2xl sm:text-4xl font-black ${digitTextClass} tracking-tight leading-none`;
+      if (countMins) countMins.className = `text-2xl sm:text-4xl font-black ${digitTextClass} tracking-tight leading-none`;
+      if (countSecs) countSecs.className = `text-2xl sm:text-4xl font-black ${digitSecsClass} tracking-tight leading-none`;
+
+      if (colDays) colDays.className = `flex flex-col items-center justify-center bg-slate-900/90 border ${digitCardClass} rounded-xl p-1.5 sm:p-2 shadow-md`;
+      if (colHours) colHours.className = `flex flex-col items-center justify-center bg-slate-900/90 border ${digitCardClass} rounded-xl p-1.5 sm:p-2 shadow-md`;
+      if (colMins) colMins.className = `flex flex-col items-center justify-center bg-slate-900/90 border ${digitCardClass} rounded-xl p-1.5 sm:p-2 shadow-md`;
+      if (colSecs) colSecs.className = `flex flex-col items-center justify-center bg-slate-900/90 border ${digitCardClass} rounded-xl p-1.5 sm:p-2 shadow-md`;
 
       // Dynamic unit box hiding: omit 0 Days, 0 Hours, and 0 Mins
       if (days > 0) {
@@ -5216,6 +5163,131 @@
         if (colMins) colMins.classList.add('hidden');
         if (colSecs) colSecs.classList.remove('hidden');
         if (countdownGrid) countdownGrid.className = 'grid grid-cols-1 max-w-[140px] mx-auto gap-2.5 sm:gap-3.5 w-full font-mono';
+      }
+    }
+
+    // 1. Digital Countdown Clock Loop (Option A: Auto-Switch Countdown + Movie Starts Sub-Timer)
+    function updateCountdown() {
+      const now = Date.now();
+
+      // AUTO-PROGRESSION: If current movie is concluded or ended, automatically advance to next upcoming premiere!
+      if (typeof resolveActiveOrNextMovie === 'function') {
+        const curEnd = Number(activeMovie.endMs) || 0;
+        const curStart = Number(activeMovie.startMs) || 0;
+        if (isMovieConcluded(activeMovie, now) || (curEnd > 0 && now >= curEnd) || (curStart > 0 && now >= curStart + (4 * 3600000))) {
+          resolveActiveOrNextMovie(now);
+        }
+      }
+
+      const startMs = Number(activeMovie.startMs) || 0;
+      const endMs = Number(activeMovie.endMs) || (startMs ? startMs + (105 * 60 * 1000) : 0);
+
+      // Doors open 10 minutes (600,000ms) prior to screening time
+      const doorsOpenMs = startMs - 600000;
+      const diffDoors = Math.max(0, doorsOpenMs - now);
+      const diffMovie = startMs > 0 ? Math.max(0, startMs - now) : 0;
+      const isWithin10Mins = (startMs > 0 && diffDoors <= 0 && now < startMs);
+      const isLiveScreening = (startMs > 0 && now >= startMs && (!endMs || now < endMs));
+
+      const countdownHeader = document.getElementById('countdownHeaderText');
+      const doorsOpenStatusPill = document.getElementById('doorsOpenStatusPill');
+      const movieStartsSubTimer = document.getElementById('movieStartsSubTimer');
+      const movieStartsSubTimerValue = document.getElementById('movieStartsSubTimerValue');
+      const doorsOpenBadge = document.getElementById('doorsOpenBadge');
+      const doorsOpenActions = document.getElementById('doorsOpenActions');
+      const countdownGrid = document.getElementById('countdownGrid');
+      const screeningSubtitle = document.getElementById('screeningStatusBadge');
+
+      const isForcedOpen = (activeMovie.doorMode === 'force_open' || activeMovie.doorMode === 'open');
+      const isForcedClosed = (activeMovie.doorMode === 'force_closed');
+      const areDoorsOpen = isForcedOpen || (!isForcedClosed && (isWithin10Mins || isLiveScreening));
+      const isMovieCountdownPhase = areDoorsOpen && startMs > 0 && diffMovie > 0;
+
+      const currentTheme = (typeof getActiveThemeName === 'function') ? getActiveThemeName() : 'normal';
+      const conf = (typeof THEME_CONFIG !== 'undefined' && THEME_CONFIG[currentTheme]) ? THEME_CONFIG[currentTheme] : THEME_CONFIG.normal;
+
+      const countdownUrlBadge = document.getElementById('countdownUrlBadge');
+      const doorsOpenLink = document.getElementById('doorsOpenLink');
+      const doorsOpenBtnTextEl = document.getElementById('doorsOpenBtnText');
+      const streamTheaterUrl = 'http://tiny.cc/BriansTheater';
+      const targetWatchUrl = (activeMovie.partyUrl || lastKnownPayload.partyUrl || streamTheaterUrl).trim();
+      const displayWatchText = (targetWatchUrl.includes('partywatch') || !targetWatchUrl) ? 'tiny.cc/BriansTheater' : targetWatchUrl.replace(/^https?:\/\//i, '');
+
+      if (doorsOpenLink) doorsOpenLink.href = targetWatchUrl;
+      if (doorsOpenBtnTextEl) doorsOpenBtnTextEl.textContent = displayWatchText;
+      const countUrlLink = document.getElementById('countdownUrlLink');
+      const countUrlText = document.getElementById('countdownUrlText');
+      if (countUrlLink) countUrlLink.href = targetWatchUrl;
+      if (countUrlText) countUrlText.textContent = displayWatchText;
+
+      if (areDoorsOpen) {
+        // Doors Open / Live Screen state
+        if (doorsOpenBadge) doorsOpenBadge.classList.remove('hidden');
+        if (doorsOpenActions) doorsOpenActions.classList.remove('hidden');
+        if (countdownUrlBadge) countdownUrlBadge.classList.add('hidden');
+        if (movieStartsSubTimer) movieStartsSubTimer.classList.add('hidden');
+
+        if (isMovieCountdownPhase) {
+          // Option A Stage 2: Doors open (10-min seating or forced open early) — keep big digits ticking to Movie Start!
+          if (doorsOpenStatusPill) doorsOpenStatusPill.classList.remove('hidden');
+          if (countdownHeader) {
+            countdownHeader.textContent = "🎬 MOVIE STARTS IN";
+            countdownHeader.className = "text-xs sm:text-sm font-mono font-bold tracking-[0.25em] text-emerald-300 uppercase flex items-center justify-center gap-2";
+          }
+          if (countdownGrid) countdownGrid.classList.remove('hidden');
+          renderCountdownDigits(diffMovie, 'movie_open', conf);
+          if (screeningSubtitle) {
+            screeningSubtitle.textContent = "DOORS OPEN • SEATING NOW";
+            screeningSubtitle.className = "text-[11px] sm:text-xs font-mono font-bold tracking-[0.26em] text-emerald-400 uppercase";
+          }
+        } else {
+          // Option A Stage 3: Movie started / live screening or forced open without future start time
+          if (doorsOpenStatusPill) doorsOpenStatusPill.classList.add('hidden');
+          if (countdownGrid) countdownGrid.classList.add('hidden');
+          if (countdownHeader) {
+            countdownHeader.textContent = isLiveScreening ? "🔴 LIVE SCREENING IN PROGRESS!" : "THEATER DOORS ARE OPEN!";
+            countdownHeader.className = "text-xs sm:text-sm font-mono font-bold tracking-[0.25em] text-emerald-300 uppercase flex items-center justify-center gap-2";
+          }
+          if (screeningSubtitle) {
+            screeningSubtitle.textContent = isLiveScreening ? "NOW SCREENING IN THEATER" : "DOORS OPEN • SEATING NOW";
+            screeningSubtitle.className = "text-[11px] sm:text-xs font-mono font-bold tracking-[0.26em] text-emerald-400 uppercase";
+          }
+        }
+
+        // Live Cinema Trailer Replay in place of Poster (Movies only — TV shows keep poster image)
+        applyHeroTrailerOrPosterDisplay(true);
+        return;
+      }
+
+      // Revert trailer back to poster when doors closed (unless Preview Now is forced on)
+      applyHeroTrailerOrPosterDisplay(false);
+
+      // Option A Stage 1: Doors Closed Countdown + compact Movie Starts sub-timer pill
+      if (doorsOpenStatusPill) doorsOpenStatusPill.classList.add('hidden');
+      if (doorsOpenBadge) doorsOpenBadge.classList.add('hidden');
+      if (doorsOpenActions) doorsOpenActions.classList.add('hidden');
+      if (countdownUrlBadge) countdownUrlBadge.classList.remove('hidden');
+      if (countdownGrid) countdownGrid.classList.remove('hidden');
+      if (screeningSubtitle) {
+        screeningSubtitle.textContent = conf.statusText;
+        screeningSubtitle.className = `text-[11px] sm:text-xs font-mono font-bold tracking-[0.26em] ${conf.statusColor} uppercase`;
+      }
+      if (countdownHeader) {
+        countdownHeader.textContent = conf.countdownHeader;
+        countdownHeader.className = `text-xs sm:text-sm font-mono font-bold tracking-[0.25em] ${conf.countdownHeaderColor} uppercase flex items-center justify-center gap-2`;
+      }
+
+      // Big digits count down to doors opening (10 min before show)
+      renderCountdownDigits(diffDoors, 'doors_closed', conf);
+
+      // Sub-timer pill counts down to actual movie start time
+      if (movieStartsSubTimer && movieStartsSubTimerValue) {
+        if (diffMovie > 0) {
+          movieStartsSubTimerValue.textContent = formatCompactCountdown(diffMovie);
+          movieStartsSubTimer.classList.remove('hidden');
+        } else {
+          movieStartsSubTimer.classList.add('hidden');
+        }
       }
     }
 
@@ -7741,7 +7813,7 @@
     // ==========================================
     // 5. AUTOMATIC VERSION UPDATE DETECTOR
     // ==========================================
-    const TWITCH_OVERLAY_VERSION = "4.12.4";
+    const TWITCH_OVERLAY_VERSION = "4.12.5";
     window.TWITCH_OVERLAY_VERSION = TWITCH_OVERLAY_VERSION;
     let isCheckingForOverlayUpdate = false;
 
@@ -7853,6 +7925,7 @@
 
       window.renderMovieState = renderMovieState;
       window.updateCountdown = updateCountdown;
+      window.activeMovie = activeMovie;
       window.resolveActiveOrNextMovie = resolveActiveOrNextMovie;
       window.applySyncPayload = applySyncPayload;
       window.applySeasonalTheme = applySeasonalTheme;

@@ -1,14 +1,10 @@
 {
-  "version": "4.12.4",
-  "releaseDate": "2026-12-26",
-  "title": "Brian's Theater v4.12.4",
+  "version": "4.12.5",
+  "releaseDate": "2026-12-27",
+  "title": "Brian's Theater v4.12.5",
   "forceReload": true,
   "notes": [
-    "Redesigned Attendance Report Card with dark-cinema glass styling.",
-    "Replaced bloated headers with single sticky 56px topbar.",
-    "Added circular grade rings and five-tab mobile bottom nav.",
-    "Promoted Incident Log and upgraded Trends and Awards tabs.",
-    "Removed Tailwind CDN for faster static stylesheet loading.",
-    "Added sleek Admin modal sheet keeping verified auth locked."
+    "Added Movie Starts In countdown to Twitch overlay.",
+    "Kept countdown live during ten-minute Doors Open seating window."
   ]
 }

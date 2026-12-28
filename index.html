@@ -5299,7 +5299,7 @@
   <!-- 459+ Past Movies Catalog Data is dynamically hydrated asynchronously via ensurePastMoviesCatalogLoaded() without blocking initial render -->
 
   <script>
-    const APP_VERSION = "4.12.4";
+    const APP_VERSION = "4.12.5";
     window.APP_VERSION = APP_VERSION;
 
     const LAZY_IMG_PLACEHOLDER = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E";
@@ -7142,6 +7142,10 @@
 
     // App Store Style Release Notes for Brian's Theater
     const APP_STORE_RELEASES = {
+      "4.12.5": [
+        "Added Movie Starts In countdown to Twitch overlay.",
+        "Kept countdown live during ten-minute Doors Open seating window."
+      ],
       "4.12.4": [
         "Redesigned Attendance Report Card with dark-cinema glass styling.",
         "Replaced bloated headers with single sticky 56px topbar.",
