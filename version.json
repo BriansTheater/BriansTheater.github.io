@@ -1,10 +1,9 @@
 {
-  "version": "4.12.5",
+  "version": "4.12.6",
   "releaseDate": "2026-12-27",
-  "title": "Brian's Theater v4.12.5",
+  "title": "Brian's Theater v4.12.6",
   "forceReload": true,
   "notes": [
-    "Added Movie Starts In countdown to Twitch overlay.",
-    "Kept countdown live during ten-minute Doors Open seating window."
+    "Showed one Twitch countdown timer at a time."
   ]
 }

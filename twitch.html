@@ -756,12 +756,6 @@
 
         </div>
 
-        <!-- Compact Movie Start Sub-Timer Pill (Option A: Visible before doors open) -->
-        <div id="movieStartsSubTimer" class="hidden inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-slate-900/90 border border-sky-400/45 shadow-[0_0_16px_rgba(56,189,248,0.22)] font-mono text-xs sm:text-sm">
-          <span class="text-sky-300 font-bold tracking-[0.16em] uppercase">🎬 MOVIE STARTS IN</span>
-          <span id="movieStartsSubTimerValue" class="text-amber-300 font-black tracking-wider">00:00:00</span>
-        </div>
-
         <!-- Stream Watch URL Banner (Visible during countdown) -->
         <div id="countdownUrlBadge" class="w-full flex items-center justify-center pt-0.5">
           <a
@@ -5083,20 +5077,6 @@
       }
     }
 
-    function formatCompactCountdown(diffMs) {
-      const totalSeconds = Math.max(0, Math.floor(diffMs / 1000));
-      const days = Math.floor(totalSeconds / 86400);
-      const hours = Math.floor((totalSeconds % 86400) / 3600);
-      const mins = Math.floor((totalSeconds % 3600) / 60);
-      const secs = totalSeconds % 60;
-      const hh = String(hours).padStart(2, '0');
-      const mm = String(mins).padStart(2, '0');
-      const ss = String(secs).padStart(2, '0');
-      if (days > 0) return `${days}d ${hh}:${mm}:${ss}`;
-      if (hours > 0) return `${hh}:${mm}:${ss}`;
-      return `${mm}:${ss}`;
-    }
-
     function renderCountdownDigits(diffMs, styleMode, conf) {
       const totalSeconds = Math.max(0, Math.floor(diffMs / 1000));
       const days = Math.floor(totalSeconds / 86400);
@@ -5166,7 +5146,7 @@
       }
     }
 
-    // 1. Digital Countdown Clock Loop (Option A: Auto-Switch Countdown + Movie Starts Sub-Timer)
+    // 1. Digital Countdown Clock Loop (Single Timer at a Time: Doors Open -> Movie Starts -> Live Screening)
     function updateCountdown() {
       const now = Date.now();
 
@@ -5191,8 +5171,6 @@
 
       const countdownHeader = document.getElementById('countdownHeaderText');
       const doorsOpenStatusPill = document.getElementById('doorsOpenStatusPill');
-      const movieStartsSubTimer = document.getElementById('movieStartsSubTimer');
-      const movieStartsSubTimerValue = document.getElementById('movieStartsSubTimerValue');
       const doorsOpenBadge = document.getElementById('doorsOpenBadge');
       const doorsOpenActions = document.getElementById('doorsOpenActions');
       const countdownGrid = document.getElementById('countdownGrid');
@@ -5225,10 +5203,9 @@
         if (doorsOpenBadge) doorsOpenBadge.classList.remove('hidden');
         if (doorsOpenActions) doorsOpenActions.classList.remove('hidden');
         if (countdownUrlBadge) countdownUrlBadge.classList.add('hidden');
-        if (movieStartsSubTimer) movieStartsSubTimer.classList.add('hidden');
 
         if (isMovieCountdownPhase) {
-          // Option A Stage 2: Doors open (10-min seating or forced open early) — keep big digits ticking to Movie Start!
+          // Stage 2: Doors open (10-min seating or forced open early) — single Movie Starts timer in emerald/cyan
           if (doorsOpenStatusPill) doorsOpenStatusPill.classList.remove('hidden');
           if (countdownHeader) {
             countdownHeader.textContent = "🎬 MOVIE STARTS IN";
@@ -5241,7 +5218,7 @@
             screeningSubtitle.className = "text-[11px] sm:text-xs font-mono font-bold tracking-[0.26em] text-emerald-400 uppercase";
           }
         } else {
-          // Option A Stage 3: Movie started / live screening or forced open without future start time
+          // Stage 3: Movie started / live screening or forced open without future start time
           if (doorsOpenStatusPill) doorsOpenStatusPill.classList.add('hidden');
           if (countdownGrid) countdownGrid.classList.add('hidden');
           if (countdownHeader) {
@@ -5262,7 +5239,7 @@
       // Revert trailer back to poster when doors closed (unless Preview Now is forced on)
       applyHeroTrailerOrPosterDisplay(false);
 
-      // Option A Stage 1: Doors Closed Countdown + compact Movie Starts sub-timer pill
+      // Stage 1: Doors Closed — show ONLY the Doors Open countdown timer
       if (doorsOpenStatusPill) doorsOpenStatusPill.classList.add('hidden');
       if (doorsOpenBadge) doorsOpenBadge.classList.add('hidden');
       if (doorsOpenActions) doorsOpenActions.classList.add('hidden');
@@ -5279,16 +5256,6 @@
 
       // Big digits count down to doors opening (10 min before show)
       renderCountdownDigits(diffDoors, 'doors_closed', conf);
-
-      // Sub-timer pill counts down to actual movie start time
-      if (movieStartsSubTimer && movieStartsSubTimerValue) {
-        if (diffMovie > 0) {
-          movieStartsSubTimerValue.textContent = formatCompactCountdown(diffMovie);
-          movieStartsSubTimer.classList.remove('hidden');
-        } else {
-          movieStartsSubTimer.classList.add('hidden');
-        }
-      }
     }
 
     // 2. Format localized screening time string (Matches main stage exactly)
@@ -7813,7 +7780,7 @@
     // ==========================================
     // 5. AUTOMATIC VERSION UPDATE DETECTOR
     // ==========================================
-    const TWITCH_OVERLAY_VERSION = "4.12.5";
+    const TWITCH_OVERLAY_VERSION = "4.12.6";
     window.TWITCH_OVERLAY_VERSION = TWITCH_OVERLAY_VERSION;
     let isCheckingForOverlayUpdate = false;
 
