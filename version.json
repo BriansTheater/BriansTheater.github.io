@@ -1,9 +1,12 @@
 {
-  "version": "4.12.6",
-  "releaseDate": "2026-12-27",
-  "title": "Brian's Theater v4.12.6",
+  "version": "4.12.7",
+  "releaseDate": "2026-12-31",
+  "title": "Brian's Theater v4.12.7",
   "forceReload": true,
   "notes": [
-    "Showed one Twitch countdown timer at a time."
+    "Removed fake Mon/Tue/Thu fallback on unscanned scheduler dates.",
+    "Marked unscanned calendar dates clearly instead of Open.",
+    "Scanned Kevin shifts from the first of each month.",
+    "Caught all evening shifts overlapping 4:00 PM to 11:30 PM."
   ]
 }

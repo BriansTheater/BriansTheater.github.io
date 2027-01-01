@@ -5299,7 +5299,7 @@
   <!-- 459+ Past Movies Catalog Data is dynamically hydrated asynchronously via ensurePastMoviesCatalogLoaded() without blocking initial render -->
 
   <script>
-    const APP_VERSION = "4.12.6";
+    const APP_VERSION = "4.12.7";
     window.APP_VERSION = APP_VERSION;
 
     const LAZY_IMG_PLACEHOLDER = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E";
@@ -7142,6 +7142,12 @@
 
     // App Store Style Release Notes for Brian's Theater
     const APP_STORE_RELEASES = {
+      "4.12.7": [
+        "Removed fake Mon/Tue/Thu fallback on unscanned scheduler dates.",
+        "Marked unscanned calendar dates clearly instead of Open.",
+        "Scanned Kevin shifts from the first of each month.",
+        "Caught all evening shifts overlapping 4:00 PM to 11:30 PM."
+      ],
       "4.12.6": [
         "Showed one Twitch countdown timer at a time."
       ],
@@ -14060,19 +14066,23 @@
       const cachedKevin = kevinDaysMap[dateKey];
       const localOverride = localKevinShifts[dateKey];
 
+      let hasKevinScanData = false;
       let isWorkingNight = false;
       let shiftLabel = '4:00 PM – 10:30 PM';
 
       if (localOverride !== undefined) {
+        hasKevinScanData = true;
         isWorkingNight = !!localOverride.isWorkingNight;
         shiftLabel = localOverride.shiftLabel || '4:00 PM – 10:30 PM';
       } else if (cachedKevin) {
+        hasKevinScanData = true;
         isWorkingNight = !!cachedKevin.isWorkingNight;
         shiftLabel = cachedKevin.shiftLabel || (cachedKevin.shiftStart ? `${cachedKevin.shiftStart} – ${cachedKevin.shiftEnd || 'Late'}` : '4:00 PM – 10:30 PM');
       } else {
-        // When awaiting first Google Calendar scan, show realistic 4:00 PM shift slots on Mon/Tue/Thu so both states are testable & toggleable across all +60 days
-        isWorkingNight = (dayOfWeek === 1 || dayOfWeek === 2 || dayOfWeek === 4);
-        shiftLabel = (dayOfWeek === 4) ? '4:00 PM – 11:00 PM' : '4:00 PM – 10:30 PM';
+        // Never invent fake Mon/Tue/Thu work/open states when a date has no scan data
+        hasKevinScanData = false;
+        isWorkingNight = false;
+        shiftLabel = '';
       }
 
       const scheduledMovies = Array.isArray(scheduledMap[dateKey]) ? scheduledMap[dateKey] : (scheduledMap[dateKey] ? [scheduledMap[dateKey]] : []);
@@ -14080,11 +14090,15 @@
       const featureCount = scheduledMovies.length;
       const hasConflict = !!(scheduledMovie && scheduledMovie.title && isWorkingNight);
 
-      let status = 'movie_night_open';
+      let status = 'unscanned';
       if (scheduledMovie && scheduledMovie.title) {
         status = 'movie_scheduled';
+      } else if (!hasKevinScanData) {
+        status = 'unscanned';
       } else if (isWorkingNight) {
         status = 'working_night';
+      } else {
+        status = 'movie_night_open';
       }
 
       return {
@@ -14098,6 +14112,7 @@
         isToday: dateKey === todayKey,
         isPast: dateKey < todayKey,
         status,
+        hasKevinScanData,
         isWorkingNight,
         shiftLabel,
         scheduledMovie,
@@ -14744,6 +14759,31 @@
             `;
           }
 
+          if (day.status === 'unscanned') {
+            return `
+              <div data-cal-date="${day.dateKey}" data-cal-status="unscanned" onclick="handleCalendarCellClick('${day.dateKey}', event)" ondragover="handleCalendarDayDragOver(event)" ondragenter="handleCalendarDayDragEnter(event)" ondragleave="handleCalendarDayDragLeave(event)" ondrop="handleCalendarDayDrop(event, '${day.dateKey}')" class="sched-cal-cell min-h-[110px] md:min-h-[118px] p-2 rounded-xl bg-slate-900/60 border border-slate-700/70 flex flex-col justify-between gap-1.5 transition ${dimClass}">
+                <div class="flex items-center justify-between gap-1">
+                  ${dateHeaderLeft}
+                  <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-slate-800 text-slate-300 border border-slate-600/60">❔ Unscanned</span>
+                </div>
+
+                <div class="my-0.5">
+                  <div class="text-[11px] font-bold text-slate-300 leading-tight">${day.isPast ? 'Past Date' : 'Not Scanned Yet'}</div>
+                  <div class="text-[10px] text-slate-400 mt-0.5">${day.isPast ? 'No shift scan cached' : 'Run Scan 4PM Shifts'}</div>
+                </div>
+
+                <div class="flex items-center justify-between gap-1 pt-1 border-t border-slate-800/80">
+                  <button type="button" onclick="openSmartScheduleMovieModal('${day.dateKey}')" class="text-[10px] text-slate-400 hover:text-emerald-300 underline cursor-pointer">
+                    Schedule
+                  </button>
+                  <button type="button" onclick="toggleKevinNightShiftForDate('${day.dateKey}', event)" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 cursor-pointer">
+                    Mark Work
+                  </button>
+                </div>
+              </div>
+            `;
+          }
+
           // Movie Night Open cell
           return `
             <div data-cal-date="${day.dateKey}" data-cal-status="movie_night_open" onclick="handleCalendarCellClick('${day.dateKey}', event) || openSmartScheduleMovieModal('${day.dateKey}')" ondragover="handleCalendarDayDragOver(event)" ondragenter="handleCalendarDayDragEnter(event)" ondragleave="handleCalendarDayDragLeave(event)" ondrop="handleCalendarDayDrop(event, '${day.dateKey}')" class="sched-cal-cell min-h-[110px] md:min-h-[118px] p-2 rounded-xl bg-gradient-to-br from-emerald-950/40 via-slate-900 to-teal-950/35 border-2 border-emerald-500/50 hover:border-emerald-400 flex flex-col justify-between gap-1.5 shadow-[0_0_15px_rgba(16,185,129,0.12)] hover:shadow-[0_0_22px_rgba(16,185,129,0.28)] transition cursor-pointer group ${dimClass}">
@@ -15235,6 +15275,36 @@
                 </button>
                 <button type="button" onclick="toggleKevinNightShiftForDate('${day.dateKey}', event)" class="text-[10px] px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 cursor-pointer" title="Mark Kevin as off tonight">
                   Mark Off
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
+        if (day.status === 'unscanned') {
+          return `
+            <div class="smart-sched-card smart-sched-card-unscanned p-3 rounded-xl bg-slate-900/65 border border-slate-700/70 flex flex-col justify-between gap-2.5 transition relative opacity-90 hover:opacity-100" data-sched-date="${day.dateKey}" data-sched-status="unscanned">
+              <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-extrabold text-slate-200">${escapeHtml(day.fullDayLabel)}</span>
+                  ${todayPill}
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-slate-800 text-slate-300 border border-slate-600/60">
+                  ❔ Unscanned
+                </span>
+              </div>
+
+              <div class="py-1 flex flex-col gap-1">
+                <div class="text-xs font-bold text-slate-300">No Kevin shift scan for this date</div>
+                <p class="text-[10px] text-slate-400 mt-0.5">${day.isPast ? 'Past date — no scan cached' : 'Click Scan 4PM Shifts or mark manually'}</p>
+              </div>
+
+              <div class="flex items-center justify-between gap-1.5 pt-1 border-t border-slate-800">
+                <button type="button" onclick="openSmartScheduleMovieModal('${day.dateKey}')" class="text-[10px] text-slate-400 hover:text-emerald-300 underline cursor-pointer">
+                  Schedule
+                </button>
+                <button type="button" onclick="toggleKevinNightShiftForDate('${day.dateKey}', event)" class="text-[10px] px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 cursor-pointer" title="Mark Kevin as working">
+                  Mark Work
                 </button>
               </div>
             </div>

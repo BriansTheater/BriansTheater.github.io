@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.12.7] - 2026-12-31
+- Removed fake Mon/Tue/Thu fallback on unscanned scheduler dates.
+- Marked unscanned calendar dates clearly instead of Open.
+- Scanned Kevin shifts from the first of each month.
+- Caught all evening shifts overlapping 4:00 PM to 11:30 PM.
+
 ## [4.12.6] - 2026-12-27
 - Showed one Twitch countdown timer at a time.
 
