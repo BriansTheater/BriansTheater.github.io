@@ -1,12 +1,11 @@
 {
-  "version": "4.12.7",
+  "version": "4.12.8",
   "releaseDate": "2026-12-31",
-  "title": "Brian's Theater v4.12.7",
+  "title": "Brian's Theater v4.12.8",
   "forceReload": true,
   "notes": [
-    "Removed fake Mon/Tue/Thu fallback on unscanned scheduler dates.",
-    "Marked unscanned calendar dates clearly instead of Open.",
-    "Scanned Kevin shifts from the first of each month.",
-    "Caught all evening shifts overlapping 4:00 PM to 11:30 PM."
+    "Added TRON and RYAN props across six Twitch themes.",
+    "Added all eight VIP props to July 4th theme.",
+    "Cache-busted all seven updated Twitch background images."
   ]
 }

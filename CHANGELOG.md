@@ -1,5 +1,10 @@
 # Changelog
 
+## [4.12.8] - 2026-12-31
+- Added TRON and RYAN props across six Twitch themes.
+- Added all eight VIP props to July 4th theme.
+- Cache-busted all seven updated Twitch background images.
+
 ## [4.12.7] - 2026-12-31
 - Removed fake Mon/Tue/Thu fallback on unscanned scheduler dates.
 - Marked unscanned calendar dates clearly instead of Open.
