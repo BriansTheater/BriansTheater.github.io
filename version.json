@@ -1,11 +1,11 @@
 {
-  "version": "4.12.8",
+  "version": "4.12.9",
   "releaseDate": "2026-12-31",
-  "title": "Brian's Theater v4.12.8",
+  "title": "Brian's Theater v4.12.9",
   "forceReload": true,
   "notes": [
-    "Added TRON and RYAN props across six Twitch themes.",
-    "Added all eight VIP props to July 4th theme.",
-    "Cache-busted all seven updated Twitch background images."
+    "Added live Movie Ends In runtime countdown on Twitch overlay.",
+    "Kept countdown clock ticking throughout active movie screenings.",
+    "Styled live runtime timer in crimson and amber glow."
   ]
 }

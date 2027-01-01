@@ -1,5 +1,10 @@
 # Changelog
 
+## [4.12.9] - 2026-12-31
+- Added live Movie Ends In runtime countdown on Twitch overlay.
+- Kept countdown clock ticking throughout active movie screenings.
+- Styled live runtime timer in crimson and amber glow.
+
 ## [4.12.8] - 2026-12-31
 - Added TRON and RYAN props across six Twitch themes.
 - Added all eight VIP props to July 4th theme.

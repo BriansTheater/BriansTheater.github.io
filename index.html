@@ -5299,7 +5299,7 @@
   <!-- 459+ Past Movies Catalog Data is dynamically hydrated asynchronously via ensurePastMoviesCatalogLoaded() without blocking initial render -->
 
   <script>
-    const APP_VERSION = "4.12.8";
+    const APP_VERSION = "4.12.9";
     window.APP_VERSION = APP_VERSION;
 
     const LAZY_IMG_PLACEHOLDER = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E";
@@ -7142,6 +7142,11 @@
 
     // App Store Style Release Notes for Brian's Theater
     const APP_STORE_RELEASES = {
+      "4.12.9": [
+        "Added live Movie Ends In runtime countdown on Twitch overlay.",
+        "Kept countdown clock ticking throughout active movie screenings.",
+        "Styled live runtime timer in crimson and amber glow."
+      ],
       "4.12.8": [
         "Added TRON and RYAN props across six Twitch themes.",
         "Added all eight VIP props to July 4th theme.",
