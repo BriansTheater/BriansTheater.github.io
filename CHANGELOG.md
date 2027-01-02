@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.12.12] - 2027-01-01
+- Added structured Season and Episode editor for TV series.
+- Added clickable episode badges on Season Planner calendar.
+- Added Episode editor to Schedule, Switch, and Gear menu.
+- Fixed Switch Movie overwriting other nights of same series.
+- Preserved explicit empty episode labels in Vault normalizer.
+
 ## [4.12.11] - 2027-01-01
 - Warned guests when a requested movie already played.
 - Added optional Request as a Rewatch checkbox.

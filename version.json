@@ -1,12 +1,12 @@
 {
-  "version": "4.12.11",
+  "version": "4.12.12",
   "releaseDate": "2027-01-01",
-  "title": "Brian's Theater v4.12.11",
+  "title": "Brian's Theater v4.12.12",
   "forceReload": true,
   "notes": [
-    "Warned guests when a requested movie already played.",
-    "Added optional Request as a Rewatch checkbox.",
-    "Blocked duplicate and already-scheduled movie requests.",
-    "Added status badges inside Franchise Saga Packs."
+    "Added structured Season and Episode editor for TV series.",
+    "Added clickable episode badges on Season Planner calendar.",
+    "Added Episode editor to Schedule, Switch, and Gear menu.",
+    "Fixed Switch Movie overwriting other nights of same series."
   ]
 }

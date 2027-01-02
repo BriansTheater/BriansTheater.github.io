@@ -3365,6 +3365,35 @@
               <span id="switchNewMovieRuntimeText" class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 border border-slate-700">-- Runtime</span>
               <span id="switchNewMovieGenresText" class="px-1.5 py-0.5 rounded bg-slate-800 text-teal-300 border border-slate-700 truncate max-w-[180px]">-- Genres</span>
             </div>
+            <div class="flex flex-wrap items-center gap-1.5 mt-1">
+              <button type="button" id="btnSwitchTypeMovie" onclick="setSwitchModalMediaType('movie')" class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-sky-500/25 text-sky-200 border border-sky-400/60 transition cursor-pointer">🎬 Movie</button>
+              <button type="button" id="btnSwitchTypeTv" onclick="setSwitchModalMediaType('tv')" class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700 hover:border-purple-400/50 transition cursor-pointer">📺 TV Series</button>
+              <input type="hidden" id="switchModalEpisodeInput" value="" />
+            </div>
+            <div id="switchModalTvEpisodePanel" class="hidden mt-1.5 p-2.5 rounded-xl bg-purple-950/35 border border-purple-500/45 flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="text-[10px] font-black uppercase tracking-wider text-purple-200">📺 Season &amp; Episode</span>
+                <span id="switchModalTvEpPreview" class="px-1.5 py-0.5 rounded-full text-[9px] font-black bg-purple-500/25 text-purple-100 border border-purple-400/50">TV SERIES</span>
+              </div>
+              <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+                <label class="flex flex-col gap-0.5 text-[10px] text-purple-200 font-bold">
+                  <span>S#</span>
+                  <input type="number" id="switchModalSeasonInput" min="0" max="99" placeholder="1" oninput="syncSwitchModalEpisodeLabel()" class="w-full px-2 py-1 text-xs rounded-lg bg-slate-950 border border-purple-500/45 text-purple-100 font-mono focus:border-purple-400 outline-none">
+                </label>
+                <label class="flex flex-col gap-0.5 text-[10px] text-purple-200 font-bold">
+                  <span>Ep#</span>
+                  <input type="number" id="switchModalEpStartInput" min="0" max="999" placeholder="3" oninput="syncSwitchModalEpisodeLabel()" class="w-full px-2 py-1 text-xs rounded-lg bg-slate-950 border border-purple-500/45 text-purple-100 font-mono focus:border-purple-400 outline-none">
+                </label>
+                <label class="flex flex-col gap-0.5 text-[10px] text-purple-200 font-bold">
+                  <span>To</span>
+                  <input type="number" id="switchModalEpEndInput" min="0" max="999" placeholder="opt" oninput="syncSwitchModalEpisodeLabel()" class="w-full px-2 py-1 text-xs rounded-lg bg-slate-950 border border-purple-500/45 text-purple-100 font-mono focus:border-purple-400 outline-none">
+                </label>
+                <label class="col-span-3 flex flex-col gap-0.5 text-[10px] text-purple-200 font-bold">
+                  <span>Episode Title / Note</span>
+                  <input type="text" id="switchModalEpNoteInput" maxlength="80" placeholder="e.g. Finale, Pilot, Part 1" oninput="syncSwitchModalEpisodeLabel()" class="w-full px-2 py-1 text-xs rounded-lg bg-slate-950 border border-purple-500/45 text-purple-100 placeholder-slate-500 focus:border-purple-400 outline-none">
+                </label>
+              </div>
+            </div>
             <p id="switchNewMovieOverviewText" class="text-[11px] text-slate-300 line-clamp-3 leading-relaxed mt-0.5">Overview...</p>
             <div class="flex items-center gap-2 mt-1">
               <span id="switchNewMovieTrailerBadge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Trailer Linked</span>
@@ -3493,7 +3522,34 @@
             <div class="flex flex-wrap items-center gap-1.5 mt-1">
               <button type="button" id="btnSmartModalTypeMovie" onclick="setSmartModalMediaType('movie')" class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-emerald-500/25 text-emerald-200 border border-emerald-400/60 transition cursor-pointer">🎬 Movie</button>
               <button type="button" id="btnSmartModalTypeTv" onclick="setSmartModalMediaType('tv')" class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700 hover:border-purple-400/50 transition cursor-pointer">📺 TV Series</button>
-              <input type="text" id="smartModalEpisodeInput" placeholder="Optional: e.g. S1 E1, Pilot, Marathon" autocomplete="off" class="hidden flex-1 min-w-[160px] px-2 py-0.5 text-[11px] rounded-lg bg-slate-950 border border-purple-500/50 text-purple-100 placeholder-slate-500 focus:border-purple-400 focus:outline-none" />
+              <input type="hidden" id="smartModalEpisodeInput" value="" />
+            </div>
+            <div id="smartModalTvEpisodePanel" class="hidden mt-1.5 p-2.5 rounded-xl bg-purple-950/35 border border-purple-500/45 flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="text-[10px] font-black uppercase tracking-wider text-purple-200">📺 Season &amp; Episode</span>
+                <div class="flex items-center gap-1.5">
+                  <span id="smartModalTvEpPreview" class="px-1.5 py-0.5 rounded-full text-[9px] font-black bg-purple-500/25 text-purple-100 border border-purple-400/50">TV SERIES</span>
+                  <button type="button" id="btnSmartModalPullEp" onclick="pullTmdbEpisodeIntoSmartModal()" class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-purple-500/25 hover:bg-purple-500/40 text-purple-100 border border-purple-400/50 transition cursor-pointer">✨ Pull Ep</button>
+                </div>
+              </div>
+              <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+                <label class="flex flex-col gap-0.5 text-[10px] text-purple-200 font-bold">
+                  <span>S#</span>
+                  <input type="number" id="smartModalSeasonInput" min="0" max="99" placeholder="1" oninput="syncSmartModalEpisodeLabel()" class="w-full px-2 py-1 text-xs rounded-lg bg-slate-950 border border-purple-500/45 text-purple-100 font-mono focus:border-purple-400 outline-none">
+                </label>
+                <label class="flex flex-col gap-0.5 text-[10px] text-purple-200 font-bold">
+                  <span>Ep#</span>
+                  <input type="number" id="smartModalEpStartInput" min="0" max="999" placeholder="3" oninput="syncSmartModalEpisodeLabel()" class="w-full px-2 py-1 text-xs rounded-lg bg-slate-950 border border-purple-500/45 text-purple-100 font-mono focus:border-purple-400 outline-none">
+                </label>
+                <label class="flex flex-col gap-0.5 text-[10px] text-purple-200 font-bold">
+                  <span>To</span>
+                  <input type="number" id="smartModalEpEndInput" min="0" max="999" placeholder="opt" oninput="syncSmartModalEpisodeLabel()" class="w-full px-2 py-1 text-xs rounded-lg bg-slate-950 border border-purple-500/45 text-purple-100 font-mono focus:border-purple-400 outline-none">
+                </label>
+                <label class="col-span-3 flex flex-col gap-0.5 text-[10px] text-purple-200 font-bold">
+                  <span>Episode Title / Note</span>
+                  <input type="text" id="smartModalEpNoteInput" maxlength="80" placeholder="e.g. Finale, Pilot, Part 1" oninput="syncSmartModalEpisodeLabel()" class="w-full px-2 py-1 text-xs rounded-lg bg-slate-950 border border-purple-500/45 text-purple-100 placeholder-slate-500 focus:border-purple-400 outline-none">
+                </label>
+              </div>
             </div>
             <p id="smartModalPreviewOverview" class="text-[11px] text-slate-300 line-clamp-3 leading-relaxed mt-0.5">Plot summary...</p>
             <div class="flex items-center gap-2 mt-1 flex-wrap">
@@ -3514,6 +3570,70 @@
         </button>
       </div>
 
+    </div>
+  </div>
+
+  <!-- 📺 TV SERIES SEASON & EPISODE QUICK-EDIT MODAL (v4.12.12) -->
+  <div id="tvEpisodeEditModal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-[65] hidden flex items-center justify-center p-3 sm:p-4 transition-opacity duration-200" onclick="if (event.target === this) closeTvEpisodeEditModal()">
+    <div class="bg-slate-900 border-2 border-purple-500/60 rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl relative flex flex-col gap-4 text-slate-100 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-purple-500/20 border border-purple-400/50 flex items-center justify-center text-lg shrink-0">📺</div>
+          <div class="min-w-0">
+            <h3 class="text-sm sm:text-base font-extrabold text-purple-100 truncate">Edit Season &amp; Episode</h3>
+            <span id="tvEditDateBadge" class="text-[11px] font-mono text-amber-300">Date</span>
+          </div>
+        </div>
+        <button type="button" onclick="closeTvEpisodeEditModal()" class="text-slate-400 hover:text-white text-2xl p-1 leading-none rounded-lg hover:bg-slate-800/60 transition cursor-pointer" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="flex gap-3 p-3 rounded-xl bg-slate-950 border border-slate-800 items-center">
+        <img id="tvEditShowPoster" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E" alt="Show" class="w-12 h-16 object-cover rounded-lg border border-purple-500/40 bg-black shrink-0" referrerpolicy="no-referrer" onerror="this.src=getCinemaPlaceholder(this.alt);">
+        <div class="min-w-0 flex-1 flex flex-col gap-1">
+          <h4 id="tvEditShowTitle" class="text-sm font-extrabold text-white truncate">Show Title</h4>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span id="tvEditLivePreview" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-purple-500/25 text-purple-200 border border-purple-400/60 text-[10px] font-black uppercase tracking-wider">📺 TV SERIES</span>
+            <span id="tvEditRuntimePreview" class="text-[10px] font-mono text-amber-300"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="btnTvEditTypeMovie" onclick="setTvEditModalMediaType('movie')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700 hover:border-emerald-400/50 transition cursor-pointer">🎬 Movie</button>
+          <button type="button" id="btnTvEditTypeTv" onclick="setTvEditModalMediaType('tv')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-purple-500/30 text-purple-100 border border-purple-400/70 transition cursor-pointer">📺 TV Series</button>
+        </div>
+        <button type="button" id="btnTvEditPullTmdb" onclick="pullTmdbEpisodeIntoQuickModal()" class="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-purple-500/20 hover:bg-purple-500/35 text-purple-200 border border-purple-400/50 transition cursor-pointer">✨ Auto-Pull Ep Info</button>
+      </div>
+
+      <div id="tvEditFieldsPanel" class="p-3.5 rounded-xl bg-purple-950/25 border border-purple-500/40 grid grid-cols-3 gap-2.5">
+        <label class="flex flex-col gap-1 text-[11px] font-bold text-purple-200">
+          <span>Season #</span>
+          <input type="number" id="tvEditSeasonInput" min="0" max="99" placeholder="1" oninput="updateTvEditLivePreview()" class="w-full px-3 py-2 text-xs sm:text-sm rounded-lg bg-slate-950 border border-purple-500/45 text-white font-mono focus:border-purple-400 outline-none">
+        </label>
+        <label class="flex flex-col gap-1 text-[11px] font-bold text-purple-200">
+          <span>Episode #</span>
+          <input type="number" id="tvEditEpStartInput" min="0" max="999" placeholder="3" oninput="updateTvEditLivePreview()" class="w-full px-3 py-2 text-xs sm:text-sm rounded-lg bg-slate-950 border border-purple-500/45 text-white font-mono focus:border-purple-400 outline-none">
+        </label>
+        <label class="flex flex-col gap-1 text-[11px] font-bold text-purple-200">
+          <span>End Ep # (opt)</span>
+          <input type="number" id="tvEditEpEndInput" min="0" max="999" placeholder="e.g. 4" oninput="updateTvEditLivePreview()" class="w-full px-3 py-2 text-xs sm:text-sm rounded-lg bg-slate-950 border border-purple-500/45 text-white font-mono focus:border-purple-400 outline-none">
+        </label>
+        <label class="col-span-3 flex flex-col gap-1 text-[11px] font-bold text-purple-200">
+          <span>Episode Title or Note (optional)</span>
+          <input type="text" id="tvEditEpNoteInput" maxlength="80" placeholder="e.g. Finale, Pilot, Part 1..." oninput="updateTvEditLivePreview()" class="w-full px-3 py-2 text-xs sm:text-sm rounded-lg bg-slate-950 border border-purple-500/45 text-white placeholder-slate-500 focus:border-purple-400 outline-none">
+        </label>
+      </div>
+
+      <div id="tvEditTmdbStatus" class="hidden text-[11px] font-mono text-sky-300 px-2"></div>
+
+      <div class="flex items-center justify-between gap-2.5 pt-3 border-t border-slate-800">
+        <button type="button" onclick="clearTvEditEpisodeFields()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition cursor-pointer">Clear Ep #</button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeTvEpisodeEditModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition cursor-pointer">Cancel</button>
+          <button type="button" id="btnSaveTvEpisodeEdit" onclick="saveTvEpisodeQuickEdit()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-purple-500 to-fuchsia-400 hover:brightness-110 text-slate-950 font-black text-xs transition shadow-lg cursor-pointer">💾 Save Episode Info</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -5303,7 +5423,7 @@
   <!-- 459+ Past Movies Catalog Data is dynamically hydrated asynchronously via ensurePastMoviesCatalogLoaded() without blocking initial render -->
 
   <script>
-    const APP_VERSION = "4.12.11";
+    const APP_VERSION = "4.12.12";
     window.APP_VERSION = APP_VERSION;
 
     const LAZY_IMG_PLACEHOLDER = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E";
@@ -7159,6 +7279,12 @@
 
     // App Store Style Release Notes for Brian's Theater
     const APP_STORE_RELEASES = {
+      "4.12.12": [
+        "Added structured Season and Episode editor for TV series.",
+        "Added clickable episode badges on Season Planner calendar.",
+        "Added Episode editor to Schedule, Switch, and Gear menu.",
+        "Fixed Switch Movie overwriting other nights of same series."
+      ],
       "4.12.11": [
         "Warned guests when a requested movie already played.",
         "Added optional Request as a Rewatch checkbox.",
@@ -13631,7 +13757,14 @@
             ? true
             : false;
       const resolvedMediaType = (item && item.mediaType) || (existingFallback && existingFallback.mediaType) || (resolvedIsTv ? 'tv' : 'movie');
-      const resolvedEp = (item && item.episodeLabel) || (existingFallback && existingFallback.episodeLabel) || '';
+      const resolvedEp = (item && typeof item.episodeLabel === 'string')
+        ? item.episodeLabel
+        : ((existingFallback && typeof existingFallback.episodeLabel === 'string') ? existingFallback.episodeLabel : '');
+      const resolvedSeasonNum = (item && typeof item.seasonNumber !== 'undefined') ? item.seasonNumber : (existingFallback && typeof existingFallback.seasonNumber !== 'undefined' ? existingFallback.seasonNumber : null);
+      const resolvedEpNum = (item && typeof item.episodeNumber !== 'undefined') ? item.episodeNumber : (existingFallback && typeof existingFallback.episodeNumber !== 'undefined' ? existingFallback.episodeNumber : null);
+      const resolvedEpEndNum = (item && typeof item.episodeEndNumber !== 'undefined') ? item.episodeEndNumber : (existingFallback && typeof existingFallback.episodeEndNumber !== 'undefined' ? existingFallback.episodeEndNumber : null);
+      const resolvedEpTitle = (item && typeof item.episodeTitle === 'string') ? item.episodeTitle : ((existingFallback && typeof existingFallback.episodeTitle === 'string') ? existingFallback.episodeTitle : '');
+      const resolvedTmdbId = (item && item.tmdbId) || (existingFallback && existingFallback.tmdbId) || null;
       return Object.assign({}, merged, {
         title: (merged.title || '').replace(/^[🎬🎥📽️\s]+/, '').trim(),
         dateKey: dk,
@@ -13645,6 +13778,11 @@
         mediaType: resolvedMediaType,
         isTv: resolvedIsTv,
         episodeLabel: resolvedEp,
+        seasonNumber: resolvedSeasonNum,
+        episodeNumber: resolvedEpNum,
+        episodeEndNumber: resolvedEpEndNum,
+        episodeTitle: resolvedEpTitle,
+        tmdbId: resolvedTmdbId,
         posterUrl: merged.posterUrl || merged.imageUrl || ''
       });
     }
@@ -13988,7 +14126,10 @@
                 startTime: m.startTime || m.time || '7:00 PM',
                 endTime: m.endTime || '8:45 PM',
                 runtime: m.runtime || '1h 45m',
-                posterUrl: m.posterUrl || ''
+                posterUrl: m.posterUrl || '',
+                mediaType: m.mediaType || (m.isTv ? 'tv' : 'movie'),
+                isTv: Boolean(m.isTv || m.mediaType === 'tv'),
+                episodeLabel: m.episodeLabel || ''
               }));
               d.scheduledMovie = d.scheduledMovies[0];
             } else if (d.status === 'movie_scheduled' && window.theaterSeasonPlannerDeleted[d.dateKey]) {
@@ -14729,6 +14870,7 @@
                   <img ${fmImgAttr} alt="${escapeHtml(fmTitle)}" class="w-5 h-7 rounded object-cover border border-violet-400/40 bg-black shrink-0 pointer-events-none" onerror="this.src=getCinemaPlaceholder(this.alt);">
                   <div class="min-w-0 flex-1">
                     <div class="text-[10px] font-bold text-violet-100 truncate" title="${escapeHtml(fmTitle)}"><span class="text-violet-400 font-black">#${fIdx + 2}</span> ${escapeHtml(fmTitle)}</div>
+                    ${(isScheduleItemTvSeries(fm) || fm.episodeLabel) ? `<button type="button" onclick="event.stopPropagation(); openTvEpisodeEditModal('${escapeJsAttr(day.dateKey)}', '${safeFmTitle}')" class="mt-0.5 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-purple-500/25 hover:bg-purple-500/45 text-purple-100 border border-purple-400/50 text-[8.5px] font-black cursor-pointer truncate max-w-full" title="Edit Season / Episode">📺 ${escapeHtml(fm.episodeLabel || 'Set Ep #')}</button>` : ''}
                     <div class="text-[9px] font-mono text-amber-300/90 truncate">${escapeHtml(fmStart)} – ${escapeHtml(fmEnd)}</div>
                   </div>
                   <div class="flex items-center gap-0.5 shrink-0">
@@ -14763,6 +14905,7 @@
                     <img ${mImgAttr} alt="${escapeHtml(mTitle)}" class="w-8 h-12 rounded object-cover ${hasAnyConflict ? 'border border-rose-400/60' : (!mSpec.isPublished ? 'border border-amber-400/40' : 'border border-sky-400/40')} bg-black shrink-0 pointer-events-none" onerror="this.src=getCinemaPlaceholder(this.alt);">
                     <div class="min-w-0 flex-1">
                       <div class="text-xs font-black text-white truncate" title="${escapeHtml(mTitle)}">${dayMovies.length >= 2 ? '<span class="text-sky-400 font-black">#1</span> ' : ''}${escapeHtml(mTitle)}</div>
+                      ${(isScheduleItemTvSeries(m) || m.episodeLabel) ? `<button type="button" onclick="event.stopPropagation(); openTvEpisodeEditModal('${escapeJsAttr(day.dateKey)}', '${safeTitle}')" class="mt-0.5 inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-purple-500/25 hover:bg-purple-500/45 text-purple-100 border border-purple-400/50 text-[9px] font-black cursor-pointer max-w-full truncate" title="Edit Season / Episode">📺 ${escapeHtml(m.episodeLabel || 'Set Ep #')}</button>` : ''}
                       <div class="text-[10px] font-mono text-amber-300 truncate">${escapeHtml(mStart)} – ${escapeHtml(mEnd)}</div>
                       ${day.hasConflict ? `<div class="text-[9px] font-bold text-rose-400 mt-0.5">⚠️ Kevin Works (4 PM)</div>` : ''}
                       ${hasReleaseConflict ? `<div class="text-[9px] font-bold text-rose-300 mt-0.5">⛔ Releases After Showtime</div>` : ''}
@@ -15645,6 +15788,9 @@
         <button type="button" onclick="closeCalendarCellOptionsMenu(); openSmartScheduleMovieModal('${dateKey}', '${safeTitle}', { mode: 'replace', replaceTitle: '${safeTitle}' })" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-800 text-sky-300 font-semibold flex items-center gap-2 cursor-pointer">
           <span>✏️</span> <span>Change Movie</span>
         </button>
+        <button type="button" onclick="closeCalendarCellOptionsMenu(); openTvEpisodeEditModal('${dateKey}', '${safeTitle}')" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-purple-950/60 text-purple-300 font-semibold flex items-center gap-2 cursor-pointer">
+          <span>📺</span> <span>Edit Season / Episode</span>
+        </button>
         <button type="button" onclick="closeCalendarCellOptionsMenu(); openSmartScheduleMovieModal('${dateKey}', '', { mode: 'add' })" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-800 text-violet-300 font-semibold flex items-center gap-2 cursor-pointer">
           <span>➕</span> <span>Add Feature (Double)</span>
         </button>
@@ -15726,6 +15872,10 @@
 
       smartModalMode = (options && options.mode) || (existingTitle ? 'replace' : 'add');
       smartModalReplaceTitle = (options && options.replaceTitle) || existingTitle || '';
+      window._smartModalExistingReplaceItem = null;
+      if (smartModalMode === 'replace' && smartModalReplaceTitle) {
+        window._smartModalExistingReplaceItem = existingMovies.find(m => normalizeTitleKey(m.title) === normalizeTitleKey(smartModalReplaceTitle)) || null;
+      }
 
       const modal = document.getElementById('smartScheduleMovieModal');
       const headingEl = document.getElementById('smartModalHeading');
@@ -16175,6 +16325,132 @@
       }
     }
 
+    function formatTvEpisodeLabel(season, epStart, epEnd, note) {
+      const sNum = (season !== '' && season !== null && typeof season !== 'undefined' && !isNaN(Number(season)) && Number(season) >= 0) ? parseInt(season, 10) : null;
+      const e1 = (epStart !== '' && epStart !== null && typeof epStart !== 'undefined' && !isNaN(Number(epStart)) && Number(epStart) >= 0) ? parseInt(epStart, 10) : null;
+      const e2 = (epEnd !== '' && epEnd !== null && typeof epEnd !== 'undefined' && !isNaN(Number(epEnd)) && Number(epEnd) >= 0) ? parseInt(epEnd, 10) : null;
+      const cleanNote = String(note || '').trim();
+      let code = '';
+      if (sNum !== null && e1 !== null) {
+        code = (e2 !== null && e2 > e1) ? `S${sNum} E${e1}–E${e2}` : `S${sNum} E${e1}`;
+      } else if (sNum !== null) {
+        code = `Season ${sNum}`;
+      } else if (e1 !== null) {
+        code = (e2 !== null && e2 > e1) ? `E${e1}–E${e2}` : `Ep ${e1}`;
+      }
+      if (code && cleanNote) return `${code} • ${cleanNote}`;
+      return code || cleanNote || '';
+    }
+    window.formatTvEpisodeLabel = formatTvEpisodeLabel;
+
+    function parseTvEpisodeLabel(raw) {
+      const out = { season: '', epStart: '', epEnd: '', note: '' };
+      const str = String(raw || '').trim();
+      if (!str) return out;
+      const mFull = str.match(/^(?:s|season)\s*(\d{1,2})\s*[-·•,:\s]*(?:e|ep|episode)\s*(\d{1,3})(?:\s*(?:[-–—]|to)\s*(?:e|ep)?\s*(\d{1,3}))?(?:\s*[-–—·•:]\s*|\s*\(\s*|\s+)?(.*)$/i);
+      if (mFull) {
+        out.season = String(parseInt(mFull[1], 10));
+        out.epStart = String(parseInt(mFull[2], 10));
+        if (mFull[3]) out.epEnd = String(parseInt(mFull[3], 10));
+        out.note = String(mFull[4] || '').replace(/\)\s*$/, '').replace(/^\s*[-–—·•:(]+\s*/, '').trim();
+        return out;
+      }
+      const mSeasonOnly = str.match(/^(?:s|season)\s*(\d{1,2})(?:\s*[-–—·•:]\s*|\s+)?(.*)$/i);
+      if (mSeasonOnly) {
+        out.season = String(parseInt(mSeasonOnly[1], 10));
+        out.note = String(mSeasonOnly[2] || '').replace(/^\((.*)\)$/, '$1').trim();
+        return out;
+      }
+      const mEpOnly = str.match(/^(?:e|ep|episode)\s*(\d{1,3})(?:\s*(?:[-–—]|to)\s*(?:e|ep)?\s*(\d{1,3}))?(?:\s*[-–—·•:]\s*|\s+)?(.*)$/i);
+      if (mEpOnly) {
+        out.epStart = String(parseInt(mEpOnly[1], 10));
+        if (mEpOnly[2]) out.epEnd = String(parseInt(mEpOnly[2], 10));
+        out.note = String(mEpOnly[3] || '').replace(/^\((.*)\)$/, '$1').trim();
+        return out;
+      }
+      out.note = str;
+      return out;
+    }
+    window.parseTvEpisodeLabel = parseTvEpisodeLabel;
+
+    async function fetchTmdbEpisodeDetails(showTitle, tmdbId, seasonNum, epNum) {
+      const _k = atob('YWIyMDliYWUyZDQ5ZWUxMmQ1YTFmODYwMWMxMWVmNmE=');
+      let resolvedId = tmdbId || null;
+      if (!resolvedId && showTitle) {
+        const clean = String(showTitle).replace(/^[🎬🎭🎞️🍿📽️📺\s]+/, '').trim();
+        const sRes = await fetch(`https://api.themoviedb.org/3/search/tv?api_key=${_k}&query=${encodeURIComponent(clean)}`);
+        if (sRes.ok) {
+          const sData = await sRes.json();
+          if (sData.results && sData.results[0]) resolvedId = sData.results[0].id;
+        }
+      }
+      if (!resolvedId) return null;
+      const eRes = await fetch(`https://api.themoviedb.org/3/tv/${resolvedId}/season/${seasonNum}/episode/${epNum}?api_key=${_k}`);
+      if (!eRes.ok) return null;
+      const eData = await eRes.json();
+      return {
+        name: eData.name || '',
+        runtime: Number(eData.runtime) > 0 ? Number(eData.runtime) : null,
+        overview: eData.overview || '',
+        tmdbId: resolvedId
+      };
+    }
+    window.fetchTmdbEpisodeDetails = fetchTmdbEpisodeDetails;
+
+    function syncSmartModalEpisodeLabel() {
+      const s = document.getElementById('smartModalSeasonInput')?.value ?? '';
+      const e1 = document.getElementById('smartModalEpStartInput')?.value ?? '';
+      const e2 = document.getElementById('smartModalEpEndInput')?.value ?? '';
+      const note = document.getElementById('smartModalEpNoteInput')?.value ?? '';
+      const label = formatTvEpisodeLabel(s, e1, e2, note);
+      const hidden = document.getElementById('smartModalEpisodeInput');
+      if (hidden) hidden.value = label;
+      const prev = document.getElementById('smartModalTvEpPreview');
+      if (prev) prev.textContent = label ? `TV SERIES • ${label}` : 'TV SERIES';
+      return label;
+    }
+    window.syncSmartModalEpisodeLabel = syncSmartModalEpisodeLabel;
+
+    async function pullTmdbEpisodeIntoSmartModal() {
+      const s = document.getElementById('smartModalSeasonInput')?.value;
+      const e1 = document.getElementById('smartModalEpStartInput')?.value;
+      if (!s || !e1) {
+        showTheaterToast('⚠️ Enter Season # and Episode # first.');
+        return;
+      }
+      const btn = document.getElementById('btnSmartModalPullEp');
+      if (btn) btn.textContent = '⏳...';
+      try {
+        const meta = smartModalSelectedMetadata || {};
+        const info = await fetchTmdbEpisodeDetails(meta.cleanTitle || '', meta.tmdbId || null, parseInt(s, 10), parseInt(e1, 10));
+        if (!info) {
+          showTheaterToast('⚠️ Episode details not found on TMDb.');
+          return;
+        }
+        if (meta && info.tmdbId) meta.tmdbId = info.tmdbId;
+        if (info.name) {
+          const noteEl = document.getElementById('smartModalEpNoteInput');
+          if (noteEl) noteEl.value = info.name;
+        }
+        if (info.runtime && smartModalSelectedMetadata) {
+          smartModalSelectedMetadata.runtimeMinutes = info.runtime;
+          const h = Math.floor(info.runtime / 60);
+          const m = info.runtime % 60;
+          smartModalSelectedMetadata.runtimeStr = `${h > 0 ? h + 'h ' : ''}${m}m`;
+          const rtEl = document.getElementById('smartModalPreviewRuntime');
+          if (rtEl) rtEl.textContent = `⏱️ ${smartModalSelectedMetadata.runtimeStr}`;
+          if (typeof recalcSmartModalEndTime === 'function') recalcSmartModalEndTime();
+        }
+        syncSmartModalEpisodeLabel();
+        showTheaterToast(`✨ Pulled S${s} E${e1}${info.name ? ' — ' + info.name : ''}!`);
+      } catch (err) {
+        showTheaterToast('⚠️ Could not reach TMDb for episode info.');
+      } finally {
+        if (btn) btn.textContent = '✨ Pull Ep';
+      }
+    }
+    window.pullTmdbEpisodeIntoSmartModal = pullTmdbEpisodeIntoSmartModal;
+
     function setSmartModalMediaType(type) {
       const isTv = type === 'tv';
       if (smartModalSelectedMetadata) {
@@ -16183,7 +16459,7 @@
       }
       const btnMovie = document.getElementById('btnSmartModalTypeMovie');
       const btnTv = document.getElementById('btnSmartModalTypeTv');
-      const epInput = document.getElementById('smartModalEpisodeInput');
+      const panel = document.getElementById('smartModalTvEpisodePanel');
       if (btnMovie) {
         btnMovie.className = isTv
           ? 'px-2 py-0.5 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700 hover:border-emerald-400/50 transition cursor-pointer'
@@ -16194,10 +16470,259 @@
           ? 'px-2 py-0.5 rounded-lg text-[10px] font-bold bg-purple-500/30 text-purple-100 border border-purple-400/70 transition cursor-pointer'
           : 'px-2 py-0.5 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700 hover:border-purple-400/50 transition cursor-pointer';
       }
-      if (epInput) {
-        epInput.classList.toggle('hidden', !isTv);
+      if (panel) panel.classList.toggle('hidden', !isTv);
+      if (isTv) syncSmartModalEpisodeLabel();
+    }
+
+    let _tvEditContext = null;
+
+    function setTvEditModalMediaType(type) {
+      const isTv = type === 'tv';
+      if (_tvEditContext) _tvEditContext.isTv = isTv;
+      const btnMovie = document.getElementById('btnTvEditTypeMovie');
+      const btnTv = document.getElementById('btnTvEditTypeTv');
+      const panel = document.getElementById('tvEditFieldsPanel');
+      const pullBtn = document.getElementById('btnTvEditPullTmdb');
+      if (btnMovie) {
+        btnMovie.className = isTv
+          ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700 hover:border-emerald-400/50 transition cursor-pointer'
+          : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500/25 text-emerald-200 border border-emerald-400/60 transition cursor-pointer';
+      }
+      if (btnTv) {
+        btnTv.className = isTv
+          ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-purple-500/30 text-purple-100 border border-purple-400/70 transition cursor-pointer'
+          : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700 hover:border-purple-400/50 transition cursor-pointer';
+      }
+      if (panel) panel.classList.toggle('hidden', !isTv);
+      if (pullBtn) pullBtn.classList.toggle('hidden', !isTv);
+      updateTvEditLivePreview();
+    }
+    window.setTvEditModalMediaType = setTvEditModalMediaType;
+
+    function updateTvEditLivePreview() {
+      const prev = document.getElementById('tvEditLivePreview');
+      if (!prev) return '';
+      const isTv = _tvEditContext ? Boolean(_tvEditContext.isTv) : true;
+      if (!isTv) {
+        prev.textContent = '🎬 MOVIE';
+        prev.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/50 text-[10px] font-black uppercase tracking-wider';
+        return '';
+      }
+      const s = document.getElementById('tvEditSeasonInput')?.value ?? '';
+      const e1 = document.getElementById('tvEditEpStartInput')?.value ?? '';
+      const e2 = document.getElementById('tvEditEpEndInput')?.value ?? '';
+      const note = document.getElementById('tvEditEpNoteInput')?.value ?? '';
+      const label = formatTvEpisodeLabel(s, e1, e2, note);
+      prev.textContent = label ? `📺 TV SERIES • ${label}` : '📺 TV SERIES';
+      prev.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-purple-500/25 text-purple-200 border border-purple-400/60 text-[10px] font-black uppercase tracking-wider';
+      return label;
+    }
+    window.updateTvEditLivePreview = updateTvEditLivePreview;
+
+    function clearTvEditEpisodeFields() {
+      ['tvEditSeasonInput', 'tvEditEpStartInput', 'tvEditEpEndInput', 'tvEditEpNoteInput'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      const st = document.getElementById('tvEditTmdbStatus');
+      if (st) st.classList.add('hidden');
+      updateTvEditLivePreview();
+    }
+    window.clearTvEditEpisodeFields = clearTvEditEpisodeFields;
+
+    function openTvEpisodeEditModal(dateKey, title) {
+      if (!isAdmin) {
+        openAdminAuthModal();
+        showTheaterToast("🔒 Admin authentication required.");
+        return;
+      }
+      const normT = normalizeTitleKey(title || '');
+      const schedSource = (Array.isArray(window.theaterScheduleCache) && window.theaterScheduleCache.length > 0)
+        ? window.theaterScheduleCache
+        : [];
+      let entry = schedSource.find(item => {
+        if (!item || !item.title) return false;
+        if (normalizeTitleKey(item.title) !== normT) return false;
+        if (!dateKey) return true;
+        const dk = item.dateKey || (typeof parseScheduleDateToPacificKey === 'function' ? parseScheduleDateToPacificKey(item) : '');
+        return dk === dateKey;
+      });
+      if (!entry && dateKey && window.theaterSeasonPlannerMap && window.theaterSeasonPlannerMap[dateKey]) {
+        const vArr = getVaultMoviesForDate(window.theaterSeasonPlannerMap[dateKey]);
+        entry = vArr.find(x => normalizeTitleKey(x.title) === normT) || vArr[0];
+      }
+      if (!entry) {
+        showTheaterToast("⚠️ Could not locate this screening in the schedule.");
+        return;
+      }
+
+      const resolvedDk = dateKey || entry.dateKey || (typeof parseScheduleDateToPacificKey === 'function' ? parseScheduleDateToPacificKey(entry) : '');
+      const parsed = parseTvEpisodeLabel(entry.episodeLabel || '');
+      _tvEditContext = {
+        dateKey: resolvedDk,
+        title: entry.title || title,
+        isTv: Boolean(isScheduleItemTvSeries(entry) || entry.episodeLabel),
+        tmdbId: entry.tmdbId || null,
+        runtimeMinutes: null
+      };
+
+      const posterEl = document.getElementById('tvEditShowPoster');
+      const titleEl = document.getElementById('tvEditShowTitle');
+      const dateEl = document.getElementById('tvEditDateBadge');
+      const rtEl = document.getElementById('tvEditRuntimePreview');
+      const statusEl = document.getElementById('tvEditTmdbStatus');
+      if (posterEl) posterEl.src = (typeof getMovieArtworkUrl === 'function' ? getMovieArtworkUrl(entry) : (entry.posterUrl || '')) || getCinemaPlaceholder(entry.title);
+      if (titleEl) titleEl.textContent = entry.title || title;
+      if (dateEl) dateEl.textContent = `${entry.date || resolvedDk || 'Scheduled'} • ${entry.startTime || entry.time || '7:00 PM'} PT`;
+      if (rtEl) rtEl.textContent = entry.runtime ? `⏱️ ${entry.runtime}` : '';
+      if (statusEl) statusEl.classList.add('hidden');
+
+      const sEl = document.getElementById('tvEditSeasonInput');
+      const e1El = document.getElementById('tvEditEpStartInput');
+      const e2El = document.getElementById('tvEditEpEndInput');
+      const nEl = document.getElementById('tvEditEpNoteInput');
+      if (sEl) sEl.value = (entry.seasonNumber !== null && typeof entry.seasonNumber !== 'undefined' && entry.seasonNumber !== '') ? String(entry.seasonNumber) : parsed.season;
+      if (e1El) e1El.value = (entry.episodeNumber !== null && typeof entry.episodeNumber !== 'undefined' && entry.episodeNumber !== '') ? String(entry.episodeNumber) : parsed.epStart;
+      if (e2El) e2El.value = (entry.episodeEndNumber !== null && typeof entry.episodeEndNumber !== 'undefined' && entry.episodeEndNumber !== '') ? String(entry.episodeEndNumber) : parsed.epEnd;
+      if (nEl) nEl.value = entry.episodeTitle || parsed.note || '';
+
+      setTvEditModalMediaType(_tvEditContext.isTv ? 'tv' : 'movie');
+      const modal = document.getElementById('tvEpisodeEditModal');
+      if (modal) modal.classList.remove('hidden');
+    }
+    window.openTvEpisodeEditModal = openTvEpisodeEditModal;
+
+    function closeTvEpisodeEditModal() {
+      const modal = document.getElementById('tvEpisodeEditModal');
+      if (modal) modal.classList.add('hidden');
+      _tvEditContext = null;
+    }
+    window.closeTvEpisodeEditModal = closeTvEpisodeEditModal;
+
+    async function pullTmdbEpisodeIntoQuickModal() {
+      if (!_tvEditContext) return;
+      const s = document.getElementById('tvEditSeasonInput')?.value;
+      const e1 = document.getElementById('tvEditEpStartInput')?.value;
+      const statusEl = document.getElementById('tvEditTmdbStatus');
+      if (!s || !e1) {
+        showTheaterToast('⚠️ Enter Season # and Episode # first.');
+        return;
+      }
+      if (statusEl) {
+        statusEl.textContent = `🔄 Looking up S${s} E${e1} on TMDb...`;
+        statusEl.classList.remove('hidden');
+      }
+      try {
+        const info = await fetchTmdbEpisodeDetails(_tvEditContext.title, _tvEditContext.tmdbId, parseInt(s, 10), parseInt(e1, 10));
+        if (!info) {
+          if (statusEl) statusEl.textContent = `⚠️ S${s} E${e1} not found on TMDb — you can still enter a custom note manually.`;
+          return;
+        }
+        _tvEditContext.tmdbId = info.tmdbId;
+        if (info.name) {
+          const nEl = document.getElementById('tvEditEpNoteInput');
+          if (nEl) nEl.value = info.name;
+        }
+        if (info.runtime) {
+          _tvEditContext.runtimeMinutes = info.runtime;
+          const h = Math.floor(info.runtime / 60);
+          const m = info.runtime % 60;
+          const rtEl = document.getElementById('tvEditRuntimePreview');
+          if (rtEl) rtEl.textContent = `⏱️ ${h > 0 ? h + 'h ' : ''}${m}m (TMDb)`;
+        }
+        if (statusEl) statusEl.textContent = `✅ Pulled: ${info.name || 'Episode found'}${info.runtime ? ` • ${info.runtime}m` : ''}`;
+        updateTvEditLivePreview();
+      } catch (err) {
+        if (statusEl) statusEl.textContent = `⚠️ TMDb lookup failed — save works manually.`;
       }
     }
+    window.pullTmdbEpisodeIntoQuickModal = pullTmdbEpisodeIntoQuickModal;
+
+    async function saveTvEpisodeQuickEdit() {
+      if (!_tvEditContext) return;
+      const { dateKey, title, isTv, tmdbId, runtimeMinutes } = _tvEditContext;
+      const sRaw = document.getElementById('tvEditSeasonInput')?.value ?? '';
+      const e1Raw = document.getElementById('tvEditEpStartInput')?.value ?? '';
+      const e2Raw = document.getElementById('tvEditEpEndInput')?.value ?? '';
+      const noteRaw = (document.getElementById('tvEditEpNoteInput')?.value || '').trim();
+      const newLabel = isTv ? formatTvEpisodeLabel(sRaw, e1Raw, e2Raw, noteRaw) : '';
+      const btn = document.getElementById('btnSaveTvEpisodeEdit');
+      if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
+
+      try {
+        let liveList = Array.isArray(window.theaterScheduleCache) ? window.theaterScheduleCache.slice() : [];
+        try {
+          const res = await adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/officialSchedule.json?_t=${Date.now()}`, { cache: 'no-store' });
+          if (res && res.ok) {
+            const fetched = await res.json();
+            if (Array.isArray(fetched) && fetched.length > 0) liveList = fetched;
+          }
+        } catch (e) {}
+
+        const targetNorm = normalizeTitleKey(title);
+        const idx = liveList.findIndex(item => {
+          if (!item || !item.title) return false;
+          if (normalizeTitleKey(item.title) !== targetNorm) return false;
+          if (!dateKey) return true;
+          const dk = item.dateKey || (typeof parseScheduleDateToPacificKey === 'function' ? parseScheduleDateToPacificKey(item) : '');
+          return dk === dateKey;
+        });
+        if (idx === -1) throw new Error("Screening not found in schedule.");
+
+        const entry = liveList[idx];
+        const updated = Object.assign({}, entry, {
+          mediaType: isTv ? 'tv' : 'movie',
+          isTv: isTv,
+          episodeLabel: newLabel,
+          seasonNumber: (isTv && sRaw !== '') ? parseInt(sRaw, 10) : null,
+          episodeNumber: (isTv && e1Raw !== '') ? parseInt(e1Raw, 10) : null,
+          episodeEndNumber: (isTv && e2Raw !== '') ? parseInt(e2Raw, 10) : null,
+          episodeTitle: isTv ? noteRaw : '',
+          tmdbId: tmdbId || entry.tmdbId || null
+        });
+        if (isTv && runtimeMinutes && runtimeMinutes > 0) {
+          const h = Math.floor(runtimeMinutes / 60);
+          const m = runtimeMinutes % 60;
+          updated.runtime = `${h > 0 ? h + 'h ' : ''}${m}m`;
+          updated.endTime = calculateEndTimeFromStartAndRuntime(entry.startTime || entry.time || '7:00 PM', runtimeMinutes);
+          if (entry.startMs) updated.endMs = Number(entry.startMs) + (runtimeMinutes * 60 * 1000);
+        }
+
+        liveList[idx] = updated;
+        window.theaterScheduleCache = liveList;
+        window.theaterOfficialSchedule = liveList;
+
+        const writes = [
+          adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/officialSchedule.json`, {
+            method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(liveList)
+          }).catch(() => {}),
+          adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/schedule.json`, {
+            method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(liveList)
+          }).catch(() => {}),
+          adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/cinema/schedule.json`, {
+            method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(liveList)
+          }).catch(() => {})
+        ];
+        if (typeof saveMovieToSeasonPlannerVault === 'function' && (dateKey || updated.dateKey)) {
+          writes.push(saveMovieToSeasonPlannerVault(dateKey || updated.dateKey, updated, {
+            mode: 'replace',
+            replaceTitle: entry.title
+          }));
+        }
+        await Promise.allSettled(writes);
+
+        if (typeof renderSchedule === 'function') renderSchedule(liveList);
+        if (typeof renderSchedulerCalendarPopup === 'function') renderSchedulerCalendarPopup();
+        if (typeof updateCountdown === 'function') updateCountdown();
+        closeTvEpisodeEditModal();
+        showTheaterToast(isTv ? `📺 Saved "${updated.title}"${newLabel ? ' (' + newLabel + ')' : ''}!` : `🎬 Marked "${updated.title}" as Movie!`);
+      } catch (err) {
+        showTheaterToast(`⚠️ Failed to save episode info: ${err.message}`);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '💾 Save Episode Info'; }
+      }
+    }
+    window.saveTvEpisodeQuickEdit = saveTvEpisodeQuickEdit;
 
     async function toggleScheduleItemMediaType(movieTitle, dateKey) {
       if (!isAdmin) {
@@ -16297,9 +16822,29 @@
         }
       }
 
+      const existingRep = (window._smartModalExistingReplaceItem && normalizeTitleKey(window._smartModalExistingReplaceItem.title) === normalizeTitleKey(meta.cleanTitle))
+        ? window._smartModalExistingReplaceItem
+        : null;
+      const mergedEpLabel = (typeof meta.episodeLabel === 'string' && meta.episodeLabel !== '')
+        ? meta.episodeLabel
+        : ((existingRep && existingRep.episodeLabel) || '');
+      const parsedEp = parseTvEpisodeLabel(mergedEpLabel);
+      const sEl = document.getElementById('smartModalSeasonInput');
+      const e1El = document.getElementById('smartModalEpStartInput');
+      const e2El = document.getElementById('smartModalEpEndInput');
+      const nEl = document.getElementById('smartModalEpNoteInput');
+      if (sEl) sEl.value = (existingRep && existingRep.seasonNumber != null) ? String(existingRep.seasonNumber) : (meta.seasonNumber != null ? String(meta.seasonNumber) : parsedEp.season);
+      if (e1El) e1El.value = (existingRep && existingRep.episodeNumber != null) ? String(existingRep.episodeNumber) : (meta.episodeNumber != null ? String(meta.episodeNumber) : parsedEp.epStart);
+      if (e2El) e2El.value = (existingRep && existingRep.episodeEndNumber != null) ? String(existingRep.episodeEndNumber) : (meta.episodeEndNumber != null ? String(meta.episodeEndNumber) : parsedEp.epEnd);
+      if (nEl) nEl.value = (existingRep && existingRep.episodeTitle) || meta.episodeTitle || parsedEp.note || '';
       const epInput = document.getElementById('smartModalEpisodeInput');
-      if (epInput) epInput.value = meta.episodeLabel || '';
-      setSmartModalMediaType((meta.mediaType === 'tv' || meta.isTv) ? 'tv' : 'movie');
+      if (epInput) epInput.value = mergedEpLabel;
+      const isTvMeta = Boolean(meta.mediaType === 'tv' || meta.isTv || (existingRep && isScheduleItemTvSeries(existingRep)));
+      if (smartModalSelectedMetadata) {
+        smartModalSelectedMetadata.mediaType = isTvMeta ? 'tv' : 'movie';
+        smartModalSelectedMetadata.isTv = isTvMeta;
+      }
+      setSmartModalMediaType(isTvMeta ? 'tv' : 'movie');
 
       if (previewCard) previewCard.classList.remove('hidden');
       if (confirmBtn) confirmBtn.disabled = false;
@@ -16356,6 +16901,7 @@
           posterUrl,
           trailerUrl,
           trailerKey,
+          tmdbId: data.id || tmdbId || null,
           mediaType: isTv ? 'tv' : 'movie',
           isTv: Boolean(isTv)
         });
@@ -16421,8 +16967,12 @@
         const endMs = startMs + ((meta.runtimeMinutes || 110) * 60 * 1000);
 
         const mediaType = (meta.mediaType === 'tv' || meta.isTv) ? 'tv' : 'movie';
+        const sRaw = document.getElementById('smartModalSeasonInput')?.value ?? '';
+        const e1Raw = document.getElementById('smartModalEpStartInput')?.value ?? '';
+        const e2Raw = document.getElementById('smartModalEpEndInput')?.value ?? '';
+        const noteRaw = (document.getElementById('smartModalEpNoteInput')?.value || '').trim();
         const episodeLabel = mediaType === 'tv'
-          ? (document.getElementById('smartModalEpisodeInput')?.value || '').trim()
+          ? (typeof syncSmartModalEpisodeLabel === 'function' ? syncSmartModalEpisodeLabel() : (document.getElementById('smartModalEpisodeInput')?.value || '').trim())
           : '';
 
         const newScheduleEntry = {
@@ -16439,6 +16989,11 @@
           mediaType: mediaType,
           isTv: mediaType === 'tv',
           episodeLabel: episodeLabel,
+          seasonNumber: (mediaType === 'tv' && sRaw !== '') ? parseInt(sRaw, 10) : null,
+          episodeNumber: (mediaType === 'tv' && e1Raw !== '') ? parseInt(e1Raw, 10) : null,
+          episodeEndNumber: (mediaType === 'tv' && e2Raw !== '') ? parseInt(e2Raw, 10) : null,
+          episodeTitle: mediaType === 'tv' ? noteRaw : '',
+          tmdbId: meta.tmdbId || null,
           tagColor: 'bg-slate-950/95 text-emerald-300 border border-emerald-500/70 shadow-xl',
           posterUrl: meta.posterUrl,
           desc: meta.overview,
@@ -16867,11 +17422,50 @@
     // 🎬 MOVIE SWITCHER & TMDB AUTOCOMPLETE ENGINE (v4.9.157)
     // =========================================================================
     let currentSwitchTargetMovie = null;
+    let currentSwitchTargetDateKey = '';
     let switchSelectedMovieMetadata = null;
     let switchSearchDebounceTimer = null;
     let adminTitleQuickDebounceTimer = null;
 
-    function openSwitchMovieModal(movieTitle) {
+    function syncSwitchModalEpisodeLabel() {
+      const s = document.getElementById('switchModalSeasonInput')?.value ?? '';
+      const e1 = document.getElementById('switchModalEpStartInput')?.value ?? '';
+      const e2 = document.getElementById('switchModalEpEndInput')?.value ?? '';
+      const note = document.getElementById('switchModalEpNoteInput')?.value ?? '';
+      const label = formatTvEpisodeLabel(s, e1, e2, note);
+      const hidden = document.getElementById('switchModalEpisodeInput');
+      if (hidden) hidden.value = label;
+      const prev = document.getElementById('switchModalTvEpPreview');
+      if (prev) prev.textContent = label ? `TV SERIES • ${label}` : 'TV SERIES';
+      return label;
+    }
+    window.syncSwitchModalEpisodeLabel = syncSwitchModalEpisodeLabel;
+
+    function setSwitchModalMediaType(type) {
+      const isTv = type === 'tv';
+      if (switchSelectedMovieMetadata) {
+        switchSelectedMovieMetadata.mediaType = isTv ? 'tv' : 'movie';
+        switchSelectedMovieMetadata.isTv = isTv;
+      }
+      const btnM = document.getElementById('btnSwitchTypeMovie');
+      const btnT = document.getElementById('btnSwitchTypeTv');
+      const panel = document.getElementById('switchModalTvEpisodePanel');
+      if (btnM) {
+        btnM.className = isTv
+          ? 'px-2 py-0.5 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700 hover:border-sky-400/50 transition cursor-pointer'
+          : 'px-2 py-0.5 rounded-lg text-[10px] font-bold bg-sky-500/25 text-sky-200 border border-sky-400/60 transition cursor-pointer';
+      }
+      if (btnT) {
+        btnT.className = isTv
+          ? 'px-2 py-0.5 rounded-lg text-[10px] font-bold bg-purple-500/30 text-purple-100 border border-purple-400/70 transition cursor-pointer'
+          : 'px-2 py-0.5 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700 hover:border-purple-400/50 transition cursor-pointer';
+      }
+      if (panel) panel.classList.toggle('hidden', !isTv);
+      if (isTv) syncSwitchModalEpisodeLabel();
+    }
+    window.setSwitchModalMediaType = setSwitchModalMediaType;
+
+    function openSwitchMovieModal(movieTitle, dateKey = '') {
       if (!isAdmin) {
         openAdminAuthModal();
         showTheaterToast("🔒 Admin authentication required.");
@@ -16886,7 +17480,15 @@
       let targetMovie = null;
 
       if (cleanTarget) {
-        targetMovie = schedSource.find(s => s && s.title && s.title.replace(/^🎬\s*/, '').trim().toLowerCase() === cleanTarget.toLowerCase());
+        targetMovie = schedSource.find(s => {
+          if (!s || !s.title) return false;
+          if (s.title.replace(/^🎬\s*/, '').trim().toLowerCase() !== cleanTarget.toLowerCase()) return false;
+          if (dateKey) {
+            const dk = s.dateKey || (typeof parseScheduleDateToPacificKey === 'function' ? parseScheduleDateToPacificKey(s) : '');
+            return dk === dateKey;
+          }
+          return true;
+        });
       }
 
       if (!targetMovie) {
@@ -16907,6 +17509,7 @@
       }
 
       currentSwitchTargetMovie = targetMovie;
+      currentSwitchTargetDateKey = dateKey || targetMovie.dateKey || (typeof parseScheduleDateToPacificKey === 'function' ? parseScheduleDateToPacificKey(targetMovie) : '') || '';
       switchSelectedMovieMetadata = null;
 
       // Populate current movie banner
@@ -17216,8 +17819,21 @@
           backdropUrl,
           trailerUrl,
           trailerKey,
-          calcEndTimeStr
+          calcEndTimeStr,
+          tmdbId: data.id || tmdbId || null,
+          mediaType: isTv ? 'tv' : 'movie',
+          isTv: Boolean(isTv)
         };
+        const swParsed = parseTvEpisodeLabel((currentSwitchTargetMovie && normalizeTitleKey(currentSwitchTargetMovie.title) === normalizeTitleKey(cleanTitle)) ? (currentSwitchTargetMovie.episodeLabel || '') : '');
+        const swS = document.getElementById('switchModalSeasonInput');
+        const swE1 = document.getElementById('switchModalEpStartInput');
+        const swE2 = document.getElementById('switchModalEpEndInput');
+        const swN = document.getElementById('switchModalEpNoteInput');
+        if (swS) swS.value = swParsed.season;
+        if (swE1) swE1.value = swParsed.epStart;
+        if (swE2) swE2.value = swParsed.epEnd;
+        if (swN) swN.value = swParsed.note;
+        setSwitchModalMediaType(isTv ? 'tv' : 'movie');
 
         // Render in preview card
         const posterImg = document.getElementById('switchNewMoviePosterImg');
@@ -17284,44 +17900,54 @@
       }
 
       try {
-        // 1. Update in-memory schedules
+        // 1. Update in-memory schedules (scoped by dateKey when editing a specific night)
         const lowerOld = oldTitle.toLowerCase().trim();
+        const targetDk = currentSwitchTargetDateKey || (currentSwitchTargetMovie && (currentSwitchTargetMovie.dateKey || (typeof parseScheduleDateToPacificKey === 'function' ? parseScheduleDateToPacificKey(currentSwitchTargetMovie) : ''))) || '';
+        const swMediaType = (meta.mediaType === 'tv' || meta.isTv) ? 'tv' : 'movie';
+        const swSRaw = document.getElementById('switchModalSeasonInput')?.value ?? '';
+        const swE1Raw = document.getElementById('switchModalEpStartInput')?.value ?? '';
+        const swE2Raw = document.getElementById('switchModalEpEndInput')?.value ?? '';
+        const swNoteRaw = (document.getElementById('switchModalEpNoteInput')?.value || '').trim();
+        const swEpLabel = swMediaType === 'tv' ? syncSwitchModalEpisodeLabel() : '';
+        const matchesSwitchTarget = (s) => {
+          if (!s || !s.title) return false;
+          if (s.title.toLowerCase().trim() !== lowerOld) return false;
+          if (targetDk) {
+            const dk = s.dateKey || (typeof parseScheduleDateToPacificKey === 'function' ? parseScheduleDateToPacificKey(s) : '');
+            return dk === targetDk;
+          }
+          return true;
+        };
+        const applySwitchFields = (s) => {
+          s.title = newTitle;
+          s.posterUrl = meta.posterUrl;
+          s.runtime = meta.runtimeStr;
+          s.desc = meta.overview;
+          s.summary = meta.overview;
+          s.genre = meta.genres;
+          s.endTime = meta.calcEndTimeStr;
+          s.mediaType = swMediaType;
+          s.isTv = swMediaType === 'tv';
+          s.episodeLabel = swEpLabel;
+          s.seasonNumber = (swMediaType === 'tv' && swSRaw !== '') ? parseInt(swSRaw, 10) : null;
+          s.episodeNumber = (swMediaType === 'tv' && swE1Raw !== '') ? parseInt(swE1Raw, 10) : null;
+          s.episodeEndNumber = (swMediaType === 'tv' && swE2Raw !== '') ? parseInt(swE2Raw, 10) : null;
+          s.episodeTitle = swMediaType === 'tv' ? swNoteRaw : '';
+          s.tmdbId = meta.tmdbId || s.tmdbId || null;
+          if (meta.trailerKey) s.trailerId = meta.trailerKey;
+          if (s.startMs) {
+            s.endMs = s.startMs + (meta.runtimeMinutes * 60 * 1000);
+          }
+        };
+
         const schedSource = (window.theaterScheduleCache && Array.isArray(window.theaterScheduleCache) && window.theaterScheduleCache.length > 0)
           ? window.theaterScheduleCache
           : (typeof sampleSchedule !== 'undefined' ? sampleSchedule : []);
 
-        schedSource.forEach(s => {
-          if (s && s.title && s.title.toLowerCase().trim() === lowerOld) {
-            s.title = newTitle;
-            s.posterUrl = meta.posterUrl;
-            s.runtime = meta.runtimeStr;
-            s.desc = meta.overview;
-            s.summary = meta.overview;
-            s.genre = meta.genres;
-            s.endTime = meta.calcEndTimeStr;
-            if (meta.trailerKey) s.trailerId = meta.trailerKey;
-            if (s.startMs) {
-              s.endMs = s.startMs + (meta.runtimeMinutes * 60 * 1000);
-            }
-          }
-        });
+        schedSource.forEach(s => { if (matchesSwitchTarget(s)) applySwitchFields(s); });
 
         if (window.theaterOfficialSchedule && Array.isArray(window.theaterOfficialSchedule)) {
-          window.theaterOfficialSchedule.forEach(s => {
-            if (s && s.title && s.title.toLowerCase().trim() === lowerOld) {
-              s.title = newTitle;
-              s.posterUrl = meta.posterUrl;
-              s.runtime = meta.runtimeStr;
-              s.desc = meta.overview;
-              s.summary = meta.overview;
-              s.genre = meta.genres;
-              s.endTime = meta.calcEndTimeStr;
-              if (meta.trailerKey) s.trailerId = meta.trailerKey;
-              if (s.startMs) {
-                s.endMs = s.startMs + (meta.runtimeMinutes * 60 * 1000);
-              }
-            }
-          });
+          window.theaterOfficialSchedule.forEach(s => { if (matchesSwitchTarget(s)) applySwitchFields(s); });
         }
 
         // 2. Persist custom overrides in local memory & localStorage
@@ -17419,8 +18045,8 @@
         for (const s of schedSource) {
           if (s && s.title && s.title === newTitle) {
             const dk = (typeof parseScheduleDateToPacificKey === 'function' ? parseScheduleDateToPacificKey(s) : '') || s.dateKey || '';
-            if (dk) {
-              firebaseSyncPromises.push(saveMovieToSeasonPlannerVault(dk, s));
+            if (dk && (!targetDk || dk === targetDk)) {
+              firebaseSyncPromises.push(saveMovieToSeasonPlannerVault(dk, s, { mode: 'replace', replaceTitle: oldTitle }));
             }
           }
         }
@@ -25323,10 +25949,10 @@
               ${(isAdmin || s.status === 'POSTPONED' || s.rescheduled) ? `
               <div class="flex items-center gap-1.5">
                 ${isAdmin ? `
-                <button type="button" onclick="toggleScheduleItemMediaType('${escapeJsAttr(s.title || '')}', '${escapeJsAttr(parseScheduleDateToPacificKey(s) || '')}')" title="Admin: Toggle Movie / TV Series Badge" class="text-[10px] text-purple-300 hover:text-white px-2 py-0.5 rounded bg-purple-500/20 hover:bg-purple-500/40 border border-purple-500/40 transition flex items-center gap-1 active:scale-95 cursor-pointer">
-                  <span>${isScheduleItemTvSeries(s) ? '🎬' : '📺'}</span> ${isScheduleItemTvSeries(s) ? 'Movie' : 'TV'}
+                <button type="button" onclick="openTvEpisodeEditModal('${escapeJsAttr(parseScheduleDateToPacificKey(s) || '')}', '${escapeJsAttr(s.title || '')}')" title="Admin: Edit TV Season / Episode" class="text-[10px] text-purple-300 hover:text-white px-2 py-0.5 rounded bg-purple-500/20 hover:bg-purple-500/40 border border-purple-500/40 transition flex items-center gap-1 active:scale-95 cursor-pointer">
+                  <span>📺</span> ${isScheduleItemTvSeries(s) ? 'Edit Ep' : 'TV'}
                 </button>
-                <button type="button" onclick="openSwitchMovieModal('${escapeJsAttr(s.title || '')}')" title="Admin: Switch Movie Screening" class="text-[10px] text-sky-300 hover:text-white px-2 py-0.5 rounded bg-sky-500/20 hover:bg-sky-500/40 border border-sky-500/40 transition flex items-center gap-1 active:scale-95 cursor-pointer">
+                <button type="button" onclick="openSwitchMovieModal('${escapeJsAttr(s.title || '')}', '${escapeJsAttr(parseScheduleDateToPacificKey(s) || '')}')" title="Admin: Switch Movie Screening" class="text-[10px] text-sky-300 hover:text-white px-2 py-0.5 rounded bg-sky-500/20 hover:bg-sky-500/40 border border-sky-500/40 transition flex items-center gap-1 active:scale-95 cursor-pointer">
                   <span>🎬</span> Switch
                 </button>
                 ` : ''}
