@@ -1,16 +1,14 @@
 {
-  "version": "4.12.15",
+  "version": "4.12.16",
   "releaseDate": "2027-01-02",
-  "title": "Brian's Theater v4.12.15",
+  "title": "Brian's Theater v4.12.16",
   "forceReload": true,
   "notes": [
-    "Added Swap or Double Feature drop choice modal.",
-    "Fixed date swaps wiping or duplicating scheduled movies.",
-    "Fixed Daylight Saving Time offsets across all scheduling.",
-    "Showed Watched and Scheduled badges inside TMDb pickers.",
-    "Defaulted Live Stage checkbox off for future switches.",
-    "Fixed Vault stale Scheduled labels on past screenings.",
-    "Showed both Scheduled and Previously Watched on rewatches.",
-    "Combined Vault cloud writes into single atomic updates."
+    "Showed every past watch date on rewatched Vault cards.",
+    "Synced newer Firebase archive movies into the Vault automatically.",
+    "Kept same-year rewatches as separate Vault history entries.",
+    "Fixed lowercase titles like beast using proper capitalization.",
+    "Replaced false Annual tags with accurate Watched counts.",
+    "Listed stacked dates cleanly with zero text truncation."
   ]
 }

@@ -5464,7 +5464,7 @@
   <!-- 459+ Past Movies Catalog Data is dynamically hydrated asynchronously via ensurePastMoviesCatalogLoaded() without blocking initial render -->
 
   <script>
-    const APP_VERSION = "4.12.15";
+    const APP_VERSION = "4.12.16";
     window.APP_VERSION = APP_VERSION;
 
     const LAZY_IMG_PLACEHOLDER = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E";
@@ -7328,6 +7328,14 @@
 
     // App Store Style Release Notes for Brian's Theater
     const APP_STORE_RELEASES = {
+      "4.12.16": [
+        "Showed every past watch date on rewatched Vault cards.",
+        "Synced newer Firebase archive movies into the Vault automatically.",
+        "Kept same-year rewatches as separate Vault history entries.",
+        "Fixed lowercase titles like beast using proper capitalization.",
+        "Replaced false Annual tags with accurate Watched counts.",
+        "Listed stacked dates cleanly with zero text truncation."
+      ],
       "4.12.15": [
         "Added in-app Swap or Double Feature drop choice modal.",
         "Fixed date swaps wiping or duplicating scheduled movies.",
@@ -24509,8 +24517,13 @@
         const schedYear = schedYearMatch ? schedYearMatch[1] : '';
 
         const existingIdx = vaultMovies.findIndex(v => {
+          const vDateStr = String(v.watchDate || v.date || v.scheduledDate || v.dateText || '');
+          if (schedDateStr && vDateStr && typeof normalizeVaultWatchDateIso === 'function') {
+            const sParsed = normalizeVaultWatchDateIso(schedDateStr);
+            const vParsed = normalizeVaultWatchDateIso(vDateStr);
+            if (sParsed && vParsed && sParsed.iso !== vParsed.iso) return false;
+          }
           if (schedYear) {
-            const vDateStr = String(v.watchDate || v.date || v.scheduledDate || v.dateText || '');
             const vYrMatch = vDateStr.match(/\b(20\d{2})\b/);
             const vYr = v.screeningYear ? String(v.screeningYear) : (vYrMatch ? vYrMatch[1] : '');
             if (vYr && vYr !== schedYear) return false;
@@ -24704,9 +24717,40 @@
         return title.includes(q) || genre.includes(q) || year.includes(q) || overview.includes(q) || requester.includes(q) || col.includes(q) || (Boolean(normQ) && (normTitle.includes(normQ) || normOverview.includes(normQ)));
       });
 
+      // Build full past watch history index per canonical title (newest -> oldest, deduplicated by ISO date)
+      const _allWatchDatesByTitle = new Map();
+      const _watchHistoryMap = new WeakMap();
+      if (Array.isArray(vaultMovies) && typeof normalizeVaultWatchDateIso === 'function') {
+        for (let i = 0; i < vaultMovies.length; i++) {
+          const vm = vaultMovies[i];
+          if (!vm || !vm.title) continue;
+          const vCard = parseVaultMovieCardData(vm);
+          if (!(vCard.isConcluded || vm.source === 'past') || vCard.isScheduled) continue;
+          const rawD = vm.watchDate || vm.date || vm.dateText || '';
+          const parsedD = normalizeVaultWatchDateIso(rawD);
+          if (!parsedD) continue;
+          const vnk = (typeof canonicalAnnualTitleKey === 'function') ? canonicalAnnualTitleKey(vm.title) : normalizeTitleKey(vm.title);
+          if (!vnk) continue;
+          let mapByIso = _allWatchDatesByTitle.get(vnk);
+          if (!mapByIso) {
+            mapByIso = new Map();
+            _allWatchDatesByTitle.set(vnk, mapByIso);
+          }
+          if (!mapByIso.has(parsedD.iso)) {
+            mapByIso.set(parsedD.iso, parsedD);
+          }
+        }
+      }
+      const getWatchHistoryForItem = (item) => {
+        if (!item || !item.title) return [];
+        const ink = (typeof canonicalAnnualTitleKey === 'function') ? canonicalAnnualTitleKey(item.title) : normalizeTitleKey(item.title);
+        const mapByIso = _allWatchDatesByTitle.get(ink);
+        if (!mapByIso || mapByIso.size === 0) return [];
+        return Array.from(mapByIso.values()).sort((a, b) => b.ts - a.ts);
+      };
+
       // Collapse duplicate repeat-annual screenings into 1 clean card in All-Vault view
-      // Preserve previousWatchDateFormatted when a past-watched movie also has an upcoming scheduled date
-      const _previousWatchMap = new WeakMap();
+      // Preserve ALL past watch dates when collapsing rewatched or re-scheduled movies
       if (!activeVaultCollectionFilter && activeVaultYearFilter === 'all' && !activeVaultHolidayFilter) {
         const seenByTitle = new Map();
         currentFilteredVault.forEach(m => {
@@ -24721,23 +24765,18 @@
             const yrPrev = parseInt(getMovieScreeningYear(prev) || '0', 10);
             const yrCur = parseInt(getMovieScreeningYear(m) || '0', 10);
             let winner = prev;
-            let loser = m;
             if ((mCard.isScheduled && !pCard.isScheduled) || (mCard.isScheduled === pCard.isScheduled && yrCur > yrPrev)) {
               winner = m;
-              loser = prev;
-            }
-            const winnerCard = (winner === m) ? mCard : pCard;
-            const loserCard = (loser === m) ? mCard : pCard;
-            if (winnerCard.isScheduled && (loserCard.isConcluded || loser.source === 'past') && (loserCard.watchDateFormatted || loserCard.watchDate)) {
-              _previousWatchMap.set(winner, loserCard.watchDateFormatted || loserCard.watchDate);
-            } else if (_previousWatchMap.has(loser) && !_previousWatchMap.has(winner)) {
-              _previousWatchMap.set(winner, _previousWatchMap.get(loser));
             }
             seenByTitle.set(nk, winner);
           }
         });
         currentFilteredVault = Array.from(seenByTitle.values());
       }
+      currentFilteredVault.forEach(m => {
+        const hist = getWatchHistoryForItem(m);
+        if (hist.length > 0) _watchHistoryMap.set(m, hist);
+      });
 
       if (activeVaultCollectionFilter) {
         currentFilteredVault.sort((a, b) => {
@@ -24831,7 +24870,16 @@
         const hasTrailer = Boolean(trailerId && trailerId.trim() !== "");
         const isTv = isTvShowItem(m);
         const d = parseVaultMovieCardData(m);
-        const cleanTitle = String(m.title || '').replace(/^🎬\s*/, '').trim();
+        let cleanTitle = String(m.title || '').replace(/^🎬\s*/, '').trim();
+        if (cleanTitle && cleanTitle === cleanTitle.toLowerCase()) {
+          const ctKey = (typeof canonicalAnnualTitleKey === 'function') ? canonicalAnnualTitleKey(cleanTitle) : normalizeTitleKey(cleanTitle);
+          const properPeer = (Array.isArray(vaultMovies) ? vaultMovies : []).find(v =>
+            v && v.title && v.title.replace(/^🎬\s*/, '').trim() !== v.title.replace(/^🎬\s*/, '').trim().toLowerCase() &&
+            ((typeof canonicalAnnualTitleKey === 'function') ? canonicalAnnualTitleKey(v.title) : normalizeTitleKey(v.title)) === ctKey
+          );
+          if (properPeer) cleanTitle = String(properPeer.title).replace(/^🎬\s*/, '').trim();
+          else cleanTitle = cleanTitle.replace(/\b\w/g, c => c.toUpperCase());
+        }
         const posterUrl = getMovieArtworkUrl(m);
         const isScheduled = d.isScheduled;
         const marathonInfo = parseMarathonInfo(m);
@@ -24903,12 +24951,19 @@
                 ${(m.marathonCollection || isShocktoberCol || isElmStreetSaga) ? `<button type="button" onclick="filterVaultToCollection('${escapeHtml((isElmStreetSaga ? 'A Nightmare on Elm Street Saga' : (isShocktoberCol ? (colYear === '2025' ? '2025 Shocktoberfest' : '2026 Shocktoberfest') : m.marathonCollection)) || (marathonGroup && marathonGroup.collectionName) || '2026 Shocktoberfest')}')" title="Filter to this Collection" class="px-2 py-0.5 rounded-lg ${colBtnClass} font-extrabold text-[10px] flex items-center gap-1 shadow-md transition cursor-pointer active:scale-95">${colIcon} ${colPrefix} • Film ${colBadgeInfo.order} of ${colBadgeInfo.total} ↗</button>` : (isMarathon ? `<button type="button" onclick="filterVaultToCollection('2025 Shocktoberfest')" title="Explore Marathon Sub-Cards" class="px-2 py-0.5 rounded-lg bg-gradient-to-r from-orange-950 to-amber-950 text-orange-300 hover:text-white border border-orange-700/80 hover:border-orange-400 font-extrabold text-[10px] flex items-center gap-1 shadow-md transition cursor-pointer active:scale-95">🎃 Shocktoberfest Hub • ${marathonInfo.count} Films ↗</button>` : (marathonGroup && marathonGroup.priority <= 5 ? `<button type="button" onclick="filterVaultToCollection('${escapeHtml(marathonGroup.collectionName)}')" title="Filter to ${escapeHtml(marathonGroup.name)}" class="px-2 py-0.5 rounded-lg ${marathonGroup.key === 'shocktober_2026' || marathonGroup.key === 'shocktober_2025' ? 'bg-gradient-to-r from-orange-950 via-amber-950 to-orange-950 text-orange-300 hover:text-white border border-orange-600/80 hover:border-orange-400' : 'bg-gradient-to-r from-amber-950 to-orange-950 text-amber-300 hover:text-white border border-amber-700/80 hover:border-amber-400'} font-extrabold text-[10px] flex items-center gap-1 shadow-md transition cursor-pointer active:scale-95">${marathonGroup.icon} ${escapeHtml(marathonGroup.badgeText)} ↗</button>` : ''))}
                 ${(() => {
                   const annYrs = (typeof getAnnualRepeatYearsForTitle === 'function') ? getAnnualRepeatYearsForTitle(cleanTitle) : [];
-                  const isAnn = (typeof isAnnualClassicTitle === 'function') ? isAnnualClassicTitle(cleanTitle) : false;
-                  if (annYrs.length >= 2) {
-                    return `<span class="px-2 py-0.5 rounded-lg bg-amber-950/90 text-amber-200 border border-amber-400/60 font-extrabold text-[10px] shadow-md" title="Screened in ${annYrs.join(', ')}">🔁 Annual • ${annYrs.join(' • ')}</span>`;
+                  const nkNorm = normalizeTitleKey(cleanTitle);
+                  const nkCanon = (typeof canonicalAnnualTitleKey === 'function') ? canonicalAnnualTitleKey(cleanTitle) : nkNorm;
+                  const isExplicitAnnual = Boolean(window.theaterAnnualClassics && (window.theaterAnnualClassics[nkNorm] || window.theaterAnnualClassics[nkCanon]));
+                  const histDates = _watchHistoryMap.get(m) || [];
+                  if (isExplicitAnnual && annYrs.length >= 2) {
+                    return `<span class="px-2 py-0.5 rounded-lg bg-amber-950/90 text-amber-200 border border-amber-400/60 font-extrabold text-[10px] shadow-md" title="Annual Classic screened in ${annYrs.join(', ')}">🔁 Annual • ${annYrs.join(' • ')}</span>`;
                   }
-                  if (isAnn) {
+                  if (isExplicitAnnual) {
                     return `<span class="px-2 py-0.5 rounded-lg bg-amber-950/90 text-amber-200 border border-amber-400/60 font-extrabold text-[10px] shadow-md" title="Marked as Annual Classic">⭐ Annual Classic</span>`;
+                  }
+                  if (histDates.length >= 2) {
+                    const yrsLabel = annYrs.length >= 2 ? ` • ${annYrs.join(' • ')}` : '';
+                    return `<span class="px-2 py-0.5 rounded-lg bg-sky-950/90 text-sky-200 border border-sky-400/60 font-extrabold text-[10px] shadow-md" title="Watched ${histDates.length} times: ${histDates.map(h => h.formatted).join(', ')}">🔁 Watched ${histDates.length}×${yrsLabel}</span>`;
                   }
                   return '';
                 })()}
@@ -24990,37 +25045,56 @@
             ` : ''}
 
             <!-- Dedicated Status Section -->
-            ${isScheduled ? `
+            ${(() => {
+              const allHistDates = _watchHistoryMap.get(m) || [];
+              const showAllDates = (!activeVaultYearFilter || activeVaultYearFilter === 'all');
+              if (isScheduled) {
+                return `
             <div class="mt-2.5 flex flex-col gap-1.5">
-              <div class="text-xs bg-slate-900/50 border border-amber-500/30 p-2.5 rounded-xl flex items-center justify-between">
-                <div class="font-semibold text-amber-400 text-[10px] uppercase tracking-wider flex items-center gap-1.5">
+              <div class="text-xs bg-slate-900/50 border border-amber-500/30 p-2.5 rounded-xl flex items-center justify-between gap-2">
+                <div class="font-semibold text-amber-400 text-[10px] uppercase tracking-wider flex items-center gap-1.5 shrink-0">
                   <span>🗓️</span> SCHEDULED
                 </div>
                 <span class="font-mono font-bold text-amber-300 text-[11px] truncate max-w-[200px]" title="${escapeHtml(d.scheduledDate || 'Upcoming Screening')}">${escapeHtml(d.scheduledDate || 'Upcoming Screening')}</span>
               </div>
-              ${_previousWatchMap.has(m) ? `
-              <div class="text-xs bg-slate-900/50 border border-sky-500/25 p-2 rounded-xl flex items-center justify-between">
+              ${allHistDates.length > 0 ? `
+              <div class="text-xs bg-slate-900/50 border border-sky-500/25 p-2 rounded-xl flex flex-col gap-1">
                 <div class="font-semibold text-sky-400 text-[10px] uppercase tracking-wider flex items-center gap-1.5">
-                  <span>✅</span> PREVIOUSLY WATCHED
+                  <span>✅</span> PREVIOUSLY WATCHED${allHistDates.length > 1 ? ` (${allHistDates.length}×)` : ''}
                 </div>
-                <span class="font-mono font-bold text-sky-300 text-[11px] truncate max-w-[200px]" title="${escapeHtml(_previousWatchMap.get(m))}">${escapeHtml(_previousWatchMap.get(m))}</span>
+                ${allHistDates.map(h => `<div class="font-mono font-bold text-sky-300 text-[11px] text-right">${escapeHtml(h.formatted)}</div>`).join('')}
               </div>` : ''}
-            </div>
-            ` : (d.watchDate ? `
-            <div class="mt-2.5 text-xs bg-slate-900/50 border border-slate-850 p-2.5 rounded-xl flex items-center justify-between">
-              <div class="font-semibold text-sky-400 text-[10px] uppercase tracking-wider flex items-center gap-1.5">
+            </div>`;
+              }
+              if (showAllDates && allHistDates.length >= 2) {
+                return `
+            <div class="mt-2.5 text-xs bg-slate-900/50 border border-sky-500/25 p-2.5 rounded-xl flex flex-col gap-1.5">
+              <div class="font-semibold text-sky-400 text-[10px] uppercase tracking-wider flex items-center justify-between gap-1.5">
+                <span class="flex items-center gap-1.5"><span>🗓️</span> WATCHED (${allHistDates.length}×)</span>
+                <span class="text-[9px] text-sky-300/80 font-mono">Newest first</span>
+              </div>
+              <div class="flex flex-col gap-1">
+                ${allHistDates.map(h => `<div class="font-mono font-bold text-sky-300 text-[11px] flex items-center justify-between gap-2 px-1.5 py-0.5 rounded bg-slate-950/60 border border-slate-800/80"><span>${escapeHtml(h.formatted)}</span><span class="text-[10px] text-slate-400">${escapeHtml(h.year)}</span></div>`).join('')}
+              </div>
+            </div>`;
+              }
+              if (d.watchDate) {
+                return `
+            <div class="mt-2.5 text-xs bg-slate-900/50 border border-slate-850 p-2.5 rounded-xl flex items-center justify-between gap-2">
+              <div class="font-semibold text-sky-400 text-[10px] uppercase tracking-wider flex items-center gap-1.5 shrink-0">
                 <span>🗓️</span> WATCHED
               </div>
               <span class="font-mono font-bold text-sky-300 text-[11px] truncate max-w-[200px]" title="${escapeHtml(d.watchDateFormatted || d.watchDate)}">${escapeHtml(d.watchDateFormatted || d.watchDate)}</span>
-            </div>
-            ` : `
+            </div>`;
+              }
+              return `
             <div class="mt-2.5 text-xs bg-slate-900/50 border border-slate-850 p-2.5 rounded-xl flex items-center justify-between">
               <div class="font-semibold text-slate-400 text-[10px] uppercase tracking-wider flex items-center gap-1.5">
                 <span>${(m.status && /unavailable/i.test(m.status)) ? '🚫' : (isRequest ? '⏳' : '📋')}</span> ${(m.status && /unavailable/i.test(m.status)) ? 'UNAVAILABLE' : (isRequest ? 'REQUEST' : 'NOT SCHEDULED')}
               </div>
               <span class="font-mono font-bold text-slate-300 text-[11px]">${escapeHtml(m.status || (isRequest ? 'Under Review' : 'Not Scheduled'))}</span>
-            </div>
-            `)}
+            </div>`;
+            })()}
           </div>
 
           <!-- Trailer Controls & Dropdown Video Viewer Drawer -->
@@ -25631,6 +25705,34 @@
       renderVault();
     }
 
+    function normalizeVaultWatchDateIso(rawDate) {
+      if (!rawDate) return null;
+      const str = String(rawDate).trim();
+      if (!str || str.includes('@') || /under review|not scheduled|pending|unavailable/i.test(str) || !/\d/.test(str)) return null;
+      let d = null;
+      const isoMatch = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+      const slashMatch = str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+      if (isoMatch) {
+        d = new Date(parseInt(isoMatch[1], 10), parseInt(isoMatch[2], 10) - 1, parseInt(isoMatch[3], 10));
+      } else if (slashMatch) {
+        d = new Date(parseInt(slashMatch[3], 10), parseInt(slashMatch[1], 10) - 1, parseInt(slashMatch[2], 10));
+      } else {
+        const cleaned = str.replace(/\bSept\b\.?/gi, 'Sep');
+        const parsed = new Date(cleaned);
+        if (!isNaN(parsed.getTime())) d = parsed;
+      }
+      if (!d || isNaN(d.getTime())) return null;
+      const yr = String(d.getFullYear());
+      const mo = String(d.getMonth() + 1).padStart(2, '0');
+      const da = String(d.getDate()).padStart(2, '0');
+      return {
+        iso: `${yr}-${mo}-${da}`,
+        ts: d.getTime(),
+        year: yr,
+        formatted: d.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' })
+      };
+    }
+
     function mergePastMoviesIntoVault(pastList) {
       if (!Array.isArray(pastList) || pastList.length === 0) return;
       let added = 0;
@@ -25670,9 +25772,12 @@
         const lowerClean = cleanTitle.toLowerCase().trim();
         const candidates = vaultByTitle.get(lowerClean);
         const existing = candidates ? candidates.find(v => {
-          // If both have different non-empty watch dates, check if separate annual screenings or collections
+          // If both have valid distinct calendar dates (cross-year OR same-year rewatch), keep BOTH records!
           const vDate = v.watchDate || v.date || '';
           if (vDate && watchDate && vDate !== watchDate) {
+            const vParsed = normalizeVaultWatchDateIso(vDate);
+            const mParsed = normalizeVaultWatchDateIso(watchDate);
+            if (vParsed && mParsed && vParsed.iso !== mParsed.iso) return false;
             const vYear = v.screeningYear ? String(v.screeningYear) : ((vDate.match(/\b((?:19|20)\d{2})\b/) || [null, ''])[1]);
             const mYear = m.screeningYear ? String(m.screeningYear) : ((watchDate.match(/\b((?:19|20)\d{2})\b/) || [null, ''])[1]);
             if (vYear && mYear && vYear !== mYear) return false;
@@ -25683,8 +25788,13 @@
         }) : null;
 
         if (!existing) {
+          let displayTitle = cleanTitle;
+          if (displayTitle === displayTitle.toLowerCase() && Array.isArray(candidates)) {
+            const proper = candidates.find(c => c && c.title && c.title !== c.title.toLowerCase());
+            if (proper) displayTitle = proper.title;
+          }
           const newEntry = {
-            title: cleanTitle,
+            title: displayTitle,
             mediaType: m.mediaType || ((cleanTitle.toLowerCase().includes("season") || cleanTitle.toLowerCase().includes("episode") || (m.genre && m.genre.includes("TV"))) ? "tv" : "movie"),
             year: m.releaseYear || m.year || "Past",
             releaseYear: m.releaseYear || m.year || "",
@@ -25722,6 +25832,9 @@
         } else {
           // 100% preservation of Column N data, watch date, times, trailer, and artwork
           if (cleanTitle === "2025 Shocktoberfest") existing.title = "2025 Shocktoberfest";
+          else if (existing.title && existing.title === existing.title.toLowerCase() && cleanTitle !== cleanTitle.toLowerCase()) {
+            existing.title = cleanTitle;
+          }
           if (itemCol) existing.marathonCollection = itemCol;
           if (m.marathonOrder) existing.marathonOrder = m.marathonOrder;
           if (m.marathonTotal) existing.marathonTotal = m.marathonTotal;
@@ -25790,6 +25903,7 @@
         });
         mergePastMoviesIntoVault(localPastList);
         updateTheaterStats();
+        fetchFirebasePastMoviesIfNeeded();
       }
     }
 
@@ -25825,17 +25939,21 @@
     }
 
     function fetchFirebasePastMoviesIfNeeded() {
-      if (!window._pastMoviesLoaded && !window._pastCatalogIngested && (!window.pastMoviesCatalog || window.pastMoviesCatalog.length === 0)) {
-        window._pastMoviesLoaded = true;
-        fetch('https://brianstheater-default-rtdb.firebaseio.com/theaterArchive/pastMovies.json')
-          .then(r => r.ok ? r.json() : null)
-          .then(pastData => {
-            if (Array.isArray(pastData) && pastData.length > 0) {
-              mergePastMoviesIntoVault(pastData);
-            }
-          })
-          .catch(() => {});
-      }
+      if (window._firebasePastArchiveMerged) return;
+      window._firebasePastArchiveMerged = true;
+      fetch('https://brianstheater-default-rtdb.firebaseio.com/theaterArchive/pastMovies.json')
+        .then(r => r.ok ? r.json() : null)
+        .then(pastData => {
+          const list = Array.isArray(pastData)
+            ? pastData
+            : (pastData && typeof pastData === 'object' ? Object.values(pastData) : []);
+          if (list.length > 0) {
+            mergePastMoviesIntoVault(list);
+          }
+        })
+        .catch(() => {
+          window._firebasePastArchiveMerged = false;
+        });
     }
 
     // Schedule background past movie ingestion on idle / after window load

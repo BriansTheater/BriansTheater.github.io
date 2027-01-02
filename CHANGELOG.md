@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.12.16] - 2027-01-02
+- Showed every watch date on rewatched Vault cards.
+- Synced newer Firebase archive entries into the Vault.
+- Preserved same-year rewatches as separate screening dates.
+- Fixed lowercase titles like beast to proper casing.
+- Replaced false Annual badges with accurate Watched counts.
+
 ## [4.12.15] - 2027-01-02
 - Added Swap or Double Feature drop choice modal.
 - Fixed date swaps wiping or duplicating scheduled movies.
