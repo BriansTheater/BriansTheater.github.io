@@ -1,11 +1,11 @@
 {
-  "version": "4.12.9",
-  "releaseDate": "2026-12-31",
-  "title": "Brian's Theater v4.12.9",
+  "version": "4.12.10",
+  "releaseDate": "2027-01-01",
+  "title": "Brian's Theater v4.12.10",
   "forceReload": true,
   "notes": [
-    "Added live Movie Ends In runtime countdown on Twitch overlay.",
-    "Kept countdown clock ticking throughout active movie screenings.",
-    "Styled live runtime timer in crimson and amber glow."
+    "Stopped current-month drafts from auto-publishing on the 1st.",
+    "Added Publish Lineup and Revert buttons on Current Month.",
+    "Hid unpublished screenings from public Home and Twitch pages."
   ]
 }

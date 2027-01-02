@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.12.10] - 2027-01-01
+- Stopped current-month drafts from auto-publishing on the 1st.
+- Added Publish Lineup and Revert buttons on Current Month.
+- Hid unpublished screenings from public Home and Twitch pages.
+- Updated Buffer scheduler to skip unpublished current-month drafts.
+
 ## [4.12.9] - 2026-12-31
 - Added live Movie Ends In runtime countdown on Twitch overlay.
 - Kept countdown clock ticking throughout active movie screenings.

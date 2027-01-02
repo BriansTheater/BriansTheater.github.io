@@ -5518,7 +5518,7 @@
         const ymKey = `${d.toLocaleDateString('en-US', { year: 'numeric', timeZone: 'America/Los_Angeles' })}-${d.toLocaleDateString('en-US', { month: '2-digit', timeZone: 'America/Los_Angeles' })}`;
         const nowD = new Date(now);
         const curKey = `${nowD.toLocaleDateString('en-US', { year: 'numeric', timeZone: 'America/Los_Angeles' })}-${nowD.toLocaleDateString('en-US', { month: '2-digit', timeZone: 'America/Los_Angeles' })}`;
-        if (ymKey <= curKey) return true;
+        if (ymKey < curKey) return true;
         const pubMap = merged.publishedMonths;
         return Boolean(pubMap && typeof pubMap === 'object' && pubMap[ymKey] === true);
       };
