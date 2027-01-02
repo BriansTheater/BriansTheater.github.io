@@ -1,11 +1,12 @@
 {
-  "version": "4.12.10",
+  "version": "4.12.11",
   "releaseDate": "2027-01-01",
-  "title": "Brian's Theater v4.12.10",
+  "title": "Brian's Theater v4.12.11",
   "forceReload": true,
   "notes": [
-    "Stopped current-month drafts from auto-publishing on the 1st.",
-    "Added Publish Lineup and Revert buttons on Current Month.",
-    "Hid unpublished screenings from public Home and Twitch pages."
+    "Warned guests when a requested movie already played.",
+    "Added optional Request as a Rewatch checkbox.",
+    "Blocked duplicate and already-scheduled movie requests.",
+    "Added status badges inside Franchise Saga Packs."
   ]
 }

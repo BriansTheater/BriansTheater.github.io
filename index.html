@@ -1141,6 +1141,7 @@
                 autocomplete="off" 
                 placeholder="Type movie or show title (e.g. Inception, Dune 2)..." 
                 oninput="onReqMovieInput(this.value)"
+                onblur="refreshRequestMovieStatusFromInput()"
                 class="morphic-input w-full px-4 py-3.5 pr-10 rounded-2xl text-slate-100 placeholder-slate-500 text-sm font-medium outline-none">
               
               <!-- Clear / Status Icon Button -->
@@ -1165,6 +1166,9 @@
                 Change
               </button>
             </div>
+
+            <!-- Live Status Warning / Rewatch Opt-In Banner -->
+            <div id="reqMovieStatusAlert" role="status" aria-live="polite" class="hidden mt-2 p-3.5 rounded-2xl border text-xs flex flex-col gap-2.5"></div>
 
             <p class="text-[11px] text-slate-400">Type any title, or select from live movie suggestions to auto-fill.</p>
           </div>
@@ -5299,7 +5303,7 @@
   <!-- 459+ Past Movies Catalog Data is dynamically hydrated asynchronously via ensurePastMoviesCatalogLoaded() without blocking initial render -->
 
   <script>
-    const APP_VERSION = "4.12.10";
+    const APP_VERSION = "4.12.11";
     window.APP_VERSION = APP_VERSION;
 
     const LAZY_IMG_PLACEHOLDER = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E";
@@ -7155,6 +7159,12 @@
 
     // App Store Style Release Notes for Brian's Theater
     const APP_STORE_RELEASES = {
+      "4.12.11": [
+        "Warned guests when a requested movie already played.",
+        "Added optional Request as a Rewatch checkbox.",
+        "Blocked duplicate and already-scheduled movie requests.",
+        "Added status badges inside Franchise Saga Packs."
+      ],
       "4.12.10": [
         "Stopped current-month drafts from auto-publishing on the 1st.",
         "Added Publish Lineup and Revert buttons on Current Month.",
@@ -8254,6 +8264,15 @@
               });
             }
             renderVault();
+          }
+          if (tab === 'requests') {
+            if (typeof ensurePastMoviesCatalogLoaded === 'function') {
+              ensurePastMoviesCatalogLoaded().then(list => {
+                if ((!list || list.length === 0) && typeof fetchFirebasePastMoviesIfNeeded === 'function') {
+                  fetchFirebasePastMoviesIfNeeded();
+                }
+              });
+            }
           }
           if (tab === 'plex') {
             if (typeof onPlexTabActivated === 'function') onPlexTabActivated();
@@ -25768,10 +25787,176 @@
       return String(t || '')
         .toLowerCase()
         .replace(/^[🎬🎥📽️🍿✨\s]+/, '')
+        .replace(/^movie:\s*/i, '')
+        .replace(/^tv:\s*/i, '')
         .replace(/\s*\(\d{4}\)/g, '')
+        .replace(/\s*[\(\[]\s*rewatch\s*[\)\]]/gi, '')
         .replace(/&/g, 'and')
         .replace(/[^a-z0-9]/g, '');
     }
+
+    function isRewatchRequestItem(req) {
+      if (!req) return false;
+      if (req.isRewatch === true || req.rewatch === true) return true;
+      const blob = `${req.platform || ''} ${req.genre || ''} ${req.overview || ''} ${req.status || ''} ${req.title || ''}`;
+      return /\brewatch\b/i.test(blob);
+    }
+    window.isRewatchRequestItem = isRewatchRequestItem;
+
+    function _getPastMovieMatchesForNorm(normKey) {
+      if (!normKey) return [];
+      const seenDates = new Set();
+      let bestTitle = '';
+      let bestDate = '';
+      const addMatch = (title, rawDate) => {
+        if (!bestTitle && title) bestTitle = String(title).replace(/^[🎬🎥📽️🍿✨\s]+/, '').trim();
+        const dStr = String(rawDate || '').trim();
+        const validDate = Boolean(dStr && !dStr.includes('@') && !/under review|not scheduled|pending|unavailable/i.test(dStr) && /\d/.test(dStr));
+        if (validDate) {
+          if (!bestDate) bestDate = dStr;
+          seenDates.add(dStr.toLowerCase());
+        } else {
+          seenDates.add('__undated__');
+        }
+      };
+
+      try {
+        const baseSched = (Array.isArray(window.theaterScheduleCache) && window.theaterScheduleCache.length > 0)
+          ? window.theaterScheduleCache
+          : [];
+        const fullSched = (typeof mergeSeasonPlannerIntoScheduleList === 'function')
+          ? mergeSeasonPlannerIntoScheduleList(baseSched)
+          : baseSched;
+        const nowMs = Date.now();
+        fullSched.forEach(s => {
+          if (!s || !s.title) return;
+          if (normalizeRequestTitleKey(s.title) !== normKey) return;
+          const stUpper = String(s.status || '').toUpperCase();
+          const sEnd = Number(s.endMs || 0);
+          if (stUpper === 'CONCLUDED' || (sEnd > 0 && sEnd < nowMs)) {
+            addMatch(s.title, s.date || s.dateKey || '');
+          }
+        });
+      } catch (e) {}
+
+      const scanPastList = (arr) => {
+        if (!Array.isArray(arr)) return;
+        const nowMsScan = Date.now();
+        arr.forEach(m => {
+          if (!m || !m.title) return;
+          if (normalizeRequestTitleKey(m.title) !== normKey) return;
+          const stUp = String(m.status || '').toUpperCase();
+          if (stUp === 'POSTPONED') return;
+          if (stUp === 'SCHEDULED' && m.isConcluded !== true) return;
+          if (m.isScheduled === true && m.isConcluded !== true) return;
+          const mStart = Number(m.startMs || 0);
+          const mEnd = Number(m.endMs || 0);
+          if ((mEnd > 0 && mEnd > nowMsScan) || (mStart > 0 && mStart > nowMsScan)) return;
+          const dStr = String(m.watchDate || m.date || m.dateText || '').trim();
+          const hasValidDate = Boolean(dStr && !dStr.includes('@') && !/under review|not scheduled|pending|unavailable/i.test(dStr) && /\d/.test(dStr));
+          if (hasValidDate && m.isConcluded !== true && m.source !== 'past' && stUp !== 'WATCHED' && stUp !== 'CONCLUDED') {
+            const parsedD = Date.parse(dStr.replace(/^[A-Za-z]+,\s*/, ''));
+            if (!isNaN(parsedD) && parsedD > nowMsScan) return;
+          }
+          if (hasValidDate && m.source === 'past') {
+            const parsedD = Date.parse(dStr.replace(/^[A-Za-z]+,\s*/, ''));
+            if (!isNaN(parsedD) && parsedD > nowMsScan + 86400000) return;
+          }
+          const isPlayed = (m.source === 'past') || m.isConcluded === true || stUp === 'WATCHED' || stUp === 'CONCLUDED' || hasValidDate;
+          if (isPlayed) addMatch(m.title, hasValidDate ? dStr : '');
+        });
+      };
+
+      if (typeof vaultMovies !== 'undefined') scanPastList(vaultMovies);
+      scanPastList(window.INITIAL_PAST_MOVIES || window.PAST_MOVIES_DATA);
+
+      const datedCount = Array.from(seenDates).filter(d => d !== '__undated__').length;
+      return {
+        found: seenDates.size > 0,
+        title: bestTitle,
+        dateLabel: bestDate || 'an earlier screening',
+        playCount: datedCount > 0 ? datedCount : (seenDates.size > 0 ? 1 : 0)
+      };
+    }
+
+    function checkMovieRequestStatus(rawTitle, rawYear = '') {
+      const cleanTitle = String(rawTitle || '').replace(/^[🎬🎥📽️🍿✨\s]+/, '').trim();
+      const normKey = normalizeRequestTitleKey(cleanTitle);
+      if (!normKey) return { status: 'available', title: cleanTitle };
+
+      // 1. Check active upcoming schedule (never spoil unpublished drafts for non-admins)
+      try {
+        const baseSched = (Array.isArray(window.theaterScheduleCache) && window.theaterScheduleCache.length > 0)
+          ? window.theaterScheduleCache
+          : [];
+        const fullSched = (typeof mergeSeasonPlannerIntoScheduleList === 'function')
+          ? mergeSeasonPlannerIntoScheduleList(baseSched)
+          : baseSched;
+        const nowMs = Date.now();
+        for (let i = 0; i < fullSched.length; i++) {
+          const s = fullSched[i];
+          if (!s || !s.title) continue;
+          if (normalizeRequestTitleKey(s.title) !== normKey) continue;
+          const stUpper = String(s.status || '').toUpperCase();
+          if (stUpper === 'POSTPONED' || stUpper === 'CONCLUDED') continue;
+          const sStart = Number(s.startMs || 0);
+          const sEnd = Number(s.endMs || 0);
+          const isUpcoming = (sEnd > 0 && sEnd > nowMs) || (sStart > 0 && sStart > nowMs);
+          if (!isUpcoming) continue;
+
+          if (typeof isAdmin === 'undefined' || !isAdmin) {
+            let ymKey = '';
+            if (sStart > 0) {
+              const d = new Date(sStart);
+              ymKey = `${d.toLocaleDateString('en-US', { year: 'numeric', timeZone: 'America/Los_Angeles' })}-${d.toLocaleDateString('en-US', { month: '2-digit', timeZone: 'America/Los_Angeles' })}`;
+            } else if (typeof parseScheduleDateToPacificKey === 'function') {
+              const pk = parseScheduleDateToPacificKey(s);
+              if (pk && /^\d{4}-\d{2}-\d{2}$/.test(pk)) ymKey = pk.slice(0, 7);
+            }
+            if (ymKey && typeof isMonthPublished === 'function' && !isMonthPublished(ymKey)) continue;
+          }
+
+          return {
+            status: 'scheduled',
+            title: String(s.title).replace(/^[🎬🎥📽️🍿✨\s]+/, '').trim() || cleanTitle,
+            dateLabel: s.date || s.dateKey || 'Upcoming',
+            startTime: s.startTime || s.time || ''
+          };
+        }
+      } catch (e) {}
+
+      // 2. Check active pending/scheduled requests in queue
+      if (Array.isArray(communityRequests)) {
+        for (let i = 0; i < communityRequests.length; i++) {
+          const r = communityRequests[i];
+          if (!r || !r.title) continue;
+          if (normalizeRequestTitleKey(r.title) !== normKey) continue;
+          const qState = (typeof getRequestQueueState === 'function') ? getRequestQueueState(r) : 'pending';
+          if (qState === 'pending' || qState === 'scheduled') {
+            return {
+              status: 'requested',
+              title: String(r.title).replace(/^[🎬🎥📽️🍿✨\s]+/, '').trim() || cleanTitle,
+              requester: r.requester || 'a patron',
+              isRewatch: isRewatchRequestItem(r)
+            };
+          }
+        }
+      }
+
+      // 3. Check concluded screenings & Past Movies Vault
+      const pastHit = _getPastMovieMatchesForNorm(normKey);
+      if (pastHit && pastHit.found) {
+        return {
+          status: 'played',
+          title: pastHit.title || cleanTitle,
+          dateLabel: pastHit.dateLabel,
+          playCount: pastHit.playCount
+        };
+      }
+
+      return { status: 'available', title: cleanTitle };
+    }
+    window.checkMovieRequestStatus = checkMovieRequestStatus;
 
     function getRequestQueueState(req) {
       if (!req) return 'pending';
@@ -25780,6 +25965,8 @@
         return 'watched';
       }
 
+      const isRewatch = isRewatchRequestItem(req);
+      const reqTsMs = Number(req.timestamp || 0);
       const normReq = normalizeRequestTitleKey(req.title);
       if (normReq) {
         try {
@@ -25799,7 +25986,9 @@
             const sStatus = String(s.status || '').toUpperCase();
             const sEnd = Number(s.endMs || 0);
             if (sStatus === 'CONCLUDED' || (sEnd > 0 && sEnd < nowMs)) {
-              hasConcludedMatch = true;
+              if (!isRewatch || (reqTsMs > 0 && sEnd > reqTsMs)) {
+                hasConcludedMatch = true;
+              }
             } else if (sStatus !== 'POSTPONED') {
               hasActiveSchedMatch = true;
             }
@@ -25807,6 +25996,11 @@
 
           if (hasConcludedMatch && !hasActiveSchedMatch) return 'watched';
           if (hasActiveSchedMatch) return 'scheduled';
+
+          if (!isRewatch) {
+            const pastHit = _getPastMovieMatchesForNorm(normReq);
+            if (pastHit && pastHit.found) return 'watched';
+          }
         } catch (e) {}
       }
 
@@ -25895,6 +26089,9 @@
           `;
         } else {
           adminList.innerHTML = filtered.map(({ r, rawIdx, state }) => {
+            const rewatchPill = isRewatchRequestItem(r)
+              ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-violet-500/20 text-violet-200 border border-violet-400/40 shrink-0">🔁 Rewatch</span>`
+              : '';
             const statusPill = state === 'scheduled'
               ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/35 shrink-0">📅 Scheduled</span>`
               : state === 'watched'
@@ -25906,6 +26103,7 @@
                 <div class="min-w-0">
                   <div class="flex items-center gap-2 flex-wrap">
                     <div class="text-xs font-bold text-slate-100">${escapeHtml(r.title)}</div>
+                    ${rewatchPill}
                     ${statusPill}
                   </div>
                   <div class="text-[11px] text-slate-400 mt-0.5">Requested by ${escapeHtml(r.requester || 'Guest')} • ${escapeHtml(r.platform || r.genre || 'Movie')}</div>
@@ -26592,6 +26790,129 @@ Enjoy the show! 🎬✨`;
       }
     }
 
+    function openVaultSearchForTitle(title) {
+      const clean = String(title || '').replace(/^[🎬🎥📽️🍿✨\s]+/, '').trim();
+      switchTab('vault');
+      setTimeout(() => {
+        const inp = document.getElementById('vaultSearch');
+        if (inp) {
+          inp.value = clean;
+          if (typeof handleVaultSearchInput === 'function') handleVaultSearchInput();
+          else if (typeof renderVault === 'function') renderVault();
+        }
+      }, 80);
+    }
+    window.openVaultSearchForTitle = openVaultSearchForTitle;
+
+    function onReqRewatchToggle(checked) {
+      const submitLabel = document.getElementById('btnSubmitRequestLabel');
+      const movieInput = document.getElementById('reqMovieInput');
+      if (submitLabel) submitLabel.textContent = checked ? "Submit Rewatch Request" : "Submit Movie Request";
+      if (movieInput && checked) {
+        movieInput.removeAttribute('aria-invalid');
+      }
+    }
+    window.onReqRewatchToggle = onReqRewatchToggle;
+
+    function updateRequestMovieStatusUI(title, year = '') {
+      const alertEl = document.getElementById('reqMovieStatusAlert');
+      const movieInput = document.getElementById('reqMovieInput');
+      const submitLabel = document.getElementById('btnSubmitRequestLabel');
+      if (!alertEl) return { status: 'available' };
+
+      const prevChecked = Boolean(document.getElementById('reqAllowRewatchCheckbox')?.checked);
+      const prevNorm = normalizeRequestTitleKey(alertEl.dataset.movieTitle || '');
+      const curNorm = normalizeRequestTitleKey(title || '');
+      const res = (typeof checkMovieRequestStatus === 'function') ? checkMovieRequestStatus(title, year) : { status: 'available' };
+
+      alertEl.dataset.movieTitle = String(title || '');
+      alertEl.dataset.status = res.status;
+
+      if (!title || !curNorm || res.status === 'available') {
+        alertEl.className = 'hidden mt-2 p-3.5 rounded-2xl border text-xs flex flex-col gap-2.5';
+        alertEl.innerHTML = '';
+        if (movieInput) {
+          movieInput.removeAttribute('aria-invalid');
+          movieInput.removeAttribute('aria-describedby');
+        }
+        if (submitLabel) submitLabel.textContent = 'Submit Movie Request';
+        return res;
+      }
+
+      if (movieInput) movieInput.setAttribute('aria-describedby', 'reqMovieStatusAlert');
+      const safeTitle = escapeHtml(res.title || title);
+      const safeJsTitle = escapeJsAttr(res.title || title);
+
+      if (res.status === 'scheduled') {
+        alertEl.className = 'mt-2 p-3.5 rounded-2xl border border-sky-400/50 bg-sky-500/10 text-sky-100 text-xs flex flex-col gap-2';
+        alertEl.innerHTML = `
+          <div class="flex items-start justify-between gap-2 flex-wrap">
+            <div class="font-bold text-sky-200 flex items-center gap-1.5"><span>📅</span> <span>Already Scheduled — ${safeTitle}</span></div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-sky-500/20 text-sky-200 border border-sky-400/40">${escapeHtml(res.dateLabel || 'Upcoming')}${res.startTime ? ' • ' + escapeHtml(res.startTime) : ''}</span>
+          </div>
+          <p class="text-[11px] text-sky-100/80">This movie is already on the upcoming lineup! No need to request it again.</p>
+          <div>
+            <button type="button" onclick="switchTab('schedule')" class="px-3 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-400/40 font-bold text-[11px] transition cursor-pointer">View Schedule ↗</button>
+          </div>
+        `;
+        if (movieInput) movieInput.setAttribute('aria-invalid', 'true');
+        if (submitLabel) submitLabel.textContent = 'Submit Movie Request';
+        return res;
+      }
+
+      if (res.status === 'requested') {
+        alertEl.className = 'mt-2 p-3.5 rounded-2xl border border-amber-400/50 bg-amber-500/10 text-amber-100 text-xs flex flex-col gap-2';
+        alertEl.innerHTML = `
+          <div class="flex items-start justify-between gap-2 flex-wrap">
+            <div class="font-bold text-amber-200 flex items-center gap-1.5"><span>⏳</span> <span>Already in Request Queue — ${safeTitle}</span></div>
+            ${res.isRewatch ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-violet-500/25 text-violet-200 border border-violet-400/40">🔁 Rewatch</span>' : ''}
+          </div>
+          <p class="text-[11px] text-amber-100/80">Already requested by <b>${escapeHtml(res.requester || 'a patron')}</b> and waiting for Brian to review.</p>
+        `;
+        if (movieInput) movieInput.setAttribute('aria-invalid', 'true');
+        if (submitLabel) submitLabel.textContent = 'Submit Movie Request';
+        return res;
+      }
+
+      if (res.status === 'played') {
+        const keepChecked = (prevNorm === curNorm) && prevChecked;
+        const countNote = res.playCount > 1 ? ` (played ${res.playCount} times)` : '';
+        alertEl.className = 'mt-2 p-3.5 rounded-2xl border border-violet-400/50 bg-violet-500/10 text-violet-100 text-xs flex flex-col gap-2.5';
+        alertEl.innerHTML = `
+          <div class="flex items-start justify-between gap-2 flex-wrap">
+            <div class="font-bold text-violet-200 flex items-center gap-1.5"><span>🎬</span> <span>Already Played — ${safeTitle}</span></div>
+            <button type="button" onclick="openVaultSearchForTitle('${safeJsTitle}')" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-900/80 hover:bg-slate-800 text-teal-300 border border-teal-400/40 transition cursor-pointer">View in Vault ↗</button>
+          </div>
+          <p class="text-[11px] text-violet-100/85">We already watched this on <b>${escapeHtml(res.dateLabel)}</b>${escapeHtml(countNote)}. Want to see it again?</p>
+          <label for="reqAllowRewatchCheckbox" class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-950/60 border border-violet-400/35 hover:border-violet-300/60 cursor-pointer select-none">
+            <input type="checkbox" id="reqAllowRewatchCheckbox" ${keepChecked ? 'checked' : ''} onchange="onReqRewatchToggle(this.checked)" class="w-4 h-4 accent-violet-400 cursor-pointer shrink-0">
+            <span class="text-[11px] font-bold text-slate-100">🔁 Request as a Rewatch <span class="font-normal text-slate-400">(tags your request so Brian knows)</span></span>
+          </label>
+        `;
+        if (movieInput) {
+          if (keepChecked) movieInput.removeAttribute('aria-invalid');
+          else movieInput.setAttribute('aria-invalid', 'true');
+        }
+        if (submitLabel) submitLabel.textContent = keepChecked ? 'Submit Rewatch Request' : 'Submit Movie Request';
+        return res;
+      }
+
+      return res;
+    }
+    window.updateRequestMovieStatusUI = updateRequestMovieStatusUI;
+
+    function refreshRequestMovieStatusFromInput() {
+      const inp = document.getElementById('reqMovieInput');
+      if (!inp) return;
+      const val = (inp.value || '').trim();
+      if (val.length < 2) {
+        updateRequestMovieStatusUI('');
+        return;
+      }
+      updateRequestMovieStatusUI(val, (selectedMovieMetadata && selectedMovieMetadata.year) || '');
+    }
+    window.refreshRequestMovieStatusFromInput = refreshRequestMovieStatusFromInput;
+
     function onReqMovieInput(value) {
       const clearBtn = document.getElementById('btnReqClearMovie');
       if (clearBtn) {
@@ -26600,6 +26921,15 @@ Enjoy the show! 🎬✨`;
         } else {
           clearBtn.classList.add('hidden');
         }
+      }
+
+      // Clear prior validation banner while actively typing
+      const alertEl = document.getElementById('reqMovieStatusAlert');
+      if (alertEl && normalizeRequestTitleKey(alertEl.dataset.movieTitle || '') !== normalizeRequestTitleKey(value || '')) {
+        updateRequestMovieStatusUI('');
+      }
+      if (typeof ensurePastMoviesCatalogLoaded === 'function') {
+        ensurePastMoviesCatalogLoaded();
       }
 
       // Debounce TMDB query
@@ -26750,6 +27080,15 @@ Enjoy the show! 🎬✨`;
               posterUrl: m.poster_path ? `https://image.tmdb.org/t/p/w500${m.poster_path}` : ''
             }));
 
+            const reqStatus = (typeof checkMovieRequestStatus === 'function') ? checkMovieRequestStatus(m.title || '', year) : { status: 'available' };
+            const statusPillHtml = reqStatus.status === 'scheduled'
+              ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-sky-500/20 text-sky-300 border border-sky-400/40 shrink-0">📅 Scheduled</span>`
+              : (reqStatus.status === 'requested'
+                ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-amber-500/20 text-amber-300 border border-amber-400/40 shrink-0">⏳ Requested</span>`
+                : (reqStatus.status === 'played'
+                  ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-violet-500/20 text-violet-200 border border-violet-400/40 shrink-0">🎬 Played</span>`
+                  : ''));
+
             return `
               <div 
                 onclick="selectReqMovieSuggestion('${safeEncoded}')" 
@@ -26760,8 +27099,11 @@ Enjoy the show! 🎬✨`;
                   <div class="w-8 h-12 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center text-sm shrink-0">🎬</div>
                 `}
                 <div class="flex-1 min-w-0">
-                  <div class="text-xs font-bold text-slate-100 truncate">${safeTitle}</div>
-                  <div class="text-[11px] text-teal-300 font-medium mt-0.5">${year} • TMDb Verified</div>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-xs font-bold text-slate-100 truncate">${safeTitle}</span>
+                    ${statusPillHtml}
+                  </div>
+                  <div class="text-[11px] text-teal-300 font-medium mt-0.5">${year} • TMDb Verified${reqStatus.status === 'played' ? ` • Watched ${escapeHtml(reqStatus.dateLabel)}` : (reqStatus.status === 'scheduled' ? ` • ${escapeHtml(reqStatus.dateLabel)}` : '')}</div>
                 </div>
                 <span class="text-xs text-teal-300 shrink-0 font-bold">Select ↗</span>
               </div>
@@ -26810,6 +27152,9 @@ Enjoy the show! 🎬✨`;
         }
 
         hideReqMovieSuggestions();
+        if (typeof updateRequestMovieStatusUI === 'function') {
+          updateRequestMovieStatusUI(movie.title, movie.year || '');
+        }
       } catch (err) {
         console.error('Failed to parse movie suggestion', err);
       }
@@ -26819,6 +27164,7 @@ Enjoy the show! 🎬✨`;
       selectedMovieMetadata = null;
       const preview = document.getElementById('reqSelectedMoviePreview');
       if (preview) preview.classList.add('hidden');
+      if (typeof updateRequestMovieStatusUI === 'function') updateRequestMovieStatusUI('');
     }
 
     // Close suggestion dropdown if user clicks outside
@@ -26915,6 +27261,10 @@ Enjoy the show! 🎬✨`;
           currentFranchiseData.posterPath = data.poster_path;
         }
 
+        if (typeof ensurePastMoviesCatalogLoaded === 'function') {
+          await ensurePastMoviesCatalogLoaded();
+        }
+
         // Sort movies chronologically
         const parts = (data.parts || []).slice().sort((a, b) => {
           const dateA = a.release_date || '9999-99-99';
@@ -26922,10 +27272,19 @@ Enjoy the show! 🎬✨`;
           return dateA.localeCompare(dateB);
         });
 
-        currentFranchiseParts = parts.map((p, idx) => ({
-          ...p,
-          selected: true
-        }));
+        currentFranchiseParts = parts.map((p, idx) => {
+          const pYear = (p.release_date || '').split('-')[0] || '';
+          const reqStatus = (typeof checkMovieRequestStatus === 'function') ? checkMovieRequestStatus(p.title || '', pYear) : { status: 'available' };
+          const isBlocked = (reqStatus.status === 'scheduled' || reqStatus.status === 'requested');
+          const isPlayed = (reqStatus.status === 'played');
+          return {
+            ...p,
+            reqStatus,
+            disabled: isBlocked,
+            isRewatch: isPlayed,
+            selected: (!isBlocked && !isPlayed)
+          };
+        });
 
         if (countBadge) countBadge.textContent = `${currentFranchiseParts.length} Movies`;
 
@@ -26955,24 +27314,42 @@ Enjoy the show! 🎬✨`;
         const year = (p.release_date || '').split('-')[0] || 'N/A';
         const poster = p.poster_path ? `https://image.tmdb.org/t/p/w92${p.poster_path}` : '';
         const safeTitle = escapeHtml(p.title || 'Untitled');
+        const rs = p.reqStatus || { status: 'available' };
+        const isDisabled = Boolean(p.disabled);
+        const isPlayed = (rs.status === 'played');
+
+        const badgeHtml = rs.status === 'scheduled'
+          ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-sky-500/20 text-sky-300 border border-sky-400/40 shrink-0">📅 Scheduled</span>`
+          : (rs.status === 'requested'
+            ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-amber-500/20 text-amber-300 border border-amber-400/40 shrink-0">⏳ Requested</span>`
+            : (isPlayed
+              ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-violet-500/20 text-violet-200 border border-violet-400/40 shrink-0">🎬 Played (${escapeHtml(rs.dateLabel || 'Earlier')})</span>`
+              : ''));
+        const subNote = isPlayed
+          ? ' • Check to request Rewatch'
+          : (rs.status === 'scheduled' ? ` • ${escapeHtml(rs.dateLabel || 'Upcoming')}` : (rs.status === 'requested' ? ' • Already in queue' : ''));
 
         return `
-          <div class="franchise-movie-row p-2.5 rounded-2xl bg-slate-950/60 border border-white/5 hover:border-amber-400/30 flex items-center gap-3 transition">
+          <div class="franchise-movie-row p-2.5 rounded-2xl bg-slate-950/60 border border-white/5 ${isDisabled ? 'opacity-55' : 'hover:border-amber-400/30'} flex items-center gap-3 transition">
             <input 
               type="checkbox" 
               id="franchiseCheckbox-${idx}" 
               data-idx="${idx}"
-              ${p.selected ? 'checked' : ''} 
+              ${p.selected && !isDisabled ? 'checked' : ''} 
+              ${isDisabled ? 'disabled' : ''}
               onchange="onFranchiseMovieCheckChange(${idx}, this.checked)"
-              class="w-4 h-4 rounded text-amber-400 focus:ring-amber-400 bg-slate-900 border-slate-700 cursor-pointer shrink-0">
+              class="w-4 h-4 rounded text-amber-400 focus:ring-amber-400 bg-slate-900 border-slate-700 ${isDisabled ? 'cursor-not-allowed' : 'cursor-pointer'} shrink-0">
             ${poster ? `
               <img src="${poster}" alt="${safeTitle}" class="w-9 h-13 object-cover rounded-lg bg-slate-900 border border-slate-800 shrink-0 shadow-sm">
             ` : `
               <div class="w-9 h-13 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center text-xs shrink-0">🎬</div>
             `}
             <div class="flex-1 min-w-0">
-              <div class="text-xs font-bold text-slate-100 truncate">${safeTitle}</div>
-              <div class="text-[11px] text-teal-300 font-medium mt-0.5">${year} • Part ${idx + 1}</div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-xs font-bold text-slate-100 truncate">${safeTitle}</span>
+                ${badgeHtml}
+              </div>
+              <div class="text-[11px] text-teal-300 font-medium mt-0.5">${year} • Part ${idx + 1}${subNote}</div>
             </div>
           </div>
         `;
@@ -26980,7 +27357,7 @@ Enjoy the show! 🎬✨`;
     }
 
     function onFranchiseMovieCheckChange(idx, isChecked) {
-      if (currentFranchiseParts[idx]) {
+      if (currentFranchiseParts[idx] && !currentFranchiseParts[idx].disabled) {
         currentFranchiseParts[idx].selected = !!isChecked;
       }
       updateFranchiseSelectionCount();
@@ -26988,9 +27365,13 @@ Enjoy the show! 🎬✨`;
 
     function toggleAllFranchiseMovies(select) {
       currentFranchiseParts.forEach((p, idx) => {
-        p.selected = !!select;
+        if (select) {
+          p.selected = (!p.disabled && (!p.reqStatus || p.reqStatus.status === 'available'));
+        } else {
+          p.selected = false;
+        }
         const cb = document.getElementById(`franchiseCheckbox-${idx}`);
-        if (cb) cb.checked = !!select;
+        if (cb) cb.checked = !!p.selected;
       });
       updateFranchiseSelectionCount();
     }
@@ -27047,7 +27428,7 @@ Enjoy the show! 🎬✨`;
         return;
       }
 
-      const selectedMovies = currentFranchiseParts.filter(p => p.selected);
+      const selectedMovies = currentFranchiseParts.filter(p => p.selected && !p.disabled);
       if (selectedMovies.length === 0) {
         showTheaterToast("⚠️ Please select at least one movie from the franchise.");
         return;
@@ -27082,12 +27463,19 @@ Enjoy the show! 🎬✨`;
         const reqId = `req_${Date.now()}_${i}`;
         const year = (m.release_date || '').split('-')[0] || '2026';
         const posterUrl = m.poster_path ? `https://image.tmdb.org/t/p/w500${m.poster_path}` : '';
+        const isPartRewatch = Boolean(m.isRewatch || (m.reqStatus && m.reqStatus.status === 'played'));
+        const partPlatformLabel = isPartRewatch
+          ? (platform ? `🔁 Rewatch • ${platform}` : '🔁 Rewatch')
+          : (platform || 'Movie');
         const pendingPayload = {
           id: reqId,
           title: m.title,
           requester: requesterName,
-          genre: platform || 'Movie',
-          overview: `Franchise: ${colName}${platform ? ` • Platform: ${platform}` : ''}`,
+          platform: partPlatformLabel,
+          genre: partPlatformLabel,
+          isRewatch: isPartRewatch,
+          rewatch: isPartRewatch,
+          overview: `${isPartRewatch ? '🔁 Rewatch • ' : ''}Franchise: ${colName}${platform ? ` • Platform: ${platform}` : ''}`,
           date: new Date().toLocaleDateString('en-US'),
           year: year,
           posterUrl: posterUrl,
@@ -27111,7 +27499,10 @@ Enjoy the show! 🎬✨`;
             body: JSON.stringify({
               title: m.title,
               requester: requesterName,
-              genre: platform || 'Movie',
+              platform: partPlatformLabel,
+              genre: partPlatformLabel,
+              isRewatch: isPartRewatch,
+              rewatch: isPartRewatch,
               year: year,
               posterUrl: posterUrl,
               timestamp: Date.now() + i
@@ -27123,7 +27514,11 @@ Enjoy the show! 🎬✨`;
         communityRequests.unshift({
           title: m.title,
           requester: requesterName,
-          genre: platform || 'Movie',
+          platform: partPlatformLabel,
+          genre: partPlatformLabel,
+          isRewatch: isPartRewatch,
+          rewatch: isPartRewatch,
+          timestamp: Date.now() + i,
           status: 'Under Review'
         });
 
@@ -27243,6 +27638,37 @@ Enjoy the show! 🎬✨`;
         return;
       }
 
+      // Option 1: Smart Played / Scheduled / Duplicate Guard with Opt-In Rewatch
+      if (typeof ensurePastMoviesCatalogLoaded === 'function') {
+        await ensurePastMoviesCatalogLoaded();
+      }
+      const reqCheck = (typeof updateRequestMovieStatusUI === 'function')
+        ? updateRequestMovieStatusUI(movieTitle, (selectedMovieMetadata && selectedMovieMetadata.year) || '')
+        : { status: 'available' };
+      if (reqCheck.status === 'scheduled') {
+        showTheaterToast(`📅 "${reqCheck.title}" is already scheduled for ${reqCheck.dateLabel}!`);
+        if (movieInput) { movieInput.setAttribute('aria-invalid', 'true'); movieInput.focus(); }
+        return;
+      }
+      if (reqCheck.status === 'requested') {
+        showTheaterToast(`⏳ "${reqCheck.title}" is already in Brian's request queue!`);
+        if (movieInput) { movieInput.setAttribute('aria-invalid', 'true'); movieInput.focus(); }
+        return;
+      }
+      const allowRewatch = Boolean(document.getElementById('reqAllowRewatchCheckbox')?.checked);
+      if (reqCheck.status === 'played' && !allowRewatch) {
+        showTheaterToast(`🎬 We already played "${reqCheck.title}" (${reqCheck.dateLabel})! Check "Request as a Rewatch" to submit it again.`);
+        if (movieInput) movieInput.setAttribute('aria-invalid', 'true');
+        const rwCb = document.getElementById('reqAllowRewatchCheckbox');
+        if (rwCb) rwCb.focus();
+        return;
+      }
+
+      const isRewatchSubmit = (reqCheck.status === 'played' && allowRewatch);
+      const platformLabel = isRewatchSubmit
+        ? (platform ? `🔁 Rewatch • ${platform}` : '🔁 Rewatch')
+        : (platform || 'Movie');
+
       // Record successful request time
       localStorage.setItem('bt_last_request_time', String(now));
 
@@ -27254,7 +27680,7 @@ Enjoy the show! 🎬✨`;
         submitBtn.disabled = true;
         submitBtn.classList.add('opacity-75', 'cursor-not-allowed');
       }
-      if (submitLabel) submitLabel.textContent = "Submitting to Brian's Queue...";
+      if (submitLabel) submitLabel.textContent = isRewatchSubmit ? "Submitting Rewatch..." : "Submitting to Brian's Queue...";
 
       // 1. Sync directly to Firebase Realtime Database (Triggers automatic ingestion into Google Sheets tab "Movie Requests")
       const reqId = 'req_' + Date.now();
@@ -27262,8 +27688,13 @@ Enjoy the show! 🎬✨`;
         id: reqId,
         title: movieTitle,
         requester: requesterName,
-        genre: platform || 'Movie',
-        overview: platform ? `Platform: ${platform}` : 'Platform: Other',
+        platform: platformLabel,
+        genre: platformLabel,
+        isRewatch: isRewatchSubmit,
+        rewatch: isRewatchSubmit,
+        overview: isRewatchSubmit
+          ? `🔁 Rewatch${platform ? ` • Platform: ${platform}` : ''}`
+          : (platform ? `Platform: ${platform}` : 'Platform: Other'),
         date: new Date().toLocaleDateString('en-US'),
         timestamp: Date.now()
       };
@@ -27286,7 +27717,10 @@ Enjoy the show! 🎬✨`;
           body: JSON.stringify({
             title: movieTitle,
             requester: requesterName,
-            genre: platform || 'Movie',
+            platform: platformLabel,
+            genre: platformLabel,
+            isRewatch: isRewatchSubmit,
+            rewatch: isRewatchSubmit,
             timestamp: Date.now()
           })
         });
@@ -27303,7 +27737,11 @@ Enjoy the show! 🎬✨`;
       communityRequests.unshift({
         title: movieTitle,
         requester: requesterName,
-        genre: platform || 'Movie',
+        platform: platformLabel,
+        genre: platformLabel,
+        isRewatch: isRewatchSubmit,
+        rewatch: isRewatchSubmit,
+        timestamp: Date.now(),
         status: 'Under Review'
       });
       if (typeof loadRequests === 'function') {
@@ -27330,7 +27768,7 @@ Enjoy the show! 🎬✨`;
 
         if (ticketTitle) ticketTitle.textContent = movieTitle;
         if (ticketRequester) ticketRequester.textContent = `Requested by ${requesterName}`;
-        if (ticketPlatform) ticketPlatform.textContent = platform ? `Available on ${platform}` : 'Streaming / Theaters';
+        if (ticketPlatform) ticketPlatform.textContent = isRewatchSubmit ? platformLabel : (platform ? `Available on ${platform}` : 'Streaming / Theaters');
 
         if (selectedMovieMetadata && selectedMovieMetadata.posterUrl) {
           if (ticketPoster) {
@@ -27349,7 +27787,7 @@ Enjoy the show! 🎬✨`;
           successCard.classList.add('flex');
         }
 
-        showTheaterToast("🍿 Movie request sent to Brian!");
+        showTheaterToast(isRewatchSubmit ? "🔁 Rewatch request sent to Brian!" : "🍿 Movie request sent to Brian!");
       }, 700);
     }
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.12.11] - 2027-01-01
+- Warned guests when a requested movie already played.
+- Added optional Request as a Rewatch checkbox.
+- Blocked duplicate and already-scheduled movie requests.
+- Added status badges inside Franchise Saga Packs.
+- Protected Rewatch requests from automatic Sheets cleanup.
+
 ## [4.12.10] - 2027-01-01
 - Stopped current-month drafts from auto-publishing on the 1st.
 - Added Publish Lineup and Revert buttons on Current Month.
