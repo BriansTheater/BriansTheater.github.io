@@ -1,5 +1,15 @@
 # Changelog
 
+## [4.12.15] - 2027-01-02
+- Added Swap or Double Feature drop choice modal.
+- Fixed date swaps wiping or duplicating scheduled movies.
+- Fixed Daylight Saving Time offsets across all scheduling.
+- Showed Watched and Scheduled badges inside TMDb pickers.
+- Defaulted Live Stage checkbox off for future switches.
+- Fixed Vault stale Scheduled labels on past screenings.
+- Showed both Scheduled and Previously Watched on rewatches.
+- Combined Vault cloud writes into single atomic updates.
+
 ## [4.12.14] - 2027-01-01
 - Showed purple TV episode badge on Home hero stage.
 - Fixed TV episode badge missing on Twitch overlay.

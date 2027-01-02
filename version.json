@@ -1,13 +1,16 @@
 {
-  "version": "4.12.14",
-  "releaseDate": "2027-01-01",
-  "title": "Brian's Theater v4.12.14",
+  "version": "4.12.15",
+  "releaseDate": "2027-01-02",
+  "title": "Brian's Theater v4.12.15",
   "forceReload": true,
   "notes": [
-    "Showed purple TV Season and Episode badge on Home stage.",
-    "Fixed TV episode badge missing on Twitch overlay.",
-    "Added TV episode labels to Add to Calendar reminders.",
-    "Fixed stale Concluded status when moving future screenings.",
-    "Synced Google Calendar directly via BDC Central Command."
+    "Added Swap or Double Feature drop choice modal.",
+    "Fixed date swaps wiping or duplicating scheduled movies.",
+    "Fixed Daylight Saving Time offsets across all scheduling.",
+    "Showed Watched and Scheduled badges inside TMDb pickers.",
+    "Defaulted Live Stage checkbox off for future switches.",
+    "Fixed Vault stale Scheduled labels on past screenings.",
+    "Showed both Scheduled and Previously Watched on rewatches.",
+    "Combined Vault cloud writes into single atomic updates."
   ]
 }
