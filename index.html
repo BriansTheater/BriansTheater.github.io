@@ -5423,7 +5423,7 @@
   <!-- 459+ Past Movies Catalog Data is dynamically hydrated asynchronously via ensurePastMoviesCatalogLoaded() without blocking initial render -->
 
   <script>
-    const APP_VERSION = "4.12.12";
+    const APP_VERSION = "4.12.13";
     window.APP_VERSION = APP_VERSION;
 
     const LAZY_IMG_PLACEHOLDER = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E";
@@ -7279,6 +7279,13 @@
 
     // App Store Style Release Notes for Brian's Theater
     const APP_STORE_RELEASES = {
+      "4.12.13": [
+        "Showed TV Season and Episode labels on Google Calendar.",
+        "Updated Discord Event titles automatically via Calendar sync.",
+        "Included TV episode labels in Buffer social posts.",
+        "Kept unpublished draft months safely off Google Calendar.",
+        "Stopped multi-night TV episodes from colliding during sync."
+      ],
       "4.12.12": [
         "Added structured Season and Episode editor for TV series.",
         "Added clickable episode badges on Season Planner calendar.",
@@ -14519,6 +14526,7 @@
 
         for (const m of monthMovies) {
           const pk = (typeof parseScheduleDateToPacificKey === 'function') ? parseScheduleDateToPacificKey(m) : (m.dateKey || '');
+          const isTvItem = !!(m.isTv || m.mediaType === 'tv');
           const qItem = {
             action: 'schedule_movie',
             title: (m.title || '').replace(/^[🎬🎥📽️\s]+/, '').trim(),
@@ -14531,6 +14539,9 @@
             trailerUrl: m.trailerUrl || '',
             posterUrl: m.posterUrl || '',
             year: m.year || '2026',
+            mediaType: isTvItem ? 'tv' : 'movie',
+            isTv: isTvItem,
+            episodeLabel: isTvItem ? String(m.episodeLabel || '').trim() : '',
             requestedAt: Date.now()
           };
           adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/smartSchedulerQueue.json`, {
@@ -15340,16 +15351,37 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(mergedMovedSchedule)
         }),
-        triggerBackendQueueSync('move_movie', {
-          title: foundSource.title,
-          from: sourceDateKey,
-          to: targetDateKey,
-          fromDateKey: sourceDateKey,
-          toDateKey: targetDateKey,
-          dateKey: targetDateKey,
-          posterUrl: foundSource.posterUrl || '',
-          startTime: foundSource.startTime || foundSource.time || '7:00 PM'
-        })
+        (() => {
+          const srcPub = !!(sourceDateKey && typeof isMonthPublished === 'function' && isMonthPublished(sourceDateKey.slice(0, 7)));
+          const dstPub = !!(targetDateKey && typeof isMonthPublished === 'function' && isMonthPublished(targetDateKey.slice(0, 7)));
+          const srcIsTv = !!(foundSource.isTv || foundSource.mediaType === 'tv');
+          if (dstPub) {
+            return triggerBackendQueueSync('move_movie', {
+              title: foundSource.title,
+              from: srcPub ? sourceDateKey : '',
+              to: targetDateKey,
+              fromDateKey: srcPub ? sourceDateKey : '',
+              toDateKey: targetDateKey,
+              dateKey: targetDateKey,
+              posterUrl: foundSource.posterUrl || '',
+              startTime: foundSource.startTime || foundSource.time || '7:00 PM',
+              endTime: foundSource.endTime || '',
+              runtime: foundSource.runtime || '',
+              summary: foundSource.overview || foundSource.summary || foundSource.desc || '',
+              trailerUrl: foundSource.trailerUrl || '',
+              year: foundSource.year || '2026',
+              mediaType: srcIsTv ? 'tv' : 'movie',
+              isTv: srcIsTv,
+              episodeLabel: srcIsTv ? String(foundSource.episodeLabel || '').trim() : ''
+            });
+          } else if (srcPub) {
+            return triggerBackendQueueSync('clear_movie', {
+              dateKey: sourceDateKey,
+              title: foundSource.title
+            });
+          }
+          return Promise.resolve();
+        })()
       ]);
 
       renderSchedulerCalendarPopup();
@@ -16703,11 +16735,38 @@
             method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(liveList)
           }).catch(() => {})
         ];
-        if (typeof saveMovieToSeasonPlannerVault === 'function' && (dateKey || updated.dateKey)) {
-          writes.push(saveMovieToSeasonPlannerVault(dateKey || updated.dateKey, updated, {
+        const effDateKey = dateKey || updated.dateKey || (typeof parseScheduleDateToPacificKey === 'function' ? parseScheduleDateToPacificKey(updated) : '');
+        const isTargetPublished = !!(effDateKey && typeof isMonthPublished === 'function' && isMonthPublished(effDateKey.slice(0, 7)));
+        if (typeof saveMovieToSeasonPlannerVault === 'function' && effDateKey) {
+          writes.push(saveMovieToSeasonPlannerVault(effDateKey, updated, {
             mode: 'replace',
             replaceTitle: entry.title
           }));
+        }
+        if (isTargetPublished) {
+          const calQueueItem = {
+            action: 'schedule_movie',
+            title: (updated.title || '').replace(/^[🎬🎥📽️\s]+/, '').trim(),
+            date: effDateKey,
+            dateKey: effDateKey,
+            startTime: updated.startTime || updated.time || '7:00 PM',
+            endTime: updated.endTime || '9:00 PM',
+            runtime: updated.runtime || '1h 50m',
+            summary: updated.overview || updated.summary || updated.desc || '',
+            trailerUrl: updated.trailerUrl || '',
+            posterUrl: updated.posterUrl || '',
+            year: updated.year || '2026',
+            mediaType: isTv ? 'tv' : 'movie',
+            isTv: isTv,
+            episodeLabel: isTv ? newLabel : '',
+            replaceTitle: (entry.title || '').replace(/^[🎬🎥📽️\s]+/, '').trim(),
+            requestedAt: Date.now()
+          };
+          writes.push(adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/smartSchedulerQueue.json`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(calQueueItem)
+          }).catch(() => {}));
         }
         await Promise.allSettled(writes);
 
@@ -17105,6 +17164,10 @@
           trailerUrl: meta.trailerUrl || '',
           posterUrl: meta.posterUrl || '',
           year: meta.year || '2026',
+          mediaType: mediaType,
+          isTv: mediaType === 'tv',
+          episodeLabel: episodeLabel,
+          replaceTitle: (smartModalMode === 'replace' && smartModalReplaceTitle) ? String(smartModalReplaceTitle).replace(/^[🎬🎥📽️\s]+/, '').trim() : '',
           requestedAt: Date.now()
         };
 
@@ -18067,6 +18130,35 @@
             body: JSON.stringify(meta.posterUrl)
           }).catch(e => console.warn("Firebase moviePosters sync warning:", e))
         );
+
+        const isSwitchMonthPublished = !!(targetDk && typeof isMonthPublished === 'function' && isMonthPublished(targetDk.slice(0, 7)));
+        if (isSwitchMonthPublished) {
+          const swQueueItem = {
+            action: 'schedule_movie',
+            title: newTitle,
+            date: targetDk,
+            dateKey: targetDk,
+            startTime: (currentSwitchTargetMovie && (currentSwitchTargetMovie.startTime || currentSwitchTargetMovie.time)) || '7:00 PM',
+            endTime: meta.calcEndTimeStr || '9:00 PM',
+            runtime: meta.runtimeStr || '1h 50m',
+            summary: meta.overview || '',
+            trailerUrl: meta.trailerUrl || '',
+            posterUrl: meta.posterUrl || '',
+            year: meta.year || '2026',
+            mediaType: swMediaType,
+            isTv: swMediaType === 'tv',
+            episodeLabel: swEpLabel,
+            replaceTitle: oldTitle.replace(/^[🎬🎥📽️\s]+/, '').trim(),
+            requestedAt: Date.now()
+          };
+          firebaseSyncPromises.push(
+            adminRtdbFetch(`https://brianstheater-default-rtdb.firebaseio.com/theaterSync/smartSchedulerQueue.json`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(swQueueItem)
+            }).catch(e => console.warn("Firebase smartSchedulerQueue sync warning:", e))
+          );
+        }
 
         await Promise.all(firebaseSyncPromises);
 

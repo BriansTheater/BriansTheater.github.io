@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.12.13] - 2027-01-01
+- Showed TV Season and Episode labels on Google Calendar.
+- Updated Discord Event titles automatically via Calendar sync.
+- Included TV episode labels in Buffer social posts.
+- Kept unpublished draft months off Google Calendar.
+- Stopped multi-night TV episodes from colliding during sync.
+
 ## [4.12.12] - 2027-01-01
 - Added structured Season and Episode editor for TV series.
 - Added clickable episode badges on Season Planner calendar.

@@ -1,12 +1,13 @@
 {
-  "version": "4.12.12",
+  "version": "4.12.13",
   "releaseDate": "2027-01-01",
-  "title": "Brian's Theater v4.12.12",
+  "title": "Brian's Theater v4.12.13",
   "forceReload": true,
   "notes": [
-    "Added structured Season and Episode editor for TV series.",
-    "Added clickable episode badges on Season Planner calendar.",
-    "Added Episode editor to Schedule, Switch, and Gear menu.",
-    "Fixed Switch Movie overwriting other nights of same series."
+    "Showed TV Season and Episode labels on Google Calendar.",
+    "Updated Discord Event titles automatically via Calendar sync.",
+    "Included TV episode labels in Buffer social posts.",
+    "Kept unpublished draft months safely off Google Calendar.",
+    "Stopped multi-night TV episodes from colliding during sync."
   ]
 }

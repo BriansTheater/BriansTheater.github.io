@@ -1,9 +1,9 @@
-// VERSION: 4.12.12
+// VERSION: 4.12.13
 // Brian's Theater PWA Service Worker
 // Offline Support & Asset Caching for Google / iOS Apps
 // ==========================================
 
-const CACHE_NAME = 'brian-theater-v4.12.12';
+const CACHE_NAME = 'brian-theater-v4.12.13';
 const MEDIA_CACHE_NAME = 'brian-theater-media-v6';
 const STATIC_ASSETS = [
   './manifest.json',
