@@ -582,6 +582,17 @@
                 h.textContent = s.title.replace(/^[🎬🎭🎞️🍿📽️📺🍀🎃🎄💖✨\s]+/, '').trim();
                 if (typeof applySmartStageTitleSizing === 'function') applySmartStageTitleSizing(s.title);
               }
+              const tvSlot = document.getElementById('stageTvSeriesBadgeSlot');
+              if (tvSlot) {
+                const epTxt = s.episodeLabel ? String(s.episodeLabel).trim().replace(/^s(\d+)\s*e(\d+)/i, 'S$1 E$2') : '';
+                if (s.isTv || s.mediaType === 'tv' || epTxt) {
+                  tvSlot.innerHTML = `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-500/25 text-purple-100 border border-purple-400/60 text-[11px] sm:text-xs font-extrabold uppercase tracking-wider shadow-[0_0_16px_rgba(168,85,247,0.45)]"><span>📺</span><span>TV SERIES${epTxt ? ' • ' + epTxt.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') : ''}</span></span>`;
+                  tvSlot.classList.remove('hidden');
+                } else {
+                  tvSlot.innerHTML = '';
+                  tvSlot.classList.add('hidden');
+                }
+              }
               if (d && s.date) d.textContent = s.date;
               if (p && s.poster) p.src = s.poster;
               if (st && s.nextTitle) st.textContent = s.nextTitle;
@@ -5423,7 +5434,7 @@
   <!-- 459+ Past Movies Catalog Data is dynamically hydrated asynchronously via ensurePastMoviesCatalogLoaded() without blocking initial render -->
 
   <script>
-    const APP_VERSION = "4.12.13";
+    const APP_VERSION = "4.12.14";
     window.APP_VERSION = APP_VERSION;
 
     const LAZY_IMG_PLACEHOLDER = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E";
@@ -7113,6 +7124,7 @@
         return (!end || now < end) && (isLiveTag || isTimeMatch);
       });
       if (liveItem) {
+        const liveIsTv = Boolean(liveItem.isTv || liveItem.mediaType === 'tv' || (liveItem.episodeLabel && String(liveItem.episodeLabel).trim()));
         return {
           movie: liveItem,
           isLive: true,
@@ -7122,6 +7134,9 @@
           date: liveItem.date,
           startTime: liveItem.startTime,
           runtime: liveItem.runtime,
+          isTv: liveIsTv,
+          mediaType: liveIsTv ? 'tv' : (liveItem.mediaType || 'movie'),
+          episodeLabel: liveItem.episodeLabel ? String(liveItem.episodeLabel).trim() : '',
           trailerId: liveItem.trailerId || (typeof getTrailerIdForMovie === 'function' ? getTrailerIdForMovie(liveItem) : "") || "",
           posterUrl: (typeof getMovieArtworkUrl === 'function' ? getMovieArtworkUrl(liveItem) : (liveItem.posterUrl || ""))
         };
@@ -7150,6 +7165,7 @@
 
       if (upcomingList.length > 0) {
         const nextItem = upcomingList[0];
+        const nextIsTv = Boolean(nextItem.isTv || nextItem.mediaType === 'tv' || (nextItem.episodeLabel && String(nextItem.episodeLabel).trim()));
         return {
           movie: nextItem,
           isLive: false,
@@ -7159,6 +7175,9 @@
           date: nextItem.date,
           startTime: nextItem.startTime,
           runtime: nextItem.runtime,
+          isTv: nextIsTv,
+          mediaType: nextIsTv ? 'tv' : (nextItem.mediaType || 'movie'),
+          episodeLabel: nextItem.episodeLabel ? String(nextItem.episodeLabel).trim() : '',
           trailerId: nextItem.trailerId || (typeof getTrailerIdForMovie === 'function' ? getTrailerIdForMovie(nextItem) : "") || "",
           posterUrl: (typeof getMovieArtworkUrl === 'function' ? getMovieArtworkUrl(nextItem) : (nextItem.posterUrl || ""))
         };
@@ -7279,6 +7298,13 @@
 
     // App Store Style Release Notes for Brian's Theater
     const APP_STORE_RELEASES = {
+      "4.12.14": [
+        "Showed purple TV Season and Episode badge on Home stage.",
+        "Fixed TV episode badge missing on Twitch overlay.",
+        "Added TV episode labels to Add to Calendar reminders.",
+        "Fixed stale Concluded status when moving future screenings.",
+        "Synced Google Calendar directly via BDC Central Command."
+      ],
       "4.12.13": [
         "Showed TV Season and Episode labels on Google Calendar.",
         "Updated Discord Event titles automatically via Calendar sync.",
@@ -10577,10 +10603,14 @@
 
     function remindMeForNextMovie() {
       const nextObj = getActiveOrNextMovie(Date.now());
-      const currentTitle = nextObj.movie?.title || (document.getElementById('schedNextTitle')?.textContent || "Normal").replace(/^🎬\s*/, '').trim();
-      const currentDate = (nextObj.movie && nextObj.movie.date) ? `${nextObj.movie.date} at ${nextObj.movie.startTime} PST` : (document.getElementById('schedNextDate')?.textContent || "Tuesday, Sept 15 at 7:00 PM PST");
-      showTheaterToast(`🔔 Reminder set for "${currentTitle}"! We will alert you before showtime.`);
-      alert(`🔔 Notification Enabled!\n\nYou will be alerted before "${currentTitle}" begins on ${currentDate}.`);
+      const mv = (nextObj && nextObj.movie) || nextObj || {};
+      const cleanBase = String(mv.title || (document.getElementById('schedNextTitle')?.textContent || "Upcoming Screening")).replace(/^[🎬🎭🎞️🍿📽️📺\s]+/, '').trim();
+      const epRaw = String(mv.episodeLabel || nextObj?.episodeLabel || '').trim();
+      const epFmt = epRaw ? epRaw.replace(/^s(\d+)\s*e(\d+)/i, 'S$1 E$2') : '';
+      const displayTitle = epFmt ? `${cleanBase} - ${epFmt}` : cleanBase;
+      const currentDate = (mv && mv.date) ? `${mv.date} at ${mv.startTime || '7:00 PM'} PST` : (document.getElementById('schedNextDate')?.textContent || "Upcoming Showtime");
+      showTheaterToast(`🔔 Reminder set for "${displayTitle}"! We will alert you before showtime.`);
+      alert(`🔔 Notification Enabled!\n\nYou will be alerted before "${displayTitle}" begins on ${currentDate}.`);
     }
 
     // Helper to format text countdown without zero leading components
@@ -10856,6 +10886,7 @@
           headingEl.textContent = currentMovieTitle.replace(/^[🎬🎭🎞️🍿📽️📺🍀🎃🎄💖✨\s]+/, '').trim();
           applySmartStageTitleSizing(currentMovieTitle, curTheme, 3);
         }
+        if (typeof updateStageTvSeriesBadge === 'function') updateStageTvSeriesBadge(nextObj.movie || nextObj);
         if (nowPlayingDate) {
           if (curTheme === 'halloween') {
             nowPlayingDate.className = "text-sm text-slate-300 font-medium tracking-wide flex items-center justify-center gap-1.5";
@@ -10896,7 +10927,7 @@
           headingEl.textContent = currentMovieTitle.replace(/^[🎬🎭🎞️🍿📽️📺🍀🎃🎄💖✨\s]+/, '').trim();
           applySmartStageTitleSizing(currentMovieTitle, curTheme, 2);
         }
-        if (typeof updateStageTvSeriesBadge === 'function') updateStageTvSeriesBadge(nextObj);
+        if (typeof updateStageTvSeriesBadge === 'function') updateStageTvSeriesBadge(nextObj.movie || nextObj);
         if (nowPlayingDate) {
           nowPlayingDate.textContent = isForced ? `Seating Now • Premiere: ${currentDateStr}` : currentDateStr;
         }
@@ -11011,7 +11042,7 @@
           headingEl.textContent = currentMovieTitle.replace(/^[🎬🎭🎞️🍿📽️📺🍀🎃🎄💖✨\s]+/, '').trim();
           applySmartStageTitleSizing(currentMovieTitle, curTheme, 1);
         }
-        if (typeof updateStageTvSeriesBadge === 'function') updateStageTvSeriesBadge(nextObj);
+        if (typeof updateStageTvSeriesBadge === 'function') updateStageTvSeriesBadge(nextObj.movie || nextObj);
         if (nowPlayingDate) nowPlayingDate.textContent = currentDateStr;
 
         if (schedTimeEl) schedTimeEl.textContent = "--";
@@ -11028,6 +11059,8 @@
           const sTitle = document.getElementById('schedNextTitle');
           const sDate = document.getElementById('schedNextDate');
           const sPoster = document.getElementById('schedNextPoster');
+          const activeMvObj = (nextObj && nextObj.movie) ? nextObj.movie : nextObj;
+          const activeIsTv = Boolean(activeMvObj && (activeMvObj.isTv || activeMvObj.mediaType === 'tv' || (activeMvObj.episodeLabel && String(activeMvObj.episodeLabel).trim())));
           localStorage.setItem('brian_theater_last_stage', JSON.stringify({
             title: headingEl.textContent,
             date: nowPlayingDate.textContent,
@@ -11035,6 +11068,9 @@
             nextTitle: sTitle ? sTitle.textContent : "",
             nextDate: sDate ? sDate.textContent : "",
             nextPoster: sPoster ? (sPoster.getAttribute('data-lazy-src') || sPoster.src) : "",
+            isTv: activeIsTv,
+            mediaType: activeIsTv ? 'tv' : 'movie',
+            episodeLabel: (activeMvObj && activeMvObj.episodeLabel) ? String(activeMvObj.episodeLabel).trim() : "",
             targetMs: targetNextMs || 0
           }));
           try {
@@ -15311,6 +15347,10 @@
 
       foundSource.date = targetDisplayDate;
       foundSource.dateKey = targetDateKey;
+      const todayPtKeyMove = (typeof parseScheduleDateToPacificKey === 'function') ? parseScheduleDateToPacificKey({ startMs: Date.now() }) : '';
+      if (String(foundSource.status || '').toUpperCase() === 'CONCLUDED' && (!todayPtKeyMove || targetDateKey >= todayPtKeyMove)) {
+        foundSource.status = 'SCHEDULED';
+      }
       let tHour = 19, tMin = 0;
       const tTimeMatch = (foundSource.startTime || foundSource.time || '7:00 PM').match(/(\d+):?(\d+)?\s*(AM|PM)?/i);
       if (tTimeMatch) {
@@ -16329,32 +16369,50 @@
     }
 
     function isScheduleItemTvSeries(item) {
-      if (item && (item.mediaType === 'tv' || item.isTv === true || item.type === 'tv' || item.category === 'tv')) {
+      const target = (item && item.movie && typeof item.movie === 'object') ? item.movie : item;
+      if (target && (target.mediaType === 'tv' || target.isTv === true || target.type === 'tv' || target.category === 'tv')) {
         return true;
       }
-      const title = item && item.title ? String(item.title) : '';
+      if (target && target.episodeLabel && String(target.episodeLabel).trim()) {
+        return true;
+      }
+      const title = target && target.title ? String(target.title) : '';
       const clean = title.replace(/^[🎬🎭🎞️🍿📽️📺\s]+/, '').trim();
       if (!clean) return false;
       return /\b(?:ahs|american\s+horror\s+story|s\d+\s*e\d+|season\s*\d+|(?:ep|episode)\s*\d+)\b/i.test(clean);
     }
 
+    function formatStageEpisodeBadgeText(rawEp) {
+      const s = String(rawEp || '').trim();
+      if (!s) return '';
+      const m = s.match(/^s(\d+)\s*e(\d+)(?:\s*[-–—]\s*e?(\d+))?(?:\s*(?:[•·|–—-]\s*|\()(.*?)\)?)?$/i);
+      if (m) {
+        const core = m[3] ? `S${m[1]} E${m[2]}–E${m[3]}` : `S${m[1]} E${m[2]}`;
+        const note = (m[4] || '').replace(/\)$/, '').trim();
+        return note ? `${core} • ${note}` : core;
+      }
+      return s;
+    }
+
     function renderTvSeriesBadgeHtml(item) {
-      if (!isScheduleItemTvSeries(item)) return '';
-      const ep = item && item.episodeLabel ? String(item.episodeLabel).trim() : '';
+      const target = (item && item.movie && typeof item.movie === 'object') ? item.movie : item;
+      if (!isScheduleItemTvSeries(target)) return '';
+      const ep = target && target.episodeLabel ? formatStageEpisodeBadgeText(target.episodeLabel) : '';
       return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-purple-500/25 text-purple-200 border border-purple-400/60 text-[10px] font-extrabold uppercase tracking-wider shadow-sm shrink-0"><span>📺</span><span>TV SERIES${ep ? ' • ' + escapeHtml(ep) : ''}</span></span>`;
     }
 
     function updateStageTvSeriesBadge(item) {
       const slot = document.getElementById('stageTvSeriesBadgeSlot');
       if (!slot) return;
-      const badgeHtml = renderTvSeriesBadgeHtml(item);
-      if (badgeHtml) {
-        slot.innerHTML = badgeHtml;
-        slot.classList.remove('hidden');
-      } else {
+      const target = (item && item.movie && typeof item.movie === 'object') ? item.movie : item;
+      if (!isScheduleItemTvSeries(target)) {
         slot.innerHTML = '';
         slot.classList.add('hidden');
+        return;
       }
+      const ep = target && target.episodeLabel ? formatStageEpisodeBadgeText(target.episodeLabel) : '';
+      slot.innerHTML = `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-500/25 text-purple-100 border border-purple-400/60 text-[11px] sm:text-xs font-extrabold uppercase tracking-wider shadow-[0_0_16px_rgba(168,85,247,0.45)]"><span>📺</span><span>TV SERIES${ep ? ' • ' + escapeHtml(ep) : ''}</span></span>`;
+      slot.classList.remove('hidden');
     }
 
     function formatTvEpisodeLabel(season, epStart, epEnd, note) {
@@ -18053,6 +18111,9 @@
             stageHeading.textContent = (newTitle || '').replace(/^[🎬🎭🎞️🍿📽️📺🍀🎃🎄💖✨\s]+/, '').trim();
             if (typeof applySmartStageTitleSizing === 'function') applySmartStageTitleSizing(newTitle);
           }
+          if (typeof updateStageTvSeriesBadge === 'function') {
+            updateStageTvSeriesBadge({ title: newTitle, isTv: swMediaType === 'tv', mediaType: swMediaType, episodeLabel: swEpLabel });
+          }
           if (stagePoster) stagePoster.src = meta.posterUrl;
           if (stageTimeLeft) stageTimeLeft.textContent = meta.runtimeStr;
 
@@ -18065,6 +18126,9 @@
               title: newTitle,
               poster: meta.posterUrl,
               timeLeft: meta.runtimeStr,
+              isTv: swMediaType === 'tv',
+              mediaType: swMediaType,
+              episodeLabel: swEpLabel || '',
               updatedAt: Date.now()
             }));
           } catch(e) {}
@@ -20529,6 +20593,9 @@
             if (!existing.desc && item.desc) existing.desc = item.desc;
             if (!existing.startMs && item.startMs) existing.startMs = item.startMs;
             if (!existing.endMs && item.endMs) existing.endMs = item.endMs;
+            if (!existing.isTv && (item.isTv || item.mediaType === 'tv')) existing.isTv = true;
+            if ((!existing.mediaType || existing.mediaType === 'movie') && item.mediaType === 'tv') existing.mediaType = 'tv';
+            if (!existing.episodeLabel && item.episodeLabel) existing.episodeLabel = item.episodeLabel;
           }
         });
 

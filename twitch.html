@@ -4848,6 +4848,7 @@
 
     function isTvShowTitle(title, item) {
       if (item && (item.mediaType === 'tv' || item.type === 'tv' || item.category === 'tv' || item.isTv === true)) return true;
+      if (item && item.episodeLabel && String(item.episodeLabel).trim()) return true;
       if (!title) return false;
       const clean = String(title).replace(/^[🎬🎭🎞️🍿📽️📺\s]+/, '').trim();
       if (!clean) return false;
@@ -5453,7 +5454,10 @@
               showtimeText: activeMovie.showtimeText,
               isNowPlaying: activeMovie.isNowPlaying,
               doorMode: activeMovie.doorMode,
-              isPosterError: activeMovie.isPosterError
+              isPosterError: activeMovie.isPosterError,
+              isTv: Boolean(activeMovie.isTv),
+              mediaType: activeMovie.mediaType || (activeMovie.isTv ? 'tv' : 'movie'),
+              episodeLabel: activeMovie.episodeLabel || ''
             }));
           }
         } catch(e) {}
@@ -5491,14 +5495,36 @@
         }
       }
 
-      // 2. Gather all schedule entries
+      // 2. Gather all schedule entries (flatten double-feature arrays from seasonPlanner)
       const allSchedules = [];
       if (merged.seasonPlanner && merged.seasonPlanner.moviesByDate && typeof merged.seasonPlanner.moviesByDate === 'object') {
-        allSchedules.push(...Object.values(merged.seasonPlanner.moviesByDate));
+        for (const v of Object.values(merged.seasonPlanner.moviesByDate)) {
+          if (Array.isArray(v)) allSchedules.push(...v);
+          else if (v && typeof v === 'object') allSchedules.push(v);
+        }
       }
       if (Array.isArray(merged.officialSchedule)) allSchedules.push(...merged.officialSchedule);
       if (Array.isArray(merged.cinema && merged.cinema.schedule)) allSchedules.push(...merged.cinema.schedule);
       if (Array.isArray(merged.schedule)) allSchedules.push(...merged.schedule);
+
+      const enrichTvMeta = (obj) => {
+        if (!obj || !obj.title) return obj;
+        const norm = (t) => String(t || '').replace(/^[🎬🎭🎞️🍿📽️📺\s]+/, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+        const targetNorm = norm(obj.title);
+        const match = allSchedules.find(s => {
+          if (!s || !s.title || norm(s.title) !== targetNorm) return false;
+          if (obj.startMs && s.startMs && Math.abs(Number(s.startMs) - Number(obj.startMs)) < 3600000) return true;
+          return false;
+        }) || allSchedules.find(s => s && s.title && norm(s.title) === targetNorm && (s.isTv || s.mediaType === 'tv' || s.episodeLabel));
+        if (match) {
+          if (!obj.isTv && (match.isTv || match.mediaType === 'tv' || (match.episodeLabel && String(match.episodeLabel).trim()))) obj.isTv = true;
+          if ((!obj.mediaType || obj.mediaType === 'movie') && (match.mediaType === 'tv' || match.isTv)) obj.mediaType = 'tv';
+          if (!obj.episodeLabel && match.episodeLabel) obj.episodeLabel = String(match.episodeLabel).trim();
+          if (!obj.trailerId && match.trailerId) obj.trailerId = match.trailerId;
+          if (!obj.trailerUrl && match.trailerUrl) obj.trailerUrl = match.trailerUrl;
+        }
+        return obj;
+      };
 
       if (typeof refreshStudioUpcomingDropdown === 'function') {
         refreshStudioUpcomingDropdown();
@@ -5540,6 +5566,11 @@
             endMs: Number(liveEntry.endMs),
             date: liveEntry.date,
             time: liveEntry.startTime || liveEntry.time,
+            isTv: Boolean(liveEntry.isTv || liveEntry.mediaType === 'tv' || (liveEntry.episodeLabel && String(liveEntry.episodeLabel).trim())),
+            mediaType: liveEntry.mediaType || (liveEntry.isTv ? 'tv' : 'movie'),
+            episodeLabel: liveEntry.episodeLabel ? String(liveEntry.episodeLabel).trim() : '',
+            trailerId: liveEntry.trailerId || '',
+            trailerUrl: liveEntry.trailerUrl || '',
             posterUrl: getMovieArtworkUrl(liveEntry.title, merged.moviePosters) || liveEntry.posterUrl || liveEntry.imageUrl
           };
         }
@@ -5563,6 +5594,11 @@
           endMs: Number(next.endMs),
           date: next.date,
           time: next.startTime || next.time,
+          isTv: Boolean(next.isTv || next.mediaType === 'tv' || (next.episodeLabel && String(next.episodeLabel).trim())),
+          mediaType: next.mediaType || (next.isTv ? 'tv' : 'movie'),
+          episodeLabel: next.episodeLabel ? String(next.episodeLabel).trim() : '',
+          trailerId: next.trailerId || '',
+          trailerUrl: next.trailerUrl || '',
           posterUrl: getMovieArtworkUrl(next.title, merged.moviePosters) || next.posterUrl || next.imageUrl
         };
       } else if (merged.cinema && merged.cinema.nextTitle && merged.cinema.nextTitle !== 'No Movie Scheduled') {
@@ -5576,6 +5612,8 @@
         }
       }
 
+      if (foundNow) enrichTvMeta(foundNow);
+      if (foundNext) enrichTvMeta(foundNext);
       const target = foundNow || foundNext;
       if (target) {
         const cleanTargetTitle = target.title.replace(/^🎬\s*/, '').trim();
@@ -7406,12 +7444,16 @@
 
         const existing = deduped.get(key);
         if (!existing) {
+          const itemIsTv = isTvShowTitle(cleanTitle, s);
           deduped.set(key, {
             title: cleanTitle,
             startMs,
             endMs,
             date: s.date || '',
             time: s.startTime || s.time || '',
+            isTv: itemIsTv,
+            mediaType: itemIsTv ? 'tv' : (s.mediaType || 'movie'),
+            episodeLabel: s.episodeLabel ? String(s.episodeLabel).trim() : '',
             showtimeText: formatShowtime(startMs, s.date, s.startTime || s.time),
             posterUrl: resolvedPoster || DEFAULT_FALLBACK_POSTER,
             trailerId: resolvedTrailer || ''
@@ -7422,6 +7464,8 @@
           }
           if (!existing.trailerId && resolvedTrailer) existing.trailerId = resolvedTrailer;
           if (!existing.date && s.date) existing.date = s.date;
+          if (!existing.isTv && isTvShowTitle(cleanTitle, s)) { existing.isTv = true; existing.mediaType = 'tv'; }
+          if (!existing.episodeLabel && s.episodeLabel) existing.episodeLabel = String(s.episodeLabel).trim();
         }
       });
 
@@ -7510,6 +7554,9 @@
       studioPreviewIndex = idx;
 
       activeMovie.title = item.title;
+      activeMovie.isTv = Boolean(item.isTv || isTvShowTitle(item.title, item));
+      activeMovie.mediaType = activeMovie.isTv ? 'tv' : (item.mediaType || 'movie');
+      activeMovie.episodeLabel = item.episodeLabel ? String(item.episodeLabel).trim() : '';
       activeMovie.startMs = item.startMs || (Date.now() + 86400000);
       activeMovie.endMs = item.endMs || (activeMovie.startMs + (105 * 60 * 1000));
       activeMovie.showtimeText = item.showtimeText;

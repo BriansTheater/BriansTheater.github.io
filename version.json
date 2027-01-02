@@ -1,13 +1,13 @@
 {
-  "version": "4.12.13",
+  "version": "4.12.14",
   "releaseDate": "2027-01-01",
-  "title": "Brian's Theater v4.12.13",
+  "title": "Brian's Theater v4.12.14",
   "forceReload": true,
   "notes": [
-    "Showed TV Season and Episode labels on Google Calendar.",
-    "Updated Discord Event titles automatically via Calendar sync.",
-    "Included TV episode labels in Buffer social posts.",
-    "Kept unpublished draft months safely off Google Calendar.",
-    "Stopped multi-night TV episodes from colliding during sync."
+    "Showed purple TV Season and Episode badge on Home stage.",
+    "Fixed TV episode badge missing on Twitch overlay.",
+    "Added TV episode labels to Add to Calendar reminders.",
+    "Fixed stale Concluded status when moving future screenings.",
+    "Synced Google Calendar directly via BDC Central Command."
   ]
 }

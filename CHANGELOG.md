@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.12.14] - 2027-01-01
+- Showed purple TV episode badge on Home hero stage.
+- Fixed TV episode badge missing on Twitch overlay.
+- Added TV episode labels to reminder confirmations.
+- Reset stale Concluded status when moving future screenings.
+- Synced Google Calendar directly through BDC Central Command.
+
 ## [4.12.13] - 2027-01-01
 - Showed TV Season and Episode labels on Google Calendar.
 - Updated Discord Event titles automatically via Calendar sync.
